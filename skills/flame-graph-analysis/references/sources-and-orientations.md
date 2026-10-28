@@ -17,6 +17,31 @@ The same rendered graph can carry different quantities:
 Inspect event metadata and converter aggregation. `--samples` versus `--total`, threshold
 weight, or JFR event duration can change width while the visual style stays identical.
 
+### Duration-event time filters
+
+Distinguish which timestamp admits an event from which interval its weight represents.
+A filtered graph can omit events already in progress and include duration beyond its selected
+window. This differs from overlapping waits on multiple threads.
+
+For example, async-profiler v4.5 lock and method-trace conversion filters the
+[event timestamp](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/convert/JfrConverter.java),
+which the [reader takes from the event start](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/jfr/JfrReader.java).
+With `--total`, admitted events retain their full recorded duration
+([lock weight](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/jfr/event/ContendedLock.java),
+[method-trace interval weight](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/jfr/event/IntervalEvent.java)).
+For a 10–20 s slice of an otherwise complete recording:
+
+| Recorded wait | Selected duration weight | Overlap with 10–20 s |
+| ------------- | ------------------------ | -------------------- |
+| 5–50 s        | excluded                 | 10 s                 |
+| 15–50 s       | 35 s                     | 5 s                  |
+
+Label that graph as durations of admitted events. To answer how much recorded waiting overlaps
+the window, reuse the original intervals and calculate overlap explicitly. Keep sampling,
+coverage and thread population limits: this cannot recover unrecorded waits or establish a
+request's critical path. Verify the actual converter version; configuration changes remain
+with `async-profiler-advanced`.
+
 ### JFR execution samples
 
 Do not encode one JDK implementation's thread-sampling constants as a universal model. JFR

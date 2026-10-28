@@ -63,6 +63,8 @@ apply this skill.
 3. **Check for file system I/O.** Identify the concrete synchronous path and whether the
    JDK marks it for compensation. For an asynchronous API, trace submission, worker I/O and
    completion separately; an immediate return says nothing about the worker's syscall.
+   Classify opening, metadata, durability and cleanup calls too: an asynchronous channel
+   can still expose synchronous operations that run on the caller.
 4. **Check for foreign code**: JNI, FFM, a driver with a native transport. An enclosing
    native frame prevents unmounting. Pinning alone does not request compensation; check
    whether the actual blocking operation has a separate compensation hook.

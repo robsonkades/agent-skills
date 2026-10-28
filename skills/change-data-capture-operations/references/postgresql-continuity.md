@@ -1,6 +1,6 @@
 # PostgreSQL WAL and failover continuity
 
-Read for PostgreSQL source retention, slot incidents, schema-state questions, table resets or promotion.
+Read for PostgreSQL source retention, slot incidents, offset restores, schema-state questions, table resets or promotion.
 Examples target PostgreSQL 17 and Debezium 3.3.2.Final with `pgoutput`.
 
 ## Identify the actual state
@@ -77,6 +77,15 @@ finding, not zero lag. Check physical disk separately and investigate every slot
 resources. Column availability is version-specific.
 [PostgreSQL 17 slot view](https://www.postgresql.org/docs/17/view-pg-replication-slots.html)
 defines these fields.
+
+When restoring older offsets or reusing an advanced slot, compare the requested restart LSN with
+`confirmed_flush_lsn`. PostgreSQL 17 starts logical streaming at the greater of those positions;
+retaining older WAL does not make that slot replay already confirmed transactions. Restoring an
+offset backup alone therefore cannot rewind capture. A mismatch does not by itself prove loss:
+check whether the interval contains required changes and whether durable broker/sink records
+already cover them. If they do, plan downstream replay as needed while preserving source progress.
+Otherwise establish a compatible independent history or report the unresolved gap before choosing
+resynchronization. See the [PostgreSQL logical streaming start rule](https://www.postgresql.org/docs/17/protocol-replication.html#PROTOCOL-REPLICATION-START-REPLICATION-SLOT-LOGICAL).
 
 Slots retain WAL and catalog resources even while disconnected. Crash recovery can resend
 changes, so validate duplicate tolerance. Long transactions and other retention owners may keep

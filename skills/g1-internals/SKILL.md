@@ -70,9 +70,11 @@ question. An explanation or a justified unchanged configuration can complete the
 ## Rules
 
 - On OpenJDK 25, automatic region sizing uses `clamp(1 MiB, 32 MiB, roundup_pow2(max_heap / 2048))`,
-  targeting about 2048 regions. The 32 MB ceiling applies to the **automatic ergonomic
-  selection only**: since JDK 18 (JDK-8275056) `-XX:G1HeapRegionSize` accepts manual
-  values up to **512 MB**. The effective size is a power of two: requests are rounded up within
+  targeting about 2048 regions, with a 32 MiB ceiling for automatic ergonomic selection.
+  Since JDK 18 (JDK-8275056), `-XX:G1HeapRegionSize` accepts manual values up to
+  **512 MiB on 64-bit builds**; the OpenJDK 25 flag range on 32-bit builds is capped at
+  **32 MiB**. Check the target build's range before proposing a larger region.
+  The effective size is a power of two: requests are rounded up within
   supported bounds (`3m` becomes 4 MiB on the checked Temurin 25.0.3 build). Use the effective size.
 - An object is humongous when its allocated size, including header and alignment, exceeds
   `G1HeapRegionSize / 2`; payload length alone is insufficient. Humongous objects

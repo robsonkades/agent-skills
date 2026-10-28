@@ -105,6 +105,9 @@ composition and cancellation cases.
   Streaming results can outlive successful response-future completion; cover their resource use too.
   A future that a caller can independently complete is not a reliable cleanup signal; see the
   implementation reference before attaching release to a timeout/cancellation chain.
+- If acquisition precedes executor submission, account for rejected or withdrawn work that never
+  starts. Its task-body `finally` will not run. Coordinate withdrawal versus start, and retain a
+  running operation's permit through cleanup even if its Future is cancelled; see the reference.
 - A semaphore has no owner: any thread can release and over-release silently raises capacity. Wrap it
   behind an API that makes the permit a scoped capability.
 - `Semaphore(1)` is not a reentrant/owned mutex. Use a lock when mutual exclusion and ownership are

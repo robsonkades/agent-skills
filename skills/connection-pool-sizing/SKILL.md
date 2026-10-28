@@ -84,7 +84,9 @@ Use the identity checks in `references/sizing-and-configuration.md` when that ma
   An acquisition timeout alone does not prove the database is unavailable. Immediate retries
   against the same exhausted pool can amplify overload; prefer bounded rejection/degradation
   unless a retry has remaining deadline, safe operation semantics and a bounded retry budget.
-  This timeout is pool-wide and covers ordinary acquisition, not query execution or the whole request.
+  This setting is pool-wide, not a query/request timeout or a hard wall-clock bound for every
+  `getConnection()` path. Budget checkout validation separately; see
+  [acquisition and validation budgets](references/sizing-and-configuration.md#acquisition-and-validation-budgets).
   If pool suspension is enabled and active, HikariCP can wait outside this timeout and its ordinary
   pending/acquisition metrics. Inspect the suspension branch in `references/incident-triage.md`
   before treating a finite setting or quiet dashboard as proof of a bounded wait.

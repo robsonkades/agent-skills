@@ -126,7 +126,7 @@ costs in `references/dependency-breaking-catalogue.md`; read it before applying 
 | A static or singleton is read mid-method                                        | **Introduce Instance Delegator** or **Encapsulate Global References** |
 | The collaborator's type is untestable (`HttpServletRequest`, a vendor SDK type) | **Adapt Parameter**                                                   |
 | Only a subset of a fat class's methods are needed                               | **Extract Interface** — of that subset only                           |
-| The good name belongs to the class, not the interface                           | **Extract Implementer**                                               |
+| The existing client-facing name should become the interface                     | **Extract Implementer**                                               |
 | One awkward call inside an otherwise reachable method                           | **Extract and Override Call**                                         |
 | Instance-independent logic; construction blocked but class initialization safe  | **Expose Static Method**                                              |
 | A long method whose locals are hopelessly entangled                             | **Break Out Method Object**                                           |

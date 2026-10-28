@@ -56,8 +56,9 @@ selective interface can be useful; type parameters alone establish neither harm 
 OrderRow → OrderEntity → Order → OrderDto → OrderResponse
 ```
 
-Five representations. Typically two pairs are structurally identical, and a new field is a
-five-file change with two chances to forget one.
+Five representations are a prompt to trace a representative field change. Establish which
+forms actually need the field, which edits are handwritten versus generated, and where mapping
+drift has occurred. The diagram alone establishes neither duplicate boundaries nor five manual edits.
 
 **The test:** for each adjacent pair, name a field that differs, or a reason one must change
 without the other, including trust and serialization policy. Pairs with no justified
@@ -76,8 +77,10 @@ public interface PricingStrategy { Money price(Order o); }
 // The only implementation. Since 2019.
 ```
 
-**Cost:** a configuration key, a wiring test, a runtime misconfiguration failure mode, and a
-call site that no longer says what happens.
+**Possible cost:** extra navigation, wiring or selection code and its failure modes. Establish
+which are present: an interface plus one `@Component` does not imply a configurable selector.
+Spring supports [type-based autowiring](https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html);
+inspect the actual bean selection before attributing configuration or runtime-selection costs.
 
 **Rule:** justify the extension contract and its present cost. A supported external SPI can
 be useful with one bundled implementation; an internal speculative switch may be cheaper to

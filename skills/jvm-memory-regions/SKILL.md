@@ -95,9 +95,10 @@ thread` require different evidence; raising `-Xmx` is not a general repair and c
   compiler logs, segment occupancy, reclamation and throughput (`code-cache-segments`).
   HotSpot removed the sweeper in JDK 20; on the JDK 25 baseline, do not require a sweeper
   thread or its old lifecycle states as evidence.
-- Measure object layout with JOL rather than estimating headers. Compact object headers
-  (JEP 519, product in 25) are **off by default through JDK 26 and on by default from
-  JDK 27** (JEP 534); confirm the effective setting on the target build. Disable with
+- Measure object layout with JOL rather than estimating headers. On supported 64-bit HotSpot
+  configurations, compact object headers (JEP 519, product in 25) are
+  **off by default through JDK 26 and on by default from JDK 27** (JEP 534);
+  confirm the effective setting on the target build. Disable with
   `-XX:-UseCompactObjectHeaders`. **Do not budget 8 bytes
   per object**: alignment makes savings class/layout-dependent, and some common small
   objects can retain the same aligned size while their surrounding graph/arrays change.

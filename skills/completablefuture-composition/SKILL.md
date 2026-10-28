@@ -118,6 +118,10 @@ For each operation define:
 - whether a late success is harmless, deduplicated, compensated or an unknown outcome;
 - which component observes terminal failure and records it exactly once.
 
+Choose who may complete the published result. Returning a base `CompletableFuture` as
+`CompletionStage` still exposes the original through `toCompletableFuture()`. Use the publication
+recipe when callers should only observe/compose, while preserving any promised cancellation control.
+
 Base `CompletableFuture.cancel(true)` does not interrupt its supplier. Provider futures can add
 cancellation behavior: Java 25's default `HttpClient` returns cancelable futures, including derived
 ones. Inspect the actual handle; `copy()` is not a universal cancellation-isolation boundary.
@@ -205,7 +209,7 @@ guarantees explicitly instead of equating future completion with work terminatio
 ## References
 
 - [Composition recipes](references/composition-recipes.md) — read when implementing branch
-  aggregation, permit ownership, caller deadlines or a callback adapter.
+  aggregation, permit ownership, result publication, caller deadlines or a callback adapter.
 - [Executors, failures and context](references/pitfalls-and-executors.md) — read when diagnosing
   thread affinity, rejection/shutdown hangs, exception surfaces, observer failure or lost/leaked
   context; includes decision exercises for these contracts.

@@ -20,20 +20,27 @@ capture/retention limit. Historical real lines from 25.0.3 (one line each, wrapp
   Total: 60800 ns, Threads: 1 runnable, 12 total
 ```
 
-| Field                | Meaning                                                                                             |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| `Safepoint "<name>"` | The VM operation. Not every one is a GC — `ThreadDump` above is not                                 |
-| `Time since last`    | Previous cycle end to current cycle begin; the first uses tracing initialization, not a prior cycle |
-| `Reaching safepoint` | Elapsed synchronization, potentially dominated by a late required thread; includes coordination     |
-| `At safepoint`       | VM work after synchronization; GC/VM-operation event timer boundaries may differ                    |
-| `Leaving safepoint`  | Disarm and wake-up; the third term that a hand-summed `Reaching + At` omits                         |
-| `Total`              | Safepoint cycle: `Reaching + At + Leaving`; correlate to request/thread impact                      |
-| `Threads`            | Build-specific synchronization/runnable counts versus total; not every thread was executing Java    |
+| Field                | Meaning                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `Safepoint "<name>"` | The VM operation. Not every one is a GC — `ThreadDump` above is not                                  |
+| `Time since last`    | Previous cycle end to current cycle begin; the first uses tracing initialization, not a prior cycle  |
+| `Reaching safepoint` | Elapsed synchronization, potentially dominated by a late required thread; includes coordination      |
+| `At safepoint`       | VM work after synchronization; GC/VM-operation event timer boundaries may differ                     |
+| `Leaving safepoint`  | Disarm, wait-barrier release and collector end hook; not necessarily continuous application stoppage |
+| `Total`              | Safepoint cycle: `Reaching + At + Leaving`; correlate to request/thread impact                       |
+| `Threads`            | Build-specific synchronization/runnable counts versus total; not every thread was executing Java     |
 
 Capture `Total` from the line and match the actual layout. In JDK 24 GA, `At` includes
 release (`end - sync`); JDK 25 separates `At = leave - sync` and `Leaving = end - leave`.
 Older `Total` already includes the cycle; do not add release to it again. On 25, summing
 only `Reaching + At` omits release. `Time since last` is neither TTSP nor total cycle duration.
+
+In the [25.0.3+9 exit path](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/safepoint.cpp#L387-L444),
+HotSpot disarms the thread wait barrier before calling the collector's
+`safepoint_synchronize_end()` hook, then records the cycle end. Application threads can
+therefore resume during `Leaving`; actual scheduling/progress needs separate evidence.
+A dominant exit interval does not by itself prove that every application thread remained
+stopped throughout it.
 
 **Place the interval before the summary timestamp.** The checked JDK 25 implementation logs
 this line after capturing cycle end. `timestamp - Total` is an approximate start, subject
@@ -117,11 +124,13 @@ This establishes their metadata, not that a particular recording captured them:
 | `jdk.SafepointLatency`              | `stackTrace`, `threadState` — one **sampler** interrupt-to-poll delay (JEP 518); no `safepointId`                                 |
 
 There is **no `jdk.SafepointCleanup` event** on 25. VM cleanup is not synonymous with release.
-`SafepointEnd.duration` covers leaving/disarming work. Join by `safepointId` and compute a
+`SafepointEnd.duration` includes disarming and the collector end hook, and ends after the
+unified-log end timestamp and summary reporting in the checked exit path. Join by `safepointId` and compute a
 cycle from `SafepointEnd.endTime - SafepointBegin.startTime`, not End.startTime. Sync is an
 aggregate pass, not the identity or individual delay of the slowest thread. Partial/missing
 joins cannot establish those complete cycles; independently recorded operations/sync events
-can still support narrower summaries. JFR boundaries can differ slightly from unified-log timers.
+can still support narrower summaries. JFR boundaries differ from unified-log timers; do not
+assume their difference has a fixed small bound or equate either cycle with every thread's pause.
 
 `SafepointLatency` describes cooperative sampler request-to-processing delay; it is neither
 global TTSP nor a numerical measure of profile bias. JEP 518 reconstructs the sampled location

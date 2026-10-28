@@ -107,10 +107,17 @@ Avoid counting one benefit twice. Test preference independence; correlated perfo
 alone neither proves nor disproves it. If preferences depend strongly on combinations,
 use explicit scenarios or a more suitable model.
 
+Record raw criterion values, value functions and scale anchors alongside weights. When
+adding/removing an option or varying estimates, check whether the tool recomputes anchors
+from the candidate set's minimum and maximum. Changing a criterion's range while retaining
+its old swing weight changes the preference model. Keep valid anchors fixed or reassess
+scores and weights together; a ranking reversal caused only by rescaling is not new
+architectural evidence.
+
 Keep hard constraints outside compensation. Show sensitivity to plausible weights, input
 ranges and uncertain estimates; disclose rank reversals and stakeholder disagreement.
 A narrow total-score lead with unstable ranking is not a robust winner.
-See the [UK multi-criteria analysis manual, sections 5.4 and 6.2](https://assets.publishing.service.gov.uk/media/5a790545e5274a2acd18b975/1132618.pdf).
+See the [UK multi-criteria analysis manual, sections 5.4, 6.2 and 7.4.4](https://assets.publishing.service.gov.uk/media/5a790545e5274a2acd18b975/1132618.pdf).
 This is a conditional alternative to ordinal comparison, not a requirement to score every ADR.
 
 ## Decide whether more evidence is worth obtaining

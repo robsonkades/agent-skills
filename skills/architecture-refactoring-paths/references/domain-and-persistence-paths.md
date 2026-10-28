@@ -190,9 +190,9 @@ pessimistic-to-optimistic path; test conflicting decisions that update different
                      online-migration sequence. `NOT NULL DEFAULT 0` may rewrite
                      or lock a large table on some engines/versions. DEPLOY.
 
-2. Map it            `@Version` on the entity. ORM-managed updates now detect
-                     concurrent modifications between load and flush, even before
-                     an HTTP client carries the version. DEPLOY and observe.
+2. Map it            `@Version` on the entity. ORM-managed updates check the
+                     loaded revision; conflicts may surface at flush or commit.
+                     This does not yet check a client's earlier revision. DEPLOY.
 
 3. All writers       Audit bulk/native SQL, jobs and old deployed binaries.
                      Version advancement invalidates stale readers; a write
@@ -218,6 +218,20 @@ Stage enforcement so every writer participates before removing older protection.
 release or controlled write pause may be needed; adding `@Version` on only new instances does not
 protect against unversioned old writers. A bulk update can leave managed objects stale: clear or
 refresh the affected persistence context as appropriate. Do not blindly retry stale user intent.
+
+**Client-precondition checkpoint:** a fresh entity load followed by applying an old form can
+pass ORM checks when no other transaction writes after that load. Compare the client's expected
+revision with the loaded revision in the same unit of work, retaining the provider's check
+through commit; alternatively use an atomic conditional write and check its affected-row count.
+Do not copy the client revision into a managed entity's `@Version` field: it is provider-owned
+under [Jakarta Persistence 3.2 §2.5](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2.html#a2060).
+Test both a stale form with no concurrent update transaction and a write between comparison and
+flush. Report success after commit; handle late optimistic failures at the transaction boundary.
+
+For HTTP, [If-Match uses strong comparison](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1).
+Ensure the validator covers the selected representation; a weak ETag cannot satisfy it, and
+`If-Match: *` checks existence rather than the revision the client edited. Preserve the documented
+precondition policy while migrating clients (`rpc-and-api-contracts`).
 
 ## Data coexistence protocol
 

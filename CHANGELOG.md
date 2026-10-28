@@ -10,6 +10,21 @@ compatible set.
 
 ## [Unreleased]
 
+## [1.13.1] — 2026-10-27
+
+### Fixed
+
+- Correct guidance in 133 skills after reviewing all 305 catalog packages. Preserve
+  the 172 packages without supported defects, and update changed skill versions and
+  registry integrity hashes.
+- Clarify cancellation and admission-permit ownership, version-specific JVM and
+  structured-concurrency behavior, cache configuration, autoscaling signals, and
+  circuit-breaker recovery thresholds.
+- Correct Spring token-binding and caller-identity guidance, HTTP client cookie
+  ownership, transaction-event recovery, and Flink checkpoint restore conditions.
+- Tighten diagnostic evidence, example prerequisites and evaluation reporting so
+  source review, executed checks and unsupported conclusions remain distinct.
+
 ## [1.13.0] — 2026-10-19
 
 ### Added

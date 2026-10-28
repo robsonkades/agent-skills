@@ -82,9 +82,8 @@ are missing, state the hypothesis and smallest discriminating capture or experim
   expose an undersized cgroup early, but raises startup/RSS and does not prevent swap or
   later faults. Measure the selected policy; do not combine these flags by ritual.
 - On the verified JDK 25 build, one visible CPU selected Serial
-  (`-XX:ActiveProcessorCount=1`). As checked on 2026-09-05, JEP 523 is Closed/Delivered for
-  JDK 27 (updated 2026-08-19), making G1 the default in all environments in that release.
-  This integration status does not prove a deployed GA build includes it.
+  (`-XX:ActiveProcessorCount=1`). Oracle JDK 27's release notes (2026-09-15, build 27+35)
+  confirm delivery of JEP 523, making G1 the default in all environments in that release.
   Verify the exact vendor/build with startup logs or
   `VM.flags`; explicitly name a collector when fleet-wide intent must not depend on ergonomics.
 - For G1, `MaxGCPauseMillis` is a target, not a guarantee. Lowering it often selects less young/CSet
@@ -105,7 +104,7 @@ are missing, state the hypothesis and smallest discriminating capture or experim
 - Do not carry old collector comparisons across releases without checking mode: ZGC became
   generational by default in JDK 23 and exclusively generational in JDK 24 (JEP 490).
   Generational Shenandoah is product in JDK 25 (JEP 521). JEP 535 (JDK-8379682) is
-  Targeted for JDK 28 as checked on 2026-09-05; its proposed generational default does not
+  Targeted for JDK 28 as checked on 2026-10-27; its proposed generational default does not
   describe earlier or arbitrary vendor builds. An inherited
   `-XX:+ZGenerational` can become an upgrade blocker: Temurin 25.0.4 warns and
   starts, Temurin 26.0.2 **refuses to start** (both executed).

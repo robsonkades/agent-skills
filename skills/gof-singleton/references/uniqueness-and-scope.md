@@ -81,9 +81,10 @@ Work must happen exactly once, and duplicates are harmful
           with its effect/result, or reconcile unknown remote outcomes. A key
           alone and a lock alone do not guarantee exactly-once effects (idempotency).
 
-Work must happen once, duplicates are merely wasteful
-        → a lease-based lock (ShedLock, Redis with a token, a DB row).
-          Accept occasional double execution.
+Duplicate effort is merely wasteful, and missing an individual scheduled
+attempt is acceptable
+        → a lease-based lock (ShedLock, Redis with a token, a DB row) may suffice.
+          Accept possible overlap and skipped attempts under its failure model.
 
 A single writer is needed for correctness
         → leader election with fencing tokens, and reject writes whose
@@ -95,6 +96,16 @@ A resource must be held by one process at a time
           correct lifetime. One active consumer can still redeliver work or leave
           a stale worker running after failover.
 ```
+
+Excluding competing attempts does not ensure that a required run completes. If each logical
+run must eventually finish, retain durable run identity/progress and a recovery policy for
+missed triggers or owner failure, alongside repeat-safe effects. Lease expiry permits another
+acquisition; it does not replay skipped work or prove that the previous owner finished.
+For example, [ShedLock](https://github.com/lukas-krecan/ShedLock#shedlock-is-not-a-distributed-scheduler)
+skips contending invocations rather than queueing them. Check failure after acquisition but
+before the effect, effect success before progress is recorded, and all replicas being down at
+the scheduled time. Reuse an adequate durable scheduler/job protocol rather than adding one
+solely because there are multiple replicas.
 
 Match resource guarantees to the effect and failure model. A local constraint or queue assignment
 does not imply consensus across deployments; route implementation to the coordination specialists.

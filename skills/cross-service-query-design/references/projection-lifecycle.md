@@ -31,6 +31,30 @@ For each input, establish:
 - Schema evolution, payload minimization and deletion/revocation paths. A derived copy expands
   the set of places that must enforce the data's access and retention rules.
 
+## Keep entity state from moving backward
+
+For full-state events with comparable per-entity revisions, make the revision check and
+state replacement atomic. A read-check followed by an unconditional write lets two workers
+both accept their events and the older revision finish last. Merely committing each row and
+checkpoint together does not prevent that race. Use a store-supported conditional mutation
+or serialized per-key application with recovery-safe ownership. PostgreSQL **17** supports
+an atomic `ON CONFLICT DO UPDATE` with a condition checked against the locked row; the
+application must supply the revision comparison. See [the INSERT contract](https://www.postgresql.org/docs/17/sql-insert.html#SQL-ON-CONFLICT).
+This does not make skipping required deltas safe or create an order across unrelated sources.
+
+Apply deletes under the same ordering rule. Physically removing a row and its last revision
+can let a delayed pre-delete update recreate it. Preserve minimal deletion/version metadata
+for the permitted replay/redelivery horizon, or establish a recovery boundary that rejects
+older deliveries. Define legitimate recreation and source-lineage changes explicitly; do not
+retain deleted payloads merely to remember their version.
+
+Broker retention is a separate condition. Kafka **4.1** compaction can remove delete markers;
+a sufficiently lagging consumer can miss them under `delete.retention.ms`. Its
+[compaction guarantees](https://kafka.apache.org/41/design/design/) therefore do not prove
+that an existing external view can resume after an arbitrary outage without stale rows.
+If deletion coverage is lost, reconcile or rebuild from a supported complete source instead
+of declaring the view current merely because it caught up to the latest offset.
+
 ## Progress must describe the visible answer
 
 A useful progress record identifies projection generation, source/feed domain, durable applied
@@ -109,6 +133,11 @@ does not advance past the hole and restart still recovers that item. For a crash
 application and acknowledgment, verify restart does not lose or multiply the effect. Exercise
 a missing predecessor, incompatible payload, deletion during backfill, a revoked user querying
 retained generations, and live writes during cutover.
+
+Let two workers pass an initial version read, then complete the newer update before the older
+one; the query must retain the newer state. Apply a delete, replay a pre-delete full-state
+update, and repeat after deletion metadata would expire. Verify the row stays absent or the
+unsupported replay is rejected/resynchronized, rather than silently resurrected.
 
 Record the actual query result, applied source positions, generation, authorization context,
 clock provenance and time to recovery. Protect sensitive evidence. State which boundary was

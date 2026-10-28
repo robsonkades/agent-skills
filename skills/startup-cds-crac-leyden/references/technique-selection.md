@@ -50,18 +50,18 @@ support in a particular vendor/build. Check the actual binary before an experime
 training coverage, cache-use evidence and measured benefit separate. The JDK 25 column above
 remains profile-based; an upstream status change does not upgrade the deployed runtime.
 
-| JEP / issue | What it delivers                                                  | Status                                                                                                                                     |
-| ----------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 310         | Application classes in the shared archive (AppCDS)                | Delivered, JDK 10                                                                                                                          |
-| 341         | Default CDS archives; `-Xshare:auto` is the factory behaviour     | Delivered, JDK 12                                                                                                                          |
-| 350         | Dynamic CDS: `-XX:ArchiveClassesAtExit`                           | Delivered, JDK 13                                                                                                                          |
-| JDK-8261455 | `-XX:+AutoCreateSharedArchive` (an enhancement, not a formal JEP) | Delivered, JDK 19                                                                                                                          |
-| 483         | AOT class loading and linking; three-step `record`/`create` flow  | **Delivered, JDK 24**, not preview                                                                                                         |
-| 514         | One-command AOT ergonomics: `-XX:AOTCacheOutput`                  | Delivered, JDK 25                                                                                                                          |
-| 515         | AOT method profiling persisted into the cache                     | Delivered, JDK 25                                                                                                                          |
-| 516         | AOT cache with any collector, ZGC included                        | Delivered, JDK 26 (not on 25)                                                                                                              |
-| 544         | Native application code in an AOT cache                           | Integrated for JDK 28 (checked 2026-10-16); still development/EA, not a JDK 25 capability                                                  |
-| JDK-8377932 | Affected AOT-cache builds accepted a modified application JAR     | Current Corretto develop capture lists it under 25.0.3.9.1; earlier record differed. See validation reference; qualify actual vendor build |
+| JEP / issue | What it delivers                                                  | Status                                                                                                                                            |
+| ----------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 310         | Application classes in the shared archive (AppCDS)                | Delivered, JDK 10                                                                                                                                 |
+| 341         | Default CDS archives; `-Xshare:auto` is the factory behaviour     | Delivered, JDK 12                                                                                                                                 |
+| 350         | Dynamic CDS: `-XX:ArchiveClassesAtExit`                           | Delivered, JDK 13                                                                                                                                 |
+| JDK-8261455 | `-XX:+AutoCreateSharedArchive` (an enhancement, not a formal JEP) | Delivered, JDK 19                                                                                                                                 |
+| 483         | AOT class loading and linking; three-step `record`/`create` flow  | **Delivered, JDK 24**, not preview                                                                                                                |
+| 514         | One-command AOT ergonomics: `-XX:AOTCacheOutput`                  | Delivered, JDK 25                                                                                                                                 |
+| 515         | AOT method profiling persisted into the cache                     | Delivered, JDK 25                                                                                                                                 |
+| 516         | AOT cache with any collector, ZGC included                        | Delivered, JDK 26 (not on 25)                                                                                                                     |
+| 544         | Native application code in an AOT cache                           | Integrated for JDK 28 (checked 2026-10-16); still development/EA, not a JDK 25 capability                                                         |
+| JDK-8377932 | Affected AOT-cache builds accepted a modified application JAR     | Corretto develop capture on 2026-10-27 lists it under 25.0.4.7.1; earlier records differed. See validation reference; qualify actual vendor build |
 
 ## Measurement contract
 

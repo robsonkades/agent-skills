@@ -168,17 +168,17 @@ java -Xlog:help 2>&1 | grep -o codecache
 
 Lines worth knowing by sight on 25 (all reproduced):
 
-| Line                                                                                     | Meaning                                                       |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `ReservedCodeCache size 245760K changed to total segments size NonNMethod 7488K …`       | Startup ergonomics adjusted the total to fit the heaps (info) |
-| `Triggering threshold (T%) GC due to allocating A% since last unloading (…)`             | Code cache requested a GC                                     |
-| `Triggering aggressive GC due to having only N% free memory`                             | Under `StartAggressiveSweepingAt`                             |
-| `Allocation rate: … cold gc count: N …`                                                  | Cold heuristic recalculated at an unloading                   |
-| `Unknown code cache pressure; don't age code` / `No code cache pressure; don't age code` | First unloading, or nothing allocated since the last one      |
-| `Code cache critically low; use aggressive aging`                                        | `cold_gc_count` forced to 2                                   |
-| `Code cache is full - disabling compilation`                                             | `handle_full_code_cache` stopped the compiler                 |
-| `CodeHeap '…' is full. Compiler has been disabled.` (warning level)                      | Printed once per heap; the next line names the flag to raise  |
-| `Restarting compiler`                                                                    | Restart attempt; confirm current state and restarted counter  |
+| Line                                                                                     | Meaning                                                                                                  |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `ReservedCodeCache size 245760K changed to total segments size NonNMethod 7488K …`       | Startup ergonomics adjusted the total to fit the heaps (info)                                            |
+| `Triggering threshold (T%) GC due to allocating A% since last unloading (…)`             | Code cache requested a GC                                                                                |
+| `Triggering aggressive GC due to having only N% free memory`                             | Under `StartAggressiveSweepingAt`                                                                        |
+| `Allocation rate: … cold gc count: N …`                                                  | Cold heuristic recalculated at an unloading                                                              |
+| `Unknown code cache pressure; don't age code` / `No code cache pressure; don't age code` | First measurement, or no net usage increase/nonpositive interval; does not exclude allocation/free churn |
+| `Code cache critically low; use aggressive aging`                                        | `cold_gc_count` forced to 2                                                                              |
+| `Code cache is full - disabling compilation`                                             | `handle_full_code_cache` stopped the compiler                                                            |
+| `CodeHeap '…' is full. Compiler has been disabled.` (warning level)                      | Printed once per heap; the next line names the flag to raise                                             |
+| `Restarting compiler`                                                                    | Restart attempt; confirm current state and restarted counter                                             |
 
 `-Xlog:compilation+codecache=debug` selects per-compilation heap dumps. Plain
 `codecache=debug` matches only the exact single-tag set and misses them; `codecache*=debug`

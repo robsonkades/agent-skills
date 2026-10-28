@@ -168,7 +168,9 @@ Choose a signal causally related to the active bottleneck and early enough to ac
 the SLO is lost:
 
 - CPU can be effective for CPU-bound, proportional workloads when requests are calibrated
-  and throttling is understood.
+  and throttling is understood. Check the HPA's metric scope and target type: pod-wide
+  utilization can hide a busy application container behind sidecar requests. See
+  [Kubernetes scaling controls](references/kubernetes-scaling-controls.md).
 - queue age/depth or outstanding work can be effective for bounded asynchronous workers,
   after accounting for partition and tenant skew;
 - concurrency can be effective when per-request resource demand is stable;

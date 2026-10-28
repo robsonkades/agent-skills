@@ -160,8 +160,10 @@ THEN state the proposed mechanism and measure against a baseline; a pattern name
      (java-performance, jmh-microbenchmarks).
 
 IF the collaboration crosses a process boundary
-THEN the design problem is failure semantics, not object structure
-     (gof-patterns-and-distribution).
+THEN make latency, failure and delivery contracts explicit; local object contracts
+     alone do not establish them. Keep an adequate adapter, proxy or facade;
+     crossing a process boundary does not itself require replacing its object
+     structure (gof-patterns-and-distribution).
 
 IF the pattern would exist to make failure or nondeterminism testable
 THEN first remove hidden ambient dependencies where possible. A seam over

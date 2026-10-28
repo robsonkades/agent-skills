@@ -3,6 +3,36 @@
 Java 17+ sealed types plus a durable store; no saga framework assumed. Code is partial: participant,
 storage, context and test-fixture types belong to the application. SQL below uses PostgreSQL syntax.
 
+## Make initiation repeat-safe
+
+Participant keys scoped to a saga do not deduplicate two different saga IDs. When a creation
+commit succeeds but its response is lost, generating a fresh ID on the caller's retry can create
+two valid workflows and two charges. Resolve the trigger's stable business-operation identity
+before issuing effects; a transport attempt ID or an entity ID alone may not identify that intent.
+
+Use an adequate engine's documented start contract where available. In a custom store, atomically
+create or resolve the association between a scoped operation key, its request semantics and the
+initial saga state. Concurrent matching starts must return the same saga identity/status; reject
+reuse with conflicting input rather than mutating the existing plan. A genuinely new operation
+needs its own identity even when it concerns the same customer/order or has identical payload.
+Resolve a lost creation-commit response by that stable key before starting anything new.
+
+If the identity registry and workflow engine are separate owners, saving the association and
+calling the engine is another dual write. Persist recoverable start intent and reconcile/retry
+using the engine's stable execution identity and contract; a mapping row alone does not close
+that crash gap. If an external start remains unresolved and the engine cannot establish safe retry,
+retain an unknown/repair outcome rather than generate a new identity. Keep initiation deduplication
+and lookup available for the allowed replay horizon.
+Use `idempotency` for key scope, input comparison and retention, and `delivery-semantics` for a
+durable start-message bridge when needed; do not add a second store if the engine already meets
+the contract.
+
+For example, [AWS Step Functions StartExecution](https://docs.aws.amazon.com/step-functions/latest/apireference/API_StartExecution.html)
+deduplicates a Standard execution with matching name/input while it is running; closed executions
+or different input produce an error, and name protection has a retention boundary. Express starts
+are not idempotent under that API. Inspect workflow type and name-reuse rules instead of assuming
+all durable engines deduplicate starts indefinitely.
+
 ## Model the steps so the pivot is a type, not a comment
 
 ```java
@@ -58,7 +88,7 @@ replay window with each participant's deduplication, effect-status and cancellat
 Coordinator history can outlive the evidence at the participant. Do not delete step identities,
 effect context or old definition handlers while supported recovery still needs them.
 
-For a concrete external API example, [Stripe idempotency](https://docs.stripe.com/api/idempotent_requests)
+For a concrete external API example, [Stripe API v1 idempotency](https://docs.stripe.com/api/idempotent_requests)
 permits pruning keys at least 24 hours old; reuse after pruning creates a new request. Verify the
 actual provider's contract rather than assuming a universal TTL or indefinite same-key protection.
 An old `STARTED` record plus the original key is therefore insufficient to authorize replay.
@@ -247,6 +277,11 @@ void failureAtAnyStepLeavesAConsistentState(int failingStep) {
 
 Additional cases the parameterised sketch does not reach:
 
+- **Lost start response and duplicate triggers** — commit saga creation, lose the response, then
+  retry/redeliver the same business operation concurrently. Assert one saga identity and one set
+  of effects, including after completion while replay remains supported. Conflicting input under
+  the same key must fail; a separately authorized new operation with a new key must remain distinct.
+  If starting an external engine, also crash between recording start intent and calling it.
 - **Accepted but unfinished work** — return acceptance and then in-progress status for a step or
   refund; crash and resume. Keep the saga nonterminal and do not advance dependent work or declare
   compensation complete. Deliver final success or final rejection and assert the corresponding

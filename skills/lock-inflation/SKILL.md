@@ -131,9 +131,12 @@ Changing primitive without changing serialization often moves the same queue. Fa
 
 ## Virtual threads and versions
 
-JEP 491 in JDK 24 changed HotSpot monitor behavior so blocking in `synchronized` generally no longer
-pins a virtual thread to its carrier. It did not make the critical section parallel or remove wait
-latency. Native/foreign/implementation edge cases and older JDKs still require target evidence.
+With HotSpot's default locking, JEP 491 in JDK 24 changed monitor behavior so blocking in
+`synchronized` generally no longer pins a virtual thread to its carrier. Legacy locking can retain
+monitor pinning; verify effective flags before ruling out that cause from the JDK version alone.
+See `references/monitor-lifecycle.md` for the version-scoped exception. The change did not make the
+critical section parallel or remove wait latency. Native/foreign/implementation edge cases and
+older JDKs still require target evidence.
 
 Locking flags and mark-word/monitor-table internals have changed across JDK 17/21/24/25 and later.
 Never build a runbook around one numeric `LockingMode` value or assume an absent flag means a broken
@@ -184,7 +187,7 @@ design is a complete result without an invented capture or finding.
 ## References
 
 - [Version-scoped monitor lifecycle](references/monitor-lifecycle.md) — read when interpreting
-  inflation, wait/reacquisition, headers or monitor-state evidence.
+  inflation, wait/reacquisition, headers, monitor-state evidence or locking-mode-dependent pinning.
 - [Measuring and reducing contention](references/measuring-contention.md) — read when interpreting
   monitor events, planning a capture or changing critical-section scope/partitioning.
 - [JEP 491](https://openjdk.org/jeps/491)

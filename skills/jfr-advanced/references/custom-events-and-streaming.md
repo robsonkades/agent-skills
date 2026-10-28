@@ -42,6 +42,16 @@ Apply `@CorrelationId` to compatible fields on related events. Define value name
 collision/reuse, missing value, cardinality, privacy, and retention. Tools may use the metadata
 to relate values; JFR does not enforce a foreign key or guarantee both events were recorded.
 
+A custom annotation's `@Name` sets its recorded name; its Java class may have a different
+name. In the inspected HotSpot 25 implementation, `field.getAnnotation(CorrelationId.class)`
+matches the Java class name, so it returns `null` when that differs from the recorded name.
+Do not read that as missing metadata. Inspect `field.getAnnotationElements()`, match
+`AnnotationElement.getTypeName()` against `"com.example.CorrelationId"`, and inspect that
+element's meta-annotations for `jdk.jfr.Relational`. This also supports readers without the
+producer's annotation class. Keep class-based lookup when names match; verify both cases on
+the target reader JDK. Test a missing marker separately from a named marker the class-based
+lookup misses.
+
 ## Event schema
 
 ```java
@@ -322,6 +332,8 @@ adequate fixtures can supply evidence. A focused offline reader does not need a 
 - [Custom annotations guide](https://docs.oracle.com/en/java/javase/25/jfapi/custom-annotations.html)
 - [`Event`](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/Event.html)
 - [`EventType`](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/EventType.html)
+- [`AnnotationElement` metadata access (Java 17)](https://docs.oracle.com/en/java/javase/17/docs/api/jdk.jfr/jdk/jfr/AnnotationElement.html)
+- [HotSpot 25.0.3 annotation lookup](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/jdk.jfr/share/classes/jdk/jfr/internal/AnnotationConstruct.java)
 - [`SettingControl` (Java 17)](https://docs.oracle.com/en/java/javase/17/docs/api/jdk.jfr/jdk/jfr/SettingControl.html)
 - [HotSpot 25.0.3 event instrumentation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/jdk.jfr/share/classes/jdk/jfr/internal/EventInstrumentation.java)
 - [`Recording`](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/Recording.html)

@@ -157,10 +157,32 @@ application's actual executor, advice order or permission behavior.
 
 ## Redis
 
+For direct `RedisTemplate.opsForValue()` access, configure the template used by that operation:
+
 ```java
 // Spring Data Redis 4 / Jackson 3: use a typed serializer when the cache has one value schema
 template.setValueSerializer(new JacksonJsonRedisSerializer<>(ProductDto.class));
 ```
+
+This does not configure `RedisCacheManager`. For `@Cacheable` using Redis, retain the immutable
+configuration returned by `RedisCacheConfiguration.serializeValuesWith(...)`, supplying a
+`SerializationPair.fromSerializer(serializer)`, and attach it to the selected manager/cache.
+Use per-cache configuration when value types differ. Its default configuration uses JDK value
+serialization and no expiration; derive `entryTtl(...)` from the freshness contract rather than
+assuming the template or another cache's TTL applies. For template hash operations, configure
+the separate hash-key/hash-value serializers too; `setValueSerializer` does not change them.
+
+Check the effective path with an isolated key: write through the real annotated method or
+template view, inspect stored bytes and remaining TTL, then read through a fresh application
+instance using the intended configuration. Include existing-format values in migration checks;
+changing the serializer does not convert stored entries. If manual and annotation-based access
+share entries, verify identical key encoding/prefixes, value format and expiry behavior.
+
+These separate configuration paths are defined by the Spring Data Redis 4.0.0
+[cache configuration](https://github.com/spring-projects/spring-data-redis/blob/4.0.0/src/main/java/org/springframework/data/redis/cache/RedisCacheConfiguration.java),
+[cache manager](https://github.com/spring-projects/spring-data-redis/blob/4.0.0/src/main/java/org/springframework/data/redis/cache/RedisCacheManager.java)
+and [template](https://github.com/spring-projects/spring-data-redis/blob/4.0.0/src/main/java/org/springframework/data/redis/core/RedisTemplate.java).
+The isolated round trip checks the target integration; source contracts alone do not prove its wiring.
 
 For Spring Data Redis 3.x/Jackson 2 the class names differ. Do not use `Object.class` and then
 assume concrete types reappear; untyped JSON normally yields maps unless explicit safe type

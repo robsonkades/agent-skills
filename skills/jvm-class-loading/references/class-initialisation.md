@@ -35,8 +35,10 @@ static class B { static final Object Y; static { sleep(200); Y = A.X; } }
 ```
 
 Each thread is responsible for completing its own class's initialization and waits for the
-other's completion — step 1 — forever. It does not hold the protocol lock throughout `<clinit>`. No exception, no timeout, no `DEADLOCK` section in the thread dump, because the
-initialisation lock is not a monitor or a `java.util.concurrent` lock:
+other's completion — step 1 — forever. It does not hold the protocol lock throughout `<clinit>`.
+HotSpot 25.0.3 uses an object monitor for the initialization protocol, but this cycle is between
+initialization-completion waits, not threads holding one monitor while trying to acquire another.
+Its ordinary monitor/synchronizer deadlock detection does not report this dependency cycle:
 
 ```text
 "init-A" #35 prio=5 ... in Object.wait()
@@ -50,8 +52,8 @@ initialisation lock is not a monitor or a `java.util.concurrent` lock:
 ```
 
 The signature is `- waiting on the Class initialization monitor for <class>` directly under
-a `<clinit>` frame, with the state reported as `RUNNABLE`. Grep a hung startup's dump for
-that line before anything else; a monitor-based deadlock detector never reports it.
+a `<clinit>` frame, with the state reported as `RUNNABLE` in this build. An empty ordinary
+deadlock report does not rule this out; inspect the per-thread class-initialization waits.
 
 Typical real shapes: two enums or two registries that reference each other's constants; a
 Spring `@Configuration` static initialiser that triggers a class whose static block calls
@@ -145,3 +147,6 @@ prove where initialization time was spent.
 - [JLS 17 §12.4.2, initialization order including constant variables](https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.4.2)
 - [JLS 25 §12.4, initialization](https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4)
 - [Java 25 `Class.forName`](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html#forName(java.lang.String,boolean,java.lang.ClassLoader)>)
+- OpenJDK 25.0.3: [initialization protocol](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/oops/instanceKlass.cpp),
+  [internal object-monitor operations](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/synchronizer.hpp),
+  and [deadlock dependency traversal](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/services/threadService.cpp).

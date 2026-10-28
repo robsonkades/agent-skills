@@ -138,8 +138,9 @@ Nothing outside this repository consumes it
 - A dependency creates compatibility and upgrade obligations. It becomes coupling to a
   release schedule when support, security deadlines or incompatible changes require it.
 - Validate a published library in a separate consumer, using its published metadata and
-  effective compile/runtime dependencies. A library's own successful build does not prove
-  that consumer resolution preserves its requirements. Read the
+  effective compile/runtime dependencies on supported consumer JDKs, including the oldest.
+  A library's own successful build does not prove that consumer resolution or runtime
+  requirements remain compatible. Read the
   [consumer dependency checks](references/component-principles.md#check-the-published-consumer-boundary)
   when extracting or changing a library's dependencies.
 - **Version numbers must mean something or they mean nothing.** A consumer should read the

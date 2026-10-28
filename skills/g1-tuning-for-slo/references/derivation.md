@@ -190,7 +190,8 @@ Two cases where IHOP alone is unlikely to solve the problem, and the derivation 
 ```
 Mixed_GC_pause ≈ young_and_base_cost + sum(predicted_old_group_costs)
 
-marking candidates: nominal min = ceil(initial_candidates / G1MixedGCCountTarget)
+effective_count_target = max(G1MixedGCCountTarget, 1)
+marking candidates: nominal min = ceil(initial_candidates / effective_count_target)
                     nominal max = ceil(G1OldCSetRegionThresholdPercent% × committed_regions)
                     max is raised to min when they disagree; available candidates,
                     group granularity and pause prediction affect actual selection
@@ -199,7 +200,13 @@ copy_time_per_region ≈ live_bytes_in_region / effective_copy_bandwidth
 ```
 
 The bounds are `G1Policy::calc_min_old_cset_length` and `calc_max_old_cset_length`, applied
-in `G1CollectionSet::select_candidates_from_marking` (`g1CollectionSet.cpp`). Executed on
+in `G1CollectionSet::select_candidates_from_marking` (`g1CollectionSet.cpp`). The pinned
+[JDK 25 minimum calculation](https://github.com/openjdk/jdk25u/blob/2fce64f0ecc22355298b9ab9c1ba9477a2f1ec86/src/hotspot/share/gc/g1/g1Policy.cpp#L1313)
+normalizes a zero count target to one. Zero is accepted at startup, but it requests the
+entire initial candidate count as the minimum; it does not turn off mixed collections or
+remove their old-region work. Availability and group selection still govern actual work.
+
+Executed on
 25.0.3 with `-Xlog:gc+ergo+cset=debug`: `G1MixedGCCountTarget=8` on 1024 regions logs
 `Min 1 regions, max 103 regions`; `G1MixedGCCountTarget=1` with
 `G1OldCSetRegionThresholdPercent=1` (a cap of 11) logs `Min 18 regions, max 18 regions`
@@ -250,7 +257,7 @@ Initial marking-candidate count from the policy log (assumed fixture): 450 regio
 Promotion × time is not a candidate-count bound: pre-existing old regions can qualify.
 
 The count target must not force a minimum above the cap:
-  min per mixed GC = ceil(450 / G1MixedGCCountTarget) ≤ 41 -> target ≥ 11
+  min per mixed GC = ceil(450 / max(G1MixedGCCountTarget, 1)) ≤ 41 -> target ≥ 11
   Target 12 gives min 38, cap 41. Check actual group selection and reclamation progress;
   satisfying this arithmetic does not guarantee the pause goal.
 ```
@@ -290,9 +297,11 @@ exhaustion in the [policy log](policy-log-and-troubleshooting.md), not a promise
 - The `Old regions` delta is a region-capacity proxy for net old growth during that event,
   not exact promoted bytes. Mixed reclamation and partial regions distort it; humongous
   occupancy has its own line.
-- `sorted(data)[int(len(data)*0.99)]` chooses a quantile convention and is off by one from
-  nearest rank (`sorted[ceil(0.99 × n)-1]`). Name the estimator and sample count; for fewer
-  than 100 observations nearest-rank p99 is the maximum and highly uncertain.
+- `sorted(data)[int(len(data)*0.99)]` does not consistently implement nearest rank
+  (`sorted[ceil(0.99 × n)-1]`). With 100 observations it selects zero-based index 99 rather
+  than 98; with 101 observations both expressions select index 99. Do not repair it by
+  subtracting one unconditionally. Name the estimator and sample count; for fewer than
+  100 observations nearest-rank p99 is the maximum and highly uncertain.
 - Assert on presence, event counts, observation span and plausible non-zero estimates; do
   not force a positive value when the workload legitimately has none.
 

@@ -135,6 +135,13 @@ handler nor fences its effects; that protection must be enforced where the effec
 - Heartbeat and extend a long-running SQS lease with `ChangeMessageVisibility`, with a maximum
   execution deadline and handling for extension failure. SQS Standard can still redeliver
   within the visibility interval, so lease tuning never replaces idempotency.
+- SQS has a [12-hour visibility ceiling](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+  from a delivery's original receive; extensions do not restart that clock.
+  [ChangeMessageVisibility](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ChangeMessageVisibility.html)
+  rejects a timeout beyond the remaining allowance instead of clamping it. Keep extensions
+  and completion/recovery margin inside that budget. If work can outlast it, split the work
+  into independently recoverable steps or choose a progress protocol supporting longer tasks;
+  a heartbeat loop alone cannot keep that delivery invisible indefinitely.
 - Keep SQS `ReceiptHandle` separate from durable business/event identity: each receive gets
   a new handle. Trace the handle from the current delivery through the actual completion path;
   do not reuse one cached from an earlier delivery. With
@@ -161,8 +168,9 @@ handler nor fences its effects; that protection must be enforced where the effec
       is insufficient if individual work is unbounded. Otherwise the consumer can be evicted mid-batch. Parallel processing keeps
       polling, pauses partitions with outstanding work and commits only the completed prefix
       of delivered records per partition, regardless of numeric offset gaps.
-- [ ] Visibility lease has measured headroom or a heartbeat extension, a maximum work
-      deadline, and metrics for extension failure, age and concurrent duplicate execution.
+- [ ] Visibility lease has measured headroom or a heartbeat extension, a work deadline
+      consistent with the provider's lease cap, and metrics for extension failure, age and
+      concurrent duplicate execution.
 - [ ] Shutdown stops intake, drains only within its deadline, and commits no offset for work
       that did not complete durably.
 - [ ] Revocation handling stops or fences work for lost partitions before committing.
@@ -172,5 +180,5 @@ handler nor fences its effects; that protection must be enforced where the effec
 ## Source
 
 - [Kafka 4.1 consumer: local position, committed progress and offset gaps](https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html)
-- [Jakarta Messaging 3.1 receive timeout and consumer lifecycle](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/messageconsumer)
+- [Jakarta Messaging 3.1 receive timeout and consumer lifecycle](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/MessageConsumer.html)
 - [Jakarta Messaging 3.1 specification, section 12.3: container acknowledgement and transactions](https://jakarta.ee/specifications/messaging/3.1/jakarta-messaging-spec-3.1.pdf)

@@ -33,13 +33,20 @@ unknown outcome that the caller cannot classify from its own view alone.
 | ------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | **One local transaction** | Atomic commit over enlisted writes                                         | The database's chosen isolation level                                     | Locks/versions held for the transaction duration                                                   | Lowest when one owner/store is valid                                                                      | Database recovery plus application retry for ambiguous commit                                    |
 | **XA / 2PC**              | Atomic protocol across enlisted resources; heuristic outcomes can break it | Each resource manager's own                                               | Prepared branches retain resource-specific locks/reservations until a recoverable decision arrives | A transaction manager with a durable recovery log, plus a runbook for resolving in-doubt branches by hand | Coordinator recovery resolves prepared branches; heuristic/missing decisions need reconciliation |
-| **Transactional outbox**  | Full over the database write plus the _intent_ to publish                  | The database's chosen isolation; the message is visible later             | None beyond the local transaction                                                                  | A relay process, its lag metric, and a claim column if it is not singleton                                | Relay resumes from unsent rows; delivery is at-least-once (`delivery-semantics`)                 |
+| **Transactional outbox**  | Full over the database write plus the _intent_ to publish                  | The database's chosen isolation; the message is visible later             | None beyond the local transaction                                                                  | Polling/CDC relay ownership, durable progress, lag and retention monitoring                               | Resume from durable relay progress; consumers handle possible replay (`delivery-semantics`)      |
 | **Orchestrated saga**     | No atomic commit; drives declared completed/compensated/repair outcomes    | No automatic global isolation; local isolation and semantic guards remain | No database lock should span remote steps; semantic reservations may persist                       | Replicated coordinator, durable/versioned saga state and workers                                          | Claims one instance, resolves unknowns, then advances or compensates                             |
 | **Choreographed saga**    | No atomic commit; same semantic obligation                                 | No automatic global isolation                                             | Event dependencies can wait indefinitely without deadlines                                         | Flow, schemas and recovery logic distributed across participants                                          | Requires correlated durable events/status; a separate projection may expose whole flow           |
 
 The deciding columns are the atomic boundary, observable intermediate state, blocking during
 failure, and who owns recovery. Local saga steps still have isolation; what is absent is one
 global isolation boundary.
+
+Outbox relay coordination depends on its mechanism. A claim column and an unsent-row scan are
+polling design choices, not universal requirements. For example, the
+[Debezium outbox event router](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html)
+uses captured changes from an outbox table; its documented table does not require a claim column.
+Inspect relay ownership, checkpoint/offset recovery and retention through `delivery-semantics`
+before replacing an adequate CDC design with a polling worker.
 
 ## Sequencing an XA decision
 

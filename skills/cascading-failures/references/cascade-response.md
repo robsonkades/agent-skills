@@ -103,7 +103,8 @@ failure-mode test and `caching-strategies` for cache semantics.
   overload. A hard concurrency cap changes this into additional waiting/rejection; a client-side
   timeout change does not necessarily change how long the server executes.
 - **Retrying harder**, including a manual "just re-run it" from an operator or a support
-  tool. The dependency's problem is arrival rate.
+  tool. Extra attempts deepen the mismatch between offered work and currently usable capacity;
+  even an unchanged original arrival rate can overwhelm a dependency whose capacity has fallen.
 - **Rolling restarts of the whole fleet**, which synchronise cache fills and reconnects.
 - **Clearing caches** as a reflex. `FLUSHALL` during an incident removes the only thing
   holding load off the dependency (`caching-strategies`).

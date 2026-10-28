@@ -106,8 +106,10 @@ Another service must react
 - **There is one listener, same ownership, and no lifecycle/evolution reason for indirection.** A
   direct call is clearer. One current listener can still justify an event at a module boundary or
   when publisher semantics explicitly permit zero/many future observers.
-- **The publisher needs the outcome.** Observers return nothing; a publisher that inspects results
-  is issuing commands, not events (`gof-command`).
+- **The publisher needs a computed result or decision from its listeners.** Use an explicit call or command
+  with defined result handling (`gof-command`); notification alone does not define response collection.
+  A non-void listener can instead publish a follow-up event, as Spring's synchronous `@EventListener`
+  does. That is not an answer returned to the original publisher.
 - **Order between listeners is essential but implicit.** Prefer an explicit pipeline/workflow;
   ordered observers remain valid when the API makes phases and dependencies visible.
 - **Required recovery cannot be met by the local mechanism.** Failure visibility alone does not

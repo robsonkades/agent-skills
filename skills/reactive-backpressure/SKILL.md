@@ -31,8 +31,8 @@ finite burst may drain. A local limit may move waiting work to producers or anot
 
 ## Workflow
 
-Inspect the project's Java release, Reactor/BOM and Micrometer versions, scheduler settings
-and source/client cancellation contracts first. Examples target Reactor 3.7.5 with
+Inspect the project's Java release and effective JVM flags, Reactor/BOM and Micrometer versions,
+scheduler settings and source/client cancellation contracts first. Examples target Reactor 3.7.5 with
 reactor-core-micrometer 1.2.5; core snippets are partial Java 8+ code, JFR uses Java 11+,
 virtual threads require Java 21+. Structured concurrency remains version-sensitive/preview
 on JDK 25. Adapt to the existing stack without upgrading it just to use an example.

@@ -8,6 +8,20 @@ whole right tail of the task-duration distribution. `scatter-gather` owns this a
 for a fan-out inside one request; the batch version differs only in scale and in the fact
 that a batch stage usually has far more participants.
 
+Distinguish a coordinator's completion gate from a barrier called inside running tasks.
+With four participants and two task slots, if each task waits for all four while retaining
+its slot, the first two block the queued pair. If tasks finish and release their slots before
+the coordinator checks completion, two waves can complete. For a blocking barrier, prove
+that every required arrival remains schedulable under slot, placement and resource limits;
+suspending a thread helps only if it releases the resource preventing progress.
+
+Inspect the engine's scheduling contract. For example, Spark 3.5.7 checks
+[concurrent capacity for barrier stages](https://spark.apache.org/docs/3.5.7/configuration.html#barrier-execution-mode).
+Repeated barriers also need consistent round identity and participation across branches;
+Spark's [barrier API](https://github.com/apache/spark/blob/v3.5.7/core/src/main/scala/org/apache/spark/BarrierTaskContext.scala)
+requires matching calls from every task. Increasing a timeout cannot repair missing execution
+capacity or mismatched rounds. Preserve the required completeness gate when changing the design.
+
 Two consequences that decide job design:
 
 - **Adding workers stops helping once one task dominates.** Splitting 10,000 tasks across
@@ -20,8 +34,9 @@ Two consequences that decide job design:
   what correctness property would break if the next stage consumed committed results
   incrementally.
 
-Define barrier identity by job/stage epoch and the expected logical participant set. Count one
-committed arrival per participant; reject unexpected IDs as well as old-epoch/duplicate arrivals.
+For a stage-completion gate, define identity by job/stage epoch and the expected logical
+participant set. Count one committed arrival per participant; reject unexpected IDs as well as
+old-epoch/duplicate arrivals.
 An arrival must refer to the selected output durably published and readable by the next stage,
 not merely to a worker that reported finishing. Bind the release decision to that epoch's
 persisted participant set and selected outputs in the commit protocol; concurrent membership
@@ -52,9 +67,14 @@ complete-result contract. Test a late completion from an old attempt after recov
    losing attempt does not prove it stopped or released downstream resources; retain ownership
    and account for residual work until the resource contract confirms release. Cap speculative
    load — correlated storage/network slowness may make every copy slow and worsen the bottleneck.
-4. **Blacklist the node.** Repeated stragglers on one host are usually a failing disk or a
-   noisy neighbour rather than a data property. Check per-host straggler counts before
-   redesigning the partitioning.
+4. **Exclude a host when evidence points to it.** Repeated slow tasks on one host are a lead,
+   not proof: locality or partition placement may repeatedly assign it the expensive input.
+   Compare equivalent partition attempts across hosts and different work on the suspect host,
+   accounting for input cost, locality and concurrent load. Correlate task waits, spill/GC and
+   host resource evidence. If slowness follows the input, repair its partitioning or algorithm;
+   if comparable work is healthy elsewhere, investigate the host. Verify remaining capacity
+   and input coverage before exclusion. Spark's [task and executor metrics](https://spark.apache.org/docs/3.5.7/web-ui.html#stage-detail)
+   expose useful comparison data; raw per-host straggler counts alone do not identify the cause.
 
 ## The two join shapes
 

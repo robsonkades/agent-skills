@@ -40,15 +40,18 @@ arena ownership.
    For an API explanation or ownership review, source and focused lifecycle checks may suffice.
    For a growth incident, correlate available GC/heap, RSS/PSS, cgroup `memory.current` and
    workload evidence on one timeline. A busy heap does not exclude native growth.
-2. **For an incident, classify the symptom.** `OutOfMemoryError: Direct buffer memory` names the direct-buffer
-   reservation path. Exit 137 alone is consistent with SIGKILL, not proof of an OOM;
+2. **For an incident, classify the symptom.** `OutOfMemoryError: Direct buffer memory` names the direct-memory
+   reservation path, not necessarily a `ByteBuffer` caller. Exit 137 alone is consistent with
+   SIGKILL, not proof of an OOM;
    Kubernetes `OOMKilled` adds runtime evidence of an OOM event, not its allocation owner.
    Inspect `memory.events`, pod/node events and all JVM/native domains before attributing it.
 3. **For growth attribution, compare RSS/PSS, cgroup charge and used/committed heap over time.** Divergence is a
    native-residency hypothesis, not proof of a leak: allocator arenas/fragmentation, stacks,
    mapped files, page cache accounting, code and delayed uncommit can produce it.
-4. **Select the next observation by suspected owner:** JMX `java.nio:type=BufferPool,name=direct` covers direct-buffer
-   accounting, not arbitrary FFM/native allocations. Use NMT baselines/diffs for JVM-tracked
+4. **Select the next observation by suspected owner:** JMX `java.nio:type=BufferPool,name=direct` covers
+   `ByteBuffer.allocateDirect` and `Arena.ofAuto()` allocations on the referenced HotSpot 25 path.
+   Confined/shared/global arena allocations and arbitrary native allocators are outside that
+   reservation accounting. Use NMT baselines/diffs for JVM-tracked
    categories, `/proc/<pid>/smaps_rollup`/maps for residency, and async-profiler native-memory
    recording where allocator/tool compatibility and production overhead are acceptable.
    Missing or disabled instrumentation is unknown evidence, not a zero allocation count;
@@ -117,7 +120,8 @@ arena ownership.
   `profiler.sh` or `-e malloc`. Verify other installed versions before copying commands;
   `async-profiler-advanced` owns capture-engine, permission and conversion troubleshooting.
 - On the referenced HotSpot 25 GA implementation, absent `-XX:MaxDirectMemorySize` uses
-  `Runtime.maxMemory()` as the direct-buffer ceiling. Derive an explicit value, if needed,
+  `Runtime.maxMemory()` as the shared ceiling for `ByteBuffer.allocateDirect` and automatic-arena allocations.
+  This is not a cap on all native memory. Derive an explicit value, if needed,
   from concurrency/capacity bounds, observed high-water marks, burst duration and the complete
   cgroup budget. No universal 1.3–1.5 multiplier establishes safety.
 - A JMH `gc.alloc.rate.norm` near zero describes measured Java allocation per operation,

@@ -78,7 +78,9 @@ Then:
 3. replace broad member access with the intended minimum;
 4. add conditions for optional types; verify that each `typeReached` trigger precedes the first
    dependent access (see [conditional activation](closed-world-and-metadata.md#conditional-inclusion-and-runtime-activation));
-5. validate the JSON against the release's shipped schema;
+5. validate the JSON against the target release's schema; GraalVM 25.1 bundles it at
+   `lib/svm/schemas/reachability-metadata-schema.json`, while an older toolchain may require the
+   [published schema pinned to its release](https://github.com/oracle/graal/blob/graal-25.0.0/docs/reference-manual/native-image/assets/reachability-metadata-schema-v1.1.0.json);
 6. merge reviewed entries into the correct application metadata location, preserving intentional
    conditions and hand-owned entries; build exact mode and execute the native integration suite.
 
@@ -193,9 +195,15 @@ packer such as UPX reduces on-disk/transferred bytes, not Java heap, and may dis
 security scanners, page sharing, startup, or crash tools; it is an optional packaging experiment,
 not a default Native Image optimization.
 
-Extract or retain the embedded SBOM with the release-supported `native-image-utils` command, scan
-the produced artifact and base image, sign/attest it, and record the builder JDK. Rebuild after JDK,
-SubstrateVM, compiler, libc, or embedded native-library security updates.
+Check SBOM generation and extraction separately. The
+[JDK 25 SBOM documentation](https://www.graalvm.org/jdk25/security-guide/native-image/sbom/) limits
+`--enable-sbom` generation to Oracle GraalVM. GraalVM 25.1 making `native-image-utils extract-sbom`
+available in Community Edition does not mean its builds embed an SBOM. When an embedded SBOM is
+present, extract and retain it with a tool supported by that release. Otherwise, retain a build-tool
+dependency SBOM plus the builder JDK and linked-native-library inventory, tied to the artifact hash;
+state coverage gaps. A binary scan that finds no Java dependencies does not establish their absence.
+Scan the produced artifact, available inventories and base image, sign/attest it, and rebuild after
+JDK, SubstrateVM, compiler, libc, or embedded native-library security updates.
 
 ## Fair Native Image versus HotSpot experiment
 

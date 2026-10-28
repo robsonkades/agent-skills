@@ -18,6 +18,13 @@ new state — see java-immutability.
 **2. Check before you change.** Order the method so every validation happens before any
 mutation:
 
+This sketch assumes immutable `Money` and `Entry` values: `minus` returns a new value, and
+validation and entry construction leave existing reachable state unchanged and produce no
+external side effects.
+The `State` record and `List.copyOf` do not make their components deeply immutable. If the
+actual value operations mutate in place, prepare isolated copies or use a verified recovery
+protocol; retaining the old `State` reference alone cannot undo mutations inside it.
+
 ```java
 private record State(Money balance, List<Entry> entries) {}
 
@@ -127,6 +134,7 @@ substitute one for another.
 
 ## Authoritative references
 
+- [Record, Java SE 21](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html) and [List, Java SE 21](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html) — record components and unmodifiable lists can still refer to mutable objects.
 - [XAResource, Java SE 21](https://docs.oracle.com/en/java/javase/21/docs/api/java.transaction.xa/javax/transaction/xa/XAResource.html) — participating resource managers and coordinated commit; not a guarantee for arbitrary HTTP services.
 - [List.sort exceptional-state contract, Java SE 25](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)>)
 - [try-with-resources and suppressed exceptions, Java Language Guide](https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html)

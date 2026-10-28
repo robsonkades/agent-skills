@@ -21,8 +21,9 @@ LOG.info("authenticating {}", credentials);
 //                                                   the backup, and any trace attribute
 ```
 
-The generated `toString` includes every component, unconditionally. Any record carrying a
-token, password, card number, national id, email or address needs an explicit override:
+The generated `toString` includes every component's string representation. When those
+representations expose a token, password, card number, national id, email or address, redact
+them; the raw string components above need an explicit override:
 
 ```java
 record Credentials(String username, String password) {
@@ -31,7 +32,10 @@ record Credentials(String username, String password) {
 ```
 
 Prefer a dedicated secret type with a redacting `toString` so the policy cannot be forgotten at
-each use site. A record with a `char[]` component alone does not establish secret handling:
+each use site. If every component representation already meets the disclosure policy, an outer
+record can retain its generated `toString`; verify the full result instead of adding redundant
+overrides. This protects diagnostic rendering, not serializers or direct accessor use.
+A record with a `char[]` component alone does not establish secret handling:
 choose identity/content equality, access ownership and erasure policy deliberately. Arrays remain
 mutable and extra copies limit rather than guarantee memory clearing. structured-logging covers event
 design; the rule here is that defense belongs at both the type and sink.

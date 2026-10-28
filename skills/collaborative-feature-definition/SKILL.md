@@ -393,8 +393,12 @@ with the accountable role and creates a new snapshot when resolved.
   authorized by the user or applicable instructions. Local drafting can continue independently.
 - Do not optimize wording while semantics remain unresolved.
 - Respect “good enough” only after the convergence gates; do not prolong the loop for polish.
-- Do not implement code, create delivery tasks, estimate, or assign people unless the user expands the
-  request after the definition passes validation.
+- A bounded PoC may precede final validation during engineering-owned analysis when authorized;
+  use `feature-feasibility-experiment`. A request to design an experiment alone produces a plan,
+  not permission to run it or a feasibility result.
+- Production implementation, delivery tasks, estimates and staffing belong to subsequent
+  `feature-engineering` work after definition validation, within the user's authorized scope.
+  Reuse delivery authorization already supplied; a definition-only request does not grant it.
 
 ## Working response shape
 

@@ -94,7 +94,8 @@ a pure domain assertion.
   run in dedicated CI when representative resources exist; hand capacity claims to `load-testing`
   and diagnosis to `architecture-and-performance`.
 - An overlap test covers a chosen schedule, not all races. A single-threaded sequence using stale
-  detached state can verify optimistic version checks; it cannot establish concurrent lock behavior.
+  detached state can verify ORM version checks; client stale-edit protection also needs the actual
+  request/revision path. Neither sequential check establishes concurrent lock behavior.
 - A same-row conflict test does not establish an invariant spanning different rows. Derive the
   competing reads/writes from that invariant and assert the combined committed result; independent
   changes may legitimately both succeed when there is no shared constraint.

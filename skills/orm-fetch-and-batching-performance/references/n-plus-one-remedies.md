@@ -133,9 +133,14 @@ List<Long> ids = em.createQuery("select o.id from Order o where o.tenant = :t or
 
 if (ids.isEmpty()) return List.of();
 // 2. keep roots with no items; preserve tenant scope; fetch without pagination
-List<Order> page = em.createQuery("select distinct o from Order o left join fetch o.items where o.tenant = :t and o.id in :ids", Order.class)
+List<Order> page = em.createQuery("select o from Order o left join fetch o.items where o.tenant = :t and o.id in :ids", Order.class)
     .setParameter("t", tenant).setParameter("ids", ids).getResultList();
 ```
+
+Hibernate 6.6 removes duplicate entity roots produced by this fetch join in memory; adding
+`distinct` solely for that purpose also adds SQL `DISTINCT` unnecessarily. This does not replace
+`distinct` when unique scalar values are required, or establish the same behavior for other
+providers/versions. Root de-duplication does not reduce the joined rows transferred.
 
 The ID set is bounded; child rows are not bounded by the page size. Re-sort the second result by
 ID-list position. A count query adds another statement. Between the two queries, rows/children
@@ -191,4 +196,5 @@ Sources: [Jakarta Persistence 3.1 graph semantics](https://jakarta.ee/specificat
 and [Statistics scope and counters](https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/stat/Statistics.html).
 The [6.6.33 fetch-join guidance](https://github.com/hibernate/hibernate-orm/blob/6.6.33/documentation/src/main/asciidoc/querylanguage/From.adoc)
 distinguishes nested chains from parallel collections; this does not guarantee every mapping
-or paged query is supported.
+or paged query is supported. The [6.6.33 duplicate-removal guidance](https://github.com/hibernate/hibernate-orm/blob/6.6.33/documentation/src/main/asciidoc/querylanguage/Relational.adoc#distinct)
+explains fetch-join root de-duplication and the SQL effect of `distinct`.

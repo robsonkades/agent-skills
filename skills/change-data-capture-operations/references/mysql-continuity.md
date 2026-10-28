@@ -63,6 +63,15 @@ inspect event evidence when configuration changed. Correcting future logging can
 row data in older logs. See [Debezium binlog prerequisites](https://debezium.io/documentation/reference/3.3/connectors/mysql.html#enable-mysql-binlog)
 and [MySQL replica update logging](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html#sysvar_log_replica_updates).
 
+For JSON columns, also inspect `binlog_row_value_options`: MySQL 8.4 can log partial JSON
+after-images with `PARTIAL_JSON` even when `binlog_row_image=FULL`. The Debezium 3.3.2 documented
+prerequisite excludes `PARTIAL_JSON`; an empty value disables that format. Check the effective
+writer-session settings and actual retained events, not only the global default. Validate a
+representative partial JSON update through capture and the sink after any authorized correction;
+changing future logging does not rewrite older events. See the
+[version-pinned Debezium JSON prerequisite](https://github.com/debezium/debezium/blob/v3.3.2.Final/documentation/modules/ROOT/partials/modules/all-connectors/shared-mariadb-mysql.adoc#validating-binlog-row-value-options)
+and [MySQL JSON logging settings](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html#sysvar_binlog_row_value_options).
+
 Without a verified GTID-based source-switch procedure, do not carry file/position coordinates to
 a different server. With GTIDs, verify the replacement has the required transactions and still
 serves the unread range; `gtid_executed` membership alone does not prove unpurged binlog availability.

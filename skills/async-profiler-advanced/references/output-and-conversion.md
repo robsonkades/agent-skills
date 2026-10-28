@@ -251,6 +251,17 @@ and record the resolved bounds with the derived output. These semantics follow t
 [argument parser](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/convert/Arguments.java)
 and [time selection](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/convert/JfrConverter.java).
 
+Duration events need an additional check: v4.5 selects lock and method-trace events by their
+start timestamp, not by overlap with the requested interval. With `--total`, an admitted
+event contributes its full recorded duration; the converter does not clip it at `--to`.
+For a 10–20 s slice, a recorded wait from 5–50 s is excluded, while one from 15–50 s
+contributes 35 s. Neither result measures wait time confined to that 10 s window. For that
+question, inspect the original duration events and explicitly calculate interval overlap,
+retaining sampling and capture-boundary limitations; overlapping waits across threads can
+still sum beyond elapsed wall time. See the tagged
+[lock event reader](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/jfr/JfrReader.java)
+and [duration weight](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/jfr/event/ContendedLock.java).
+
 For narrow incident windows, check batching as well as the sampling interval. The v4.5
 [reader](https://github.com/async-profiler/async-profiler/blob/v4.5/src/converter/one/jfr/JfrReader.java)
 retains a wall batch's sample count but ignores its `timeSpan`; conversion filters admit or

@@ -58,6 +58,10 @@ do not upgrade Java or enable preview merely to use this skill.
    retained-heap trends require warmed baselines and allowances for caches/runtime growth.
 7. **Bound waits and teardown.** A test timeout does not forcibly terminate stuck Java work;
    isolate intentional uncooperative deadlocks in a child process with an external deadline.
+   Choose the timeout's thread mode deliberately: a separate timeout thread can change
+   thread-local context and transaction participation. Use the
+   [timeout decision rules](references/deterministic-tests.md#choose-a-timeout-without-changing-the-thread-contract)
+   when the fixture depends on its setup thread.
    Preserve worker failures alongside teardown failures; a cleanup assertion in `finally`
    can replace the failure that caused cleanup.
 

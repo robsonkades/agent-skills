@@ -42,6 +42,8 @@ are not portable Java guarantees.
 3. **Attribute bytes under representative load.** Use weighted allocation stacks to rank
    sites, preserving the sample population, interval/throttle, filters and window. Verify
    events and stacks are present, check recording loss, and confirm the target path ran.
+   If application callers are missing, distinguish display limits from recorded truncation
+   before recapturing; see [stack coverage](references/allocation-tools.md#distinguish-displayed-depth-from-recorded-coverage).
    When combining candidates, count each covered sample once; inclusive caller and callee
    totals overlap. See [candidate contributions](references/allocation-tools.md#keep-candidate-contributions-disjoint)
    before estimating their combined allocation opportunity.

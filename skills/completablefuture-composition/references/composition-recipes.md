@@ -55,6 +55,31 @@ Define a timed acquisition or upstream rejection policy; waiting forever merely 
 Fair semaphores reduce barging but can reduce throughput. One global semaphore can also create
 head-of-line blocking; isolate by dependency or tenant where failure domains differ.
 
+## Publish only the intended completion authority
+
+A `CompletionStage<T>` return type is not a protected view when the returned object is the
+owner's base `CompletableFuture<T>`: `toCompletableFuture()` returns that same object. If clients
+should observe and compose without completing the owner's result, publish a minimal stage:
+
+```java
+static <T> CompletionStage<T> observationOf(CompletableFuture<T> owned) {
+    return owned.minimalCompletionStage();
+}
+```
+
+For base futures, a client can call `toCompletableFuture()` on the minimal stage to obtain a
+separate mutable future for waiting, a local timeout or cancellation. Mutating that future does
+not complete or cancel `owned`. Do not cast the minimal stage to invoke restricted
+`CompletableFuture` methods.
+
+This restricts completion authority, not callback execution or the result value's mutability and
+resource ownership. The relay caveats below still apply. If clients must cancel their operation,
+retain the documented cancellable handle or expose an explicit cancellation operation; silently
+replacing it with a minimal stage changes that contract. Inspect provider overrides before wrapping.
+
+Source: [Java 17 CompletableFuture publication APIs](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html),
+especially `toCompletableFuture()` and `minimalCompletionStage()`; no preview API is needed.
+
 ## Apply timeout at all relevant layers
 
 For an operation whose owner must keep control of cancellation, relay outcomes into a fresh base
@@ -201,6 +226,10 @@ Use manually controlled futures to test already-complete and later-complete inpu
 two failures, executor rejection, action failure inside `whenComplete`, empty `allOf`/`anyOf`, timeout
 races and duplicate callback completion. Tests must assert both the returned outcome and whether
 losing work/resources were actually stopped or released.
+
+For result publication, exercise pending and already-completed owners. Complete or cancel a
+client's converted future; the owner and other observers must retain the genuine outcome.
+Check normal and exceptional propagation, without treating cancellation isolation as resource cleanup.
 
 For `callerView`, cancel or time out one view while another remains pending, then complete the
 operation and assert that the second view still receives its result. Check provider cancellation

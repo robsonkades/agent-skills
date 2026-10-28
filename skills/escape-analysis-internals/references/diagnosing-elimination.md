@@ -38,8 +38,8 @@ Suspicion: this object should be eliminated and is not
   |
   2. Ask the compiler: -XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation -XX:LogFile=c2.xml
      Inside the method's tier-4 <task>: is there an <eliminate_allocation> for the class?
-     |-- yes ........ check failures/retries: was it removed in the successful attempt?
-     |                Then confirm the resulting code was installed and active;
+     |-- yes ........ check retries/repetitions: does it belong to the installing attempt?
+     |                Then confirm the resulting code was active in the measured window;
      |                other versions, tiers and deoptimization can still allocate here.
      +-- no ......... continue at 3
   |
@@ -220,10 +220,22 @@ Reading it:
 Read the whole task in order, including `<failure>` and `<task_done>`, rather than only
 the matching elimination lines. On JDK 25.0.3, `C2Compiler::compile_method` can discard a
 `Compile` and retry within the same `ciEnv` and `CompileTask`, retaining its compile ID.
+A `<failure phase='compile' ...>` followed by a fresh top-level parse of the root method
+can mark a retry; a nested parse of an inlined callee is not that boundary.
 An elimination in an attempt that later fails does not establish that the final nmethod
-includes it, even when that task ends with `success='1'`. Locate it in the successful
-attempt and match its method/BCI and inline context again. If an excerpt omits the attempt
-boundaries, keep that attribution unresolved; do not infer allocation survival either.
+includes it, even when that task ends with `success='1'`. Locate it in the attempt that
+installed code and match its method/BCI and inline context again. A recovered failure does
+not itself mean that no C2 code was installed.
+
+Multiple root parses need not indicate failure. Check effective `RepeatCompilation`,
+including matching per-method directives or commands. On the pinned build the broker first
+invokes C2 with installation enabled, then runs the requested extra invocations with
+installation disabled. Those repetitions retain the task/compile ID and can log successful
+eliminations; the last parse is not necessarily the installing pass. Each invocation may
+also retry. Correlate the ordered task records, effective repetition settings and matching
+`nmethod`. If an excerpt cannot identify the installing attempt, keep attribution unresolved
+and inspect the installed code or obtain a complete bounded capture; do not infer allocation
+survival from that uncertainty either.
 
 Interpret the actual retry reason against the target source. For example, `retry without
 escape analysis`, `retry without iterative escape analysis`, and `retry without reducing
@@ -245,8 +257,9 @@ The same file feeds JITWatch; the format is the subject of `compilation-and-inli
   inspect both inline allocation paths and runtime stubs in the correct installed nmethod.
   Absence of a named stub alone is not proof of elimination (assembly not verified here —
   no hsdis on the original test machine).
-- Neither is needed. `<eliminate_allocation>` is the compiler's own statement, and the
-  allocation profile is the runtime's.
+- Assembly is usually unnecessary when complete compiler evidence identifies the installing
+  attempt and allocation measurements cover the relevant execution. An elimination entry
+  from an unresolved attempt cannot establish what the installed code does.
 
 ## JFR allocation events
 
@@ -338,7 +351,8 @@ than inferring no rematerialisation from an empty trap stream.
 - [ ] Reproduced with `-XX:-DoEscapeAnalysis`? Then EA dependence is unproven; check other
       elimination/caching and measurement explanations without forcing the object to escape
 - [ ] If claiming scalar replacement, positive compiler evidence matches the allocation's
-      method/BCI, inline context and relevant installed C2 version; zero alone is insufficient
+      method/BCI, inline context and installing C2 attempt, accounting for retries and diagnostic
+      repetitions; zero or task success alone is insufficient
 
 **An ArgEscape that BCEA should have classified**
 
@@ -377,9 +391,9 @@ than inferring no rematerialisation from an empty trap stream.
 
 - [JDK 25 ThreadMXBean allocation counters](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.management/com/sun/management/ThreadMXBean.html) — support, enablement, unavailable readings and platform-thread scope.
 - [JDK 25 compile-task logging](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/compiler/compileTask.cpp): highest-tier task level omission.
-- [C2 retry options, JDK 25.0.3](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3-ga/src/hotspot/share/opto/c2compiler.cpp) — per-attempt options in `compile_method`.
-- [C2 failure logging, JDK 25.0.3](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3-ga/src/hotspot/share/opto/compile.cpp) — `record_failure` logs the failed attempt and discards its graph.
-- [Compile-task lifetime, JDK 25.0.3](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3-ga/src/hotspot/share/compiler/compileBroker.cpp) — `CompileTaskWrapper` brackets the compiler call, including its retries.
+- [C2 retry options, JDK 25.0.3+9](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/c2compiler.cpp) — per-attempt options in `compile_method`.
+- [C2 failure logging, JDK 25.0.3+9](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/compile.cpp) — `record_failure` logs the failed attempt and discards its graph.
+- [Compile-task lifetime and diagnostic repetitions, JDK 25.0.3+9](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compileBroker.cpp) — task boundaries, the installation-enabled invocation and subsequent uninstalled repetitions.
 - [HotSpot escape analysis source, JDK 25](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/opto/escape.cpp)
 - [HotSpot macro expansion source, JDK 25](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/opto/macro.cpp)
 - [JDK-8257602: allocation sampling events](https://bugs.openjdk.org/browse/JDK-8257602)

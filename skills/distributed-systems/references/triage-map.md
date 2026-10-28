@@ -64,6 +64,33 @@ log leaves completion unknown unless its coverage can establish absence.
 - Slow only on fan-out requests, fine on simple ones → `scatter-gather` (max-of-N).
 - Slow and spreading across services, error rate rising with it → `cascading-failures`. Time-critical.
 
+## A streaming pipeline falls behind
+
+**Separating question:** which stage owns the delayed progress: source capture, a plain
+consumer, or a stateful stream runtime?
+
+Follow a representative change through source commit, capture position, broker record,
+consumer/engine progress and sink effect. Compare the same window without treating source
+LSNs, broker offsets and checkpoints as interchangeable progress or units.
+
+- WAL/binlog retention, interrupted snapshots or inability to resume a source connector →
+  `change-data-capture-operations`; carry the source log range, connector identity and durable
+  source progress. An empty broker topic does not establish a consumer fault.
+- Source events already present in Kafka, with delayed processing/commits in a plain Java
+  consumer → `kafka-consumers-in-java`; carry assignment, poll/handler timing and commit evidence.
+- Kafka Streams/Flink checkpoint, state restoration, operator throughput or backpressure →
+  `stream-processing-runtime-performance`; carry the engine/version, job graph, state and
+  progress evidence. Stage semantics, watermarks and join/window rules still belong to
+  `streaming-pipeline-topologies`.
+
+Identify who stores and restores progress before proposing a reset. For example,
+[Debezium 3.3 storage](https://debezium.io/documentation/reference/3.3/configuration/storage.html)
+depends on its hosting runtime, while [Flink 2.0 checkpoints](https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/ops/state/checkpoints/)
+recover state with corresponding stream positions. Kafka transport alone does not make either
+a plain consumer-offset problem. For embedded CDC, carry both source-history coverage and
+engine checkpoint ownership; preserve that recovery state while the responsible specialists
+resolve the boundary. Missing stage evidence warrants a provisional route and targeted capture.
+
 ## Memory grows with admitted work
 
 **Separating question:** is live work accumulating, or is memory retained after that work ends?

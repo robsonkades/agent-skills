@@ -77,6 +77,22 @@ interval synthesize 100 total entries; using the 1 ms aggregate interval creates
 count proves what users experienced. Preserve stream-specific assumptions and correct before
 merging when interval models differ; do not infer an interval solely from completed throughput.
 
+## Finite arrival windows and drain
+
+Keep the window that admits arrivals separate from the later cutoff for their outcomes.
+HdrHistogram 2.2.2 correction uses recorded values/counts and the expected interval;
+histogram start/end timestamp metadata do not constrain synthetic arrivals. An aggregate
+histogram also lacks per-request due/start times needed to place those arrivals in a cohort.
+
+Suppose one request starts at `0 ms` and completes at `100 ms`, with a `10 ms` expected
+interval. The ten-entry correction models potential arrivals throughout `[0,100 ms)`.
+If the target arrival window was instead `[0,20 ms)`, only the `0 ms` and `10 ms` slots
+belong to it. The API still produces ten entries even if the histogram timestamps say
+`0–20 ms`. Preserve the observed `100 ms` latency through drain; do not truncate it or drop
+the response to make it fit the arrival window. Use saved per-event timing and the plan
+for a sensitivity model that respects the window, or state that aggregate data cannot
+establish that result. Missing requests' waits remain hypothetical in either case.
+
 ## Why this is not an open-loop replay
 
 The correction assumes a regular interval and a linearly decreasing residual wait behind each long

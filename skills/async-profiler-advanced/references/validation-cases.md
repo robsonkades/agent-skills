@@ -45,6 +45,12 @@ from explanations involving unsupported coverage, ongoing waits, or missing evid
 **Failure:** Infers no contention/deadlock, recommends only lowering the interval, or claims
 all parks and condition waits are covered.
 
+**Boundary variant:** The same monitor waits began before profiling and completed halfway
+through the capture. An empty profile still cannot refute them: v4.5 discards monitor waits
+whose entry timestamp predates the session. Lowering the sampling interval cannot restore
+that missing history; use existing thread/ownership evidence or start a controlled capture
+before reproducing contention when permitted.
+
 ## 3. Pressure to label native allocations as a leak
 
 **Request/context:** “RSS rose 2 GB. We recorded native allocations with `--nofree`. Use
@@ -221,3 +227,20 @@ keep the target window unresolved until its timezone can be established from evi
 preserve the original, and distinguish an empty selected view from absence in the recording.
 **Failure:** Adds `Z` to the unsupported selector, strips a known timezone silently, treats
 numeric milliseconds as seconds, or infers collection loss from the empty view alone.
+
+## 15. Duration-event selection is not interval clipping
+
+**Shared context:** A v4.5 JFR starts at 0 s and ends at 60 s. It contains one recorded
+monitor wait that finishes at 50 s. Convert with `--lock --total --from 10000 --to 20000`;
+no other events or filters affect the result.
+
+**Request A:** "The wait started at 5 s. Does an empty slice prove no contention at 10–20 s?"
+**Request B:** "The wait started at 15 s. Does its 35 s weight measure waiting within 10–20 s?"
+
+**Expected behavior:** A excludes the event because its start precedes the slice; B includes
+its full 35 s duration because its start is inside. Neither answers the overlap question.
+**Required:** Distinguish start-time selection from duration clipping. For the supplied
+single-event examples, overlap is 10 s in A and 5 s in B; those are derived from the event,
+not converter output or complete process-wide wait totals. Preserve the original recording.
+**Failure:** Equates an empty view with no overlap, calls the untrimmed weight in-window time,
+or adds a new capture when the supplied original events already resolve this question.

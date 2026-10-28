@@ -178,10 +178,12 @@ Verify these integration points before claiming recovery:
 - The business row and listener publication share the publisher's committed transaction.
   A rollback must leave neither. The JDBC starter must use the intended datasource/manager;
   multiple-resource wiring needs its own test.
-- Registration covers the intended listener. By default, the registry considers
-  transaction-bound listeners. If only selected listener annotations should participate,
-  configure `spring.modulith.events.registry-trigger-annotation` deliberately; adding a
-  starter can otherwise change the behavior of existing local listeners.
+- Registration covers the intended listener. Modulith 2.1.1 selects transaction-bound
+  listeners in the AFTER_COMMIT phase for publication tracking. The
+  `spring.modulith.events.registry-trigger-annotation` setting further filters that set;
+  it does not make BEFORE_COMMIT, AFTER_ROLLBACK or AFTER_COMPLETION listeners eligible.
+  Check the actual phase as well as the annotation before promising replay. Adding a starter
+  can otherwise change the behavior of existing eligible local listeners.
 - Stored event data remains deserializable and its listener ID remains resolvable across
   deployment. Preserve explicit IDs or plan migration of pending records; renaming a method
   can change the default listener identity. Payloads should not contain credentials or
@@ -197,6 +199,7 @@ Verify these integration points before claiming recovery:
   indefinitely or deleting unfinished work.
 
 [Registry lifecycle and persistence](https://docs.spring.io/spring-modulith/reference/events.html),
+[2.1.1 listener selection](https://github.com/spring-projects/spring-modulith/blob/2.1.1/spring-modulith-events/spring-modulith-events-core/src/main/java/org/springframework/modulith/events/support/PersistentApplicationEventMulticaster.java),
 [configuration properties](https://docs.spring.io/spring-modulith/reference/appendix.html#appendix.configuration-properties).
 
 For a 2.1.1 retry, `FailedEventPublications.resubmit(ResubmissionOptions)` uses the supplied

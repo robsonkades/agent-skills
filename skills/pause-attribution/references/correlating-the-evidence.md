@@ -5,8 +5,8 @@
 ```
 Safepoint Total         = Reaching safepoint (sync) + At safepoint (VM work) + Leaving safepoint
                           \___________________/       \__________________/       \_______________/
-                           VM coordination and          collector or VM-op        disarm + wake-up,
-                           thread synchronization       problem                   separate term
+                           VM coordination and          collector or VM-op        safepoint exit,
+                           thread synchronization       problem                   including collector resume
 ```
 
 This is the tested JDK 25 log layout, not a cross-version parser schema. `At` spans the
@@ -19,7 +19,7 @@ bucket to sum again. Match request intervals before reasoning about a remainder.
 | `Time since last`    | Interval since the previous safepoint — frequency, not cost | No                                                        |
 | `Reaching safepoint` | Elapsed synchronization including VM coordination           | Partly; not an individual thread's delay                  |
 | `At safepoint`       | Synchronized interval: VM work and cleanup                  | Partly; not necessarily equal to a GC event               |
-| `Leaving safepoint`  | Disarming the polls and waking the threads                  | Partly — the term a two-field sum drops                   |
+| `Leaving safepoint`  | Thread restart/wake-up and collector end hook               | Partly; threads may resume before the interval ends       |
 | `Total`              | Sync + operation + leaving                                  | JVM safepoint interval; correlate to application evidence |
 | `Threads`            | Counts recorded by the synchronization pass                 | No; counts alone do not establish sync cost               |
 
@@ -29,6 +29,13 @@ A late thread can dominate it, but the duration alone does not identify that thr
 its poll-free execution time. Investigate VM coordination or scheduling when the available
 thread evidence does not explain the interval; reducing a loop's strip size targets only a
 demonstrated polling component.
+
+The same build's [exit path](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/safepoint.cpp)
+starts `Leaving` before `disarm_safepoint()` and ends it after the collector's
+`safepoint_synchronize_end()` hook. The thread wait barrier is released before that hook,
+so a long exit interval does not establish that all application threads remained stopped
+until its end. Separate VM-thread exit work, collector resume coordination and host
+scheduling using aligned evidence; the field alone does not identify which dominates.
 
 Worked example of why the manual sum is not the metric — a real `G1CollectFull` line from
 the package's historical 25.0.3 validation (not a new target observation):
@@ -210,13 +217,16 @@ consistency check, not independent proof of application impact.
 Once `Total` is trusted, compare it with request/thread progress over the same timestamp:
 
 1. The aligned safepoint interval covers the progress gap → investigate that cycle, splitting
-   `Reaching` vs `At`. Coverage alone does not exclude host scheduling as the underlying cause.
+   `Reaching`, `At` and `Leaving`. Coverage alone does not exclude host scheduling as the underlying cause.
 2. `At safepoint` dominates → the operation. `jdk.ExecuteVMOperation` names it; if it is a GC
    phase, the GC log for the same `GC(n)` is the continuation of the trail.
 3. `Reaching safepoint` dominates → identify non-arrived thread(s) with timeout diagnostics,
    then obtain their stacks from an aligned wall-clock profile/thread dump; the timeout log
    itself is not assumed to contain a useful Java stack. Join the VM operation by ID/time.
-4. `Total` accounts for only part of a request gap → the residual can be host scheduling,
+4. `Leaving safepoint` dominates → investigate VM-thread exit/wake-up, collector resume
+   coordination and scheduling over that interval. Check actual application progress; reducing
+   loop strip size or GC operation work does not directly target this term.
+5. `Total` accounts for only part of a request gap → the residual can be host scheduling,
    application queueing/blocking or a dependency, not automatically host-side. Follow the
    per-thread/request evidence and OS signals.
 

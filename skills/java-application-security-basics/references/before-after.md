@@ -7,10 +7,11 @@ Example A contains **partial snippets**, not standalone compilation units: suppl
 `org.springframework.security:spring-security-crypto:7.1.1`,
 `org.bouncycastle:bcprov-jdk18on:1.85.2`, plus `org.springframework:spring-core` and
 `commons-logging:commons-logging` (use the project's dependency management; isolated checks
-used `spring-core:7.0.4` and `commons-logging:1.3.5`). The last two are not optional and the crypto POM declares
-neither: without `spring-core` the first `matches` call dies with
-`NoClassDefFoundError: org/springframework/util/StringUtils`, and every encoder holds a
-`LogFactory.getLog(...)` field.
+used `spring-core:7.0.4` and `commons-logging:1.3.5`). Both are required for this Argon2 example,
+and the crypto POM declares neither: without `spring-core` the first `matches` call fails with
+`NoClassDefFoundError: org/springframework/util/StringUtils`; without `commons-logging`,
+Argon2's `LogFactory.getLog(...)` field prevents construction. Check runtime dependencies
+again when selecting a different encoder.
 
 Example B is an **illustrative fragment**, not a compiling unit: the _Before_ uses spring-web
 (`@RestController`, `@PostMapping`, `@PathVariable`) and spring-security-core (`@PreAuthorize`,

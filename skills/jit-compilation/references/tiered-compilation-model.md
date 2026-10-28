@@ -243,6 +243,13 @@ an absent bailout line in the unified log is not success. Column semantics, filt
 `compilation-and-inlining-logs`; recurring `uncommon trap` is `deoptimization`; why a method
 stayed at tier 3 after reaching tier 4's counters is `c2-sea-of-nodes`.
 
+On this baseline, C2 can retry inside one task/compile ID with an optimization disabled.
+`task_done success='1'` or a successful JFR task outcome does not validate every earlier
+inlining/elimination decision. Diagnostic `RepeatCompilation` adds passes that do not install
+code, so the last pass is not necessarily the installing one. Repeated root parses alone
+do not prove a bailout. Use `compilation-and-inlining-logs` or `c2-sea-of-nodes` for attempt
+boundaries and installed-code attribution; retain uncertainty when capture coverage is insufficient.
+
 ## JFR: which event answers which question
 
 | Event                          | `default.jfc`         | `profile.jfc` | What it is for                                                                                                           |
@@ -276,11 +283,14 @@ same JVM and divide by their timestamp difference. For example, 42000 at 12:00:1
 12:00:15 means 30 compilations over those 5 seconds (6/s), not 42030 during the recording.
 This is illustrative arithmetic, not a service measurement.
 
-On this build, `compileCount` counts successful compilations, not distinct methods or every
-attempt. Failed compilations increment `bailoutCount` separately. A zero success delta can
-therefore coexist with failed compiler work: inspect bailout and elapsed-time deltas, then
-available failure outcomes before calling the compiler idle. These totals do not identify
-the affected method or establish that a request used its compiled code.
+On this build, `compileCount` counts successful compiler tasks, not distinct methods or
+internal attempts. Unsuccessful tasks increment `bailoutCount` separately; an internal C2
+failure recovered within a successful task need not increase it. Diagnostic repeats are not
+additional successful tasks, although their elapsed work is included in the task timer.
+These counters and elapsed totals update at task completion. Even flat success, bailout and
+time deltas cannot exclude a task still compiling: correlate `Compiler.queue`'s current
+compiles, live compiler activity and subsequent outcomes before calling the compiler idle.
+These totals do not identify the affected method or establish that a request used its compiled code.
 
 Report the sample-covered interval; without samples at the recording boundaries, its edge
 activity is unknown. Fewer than two timed samples cannot establish a rate or zero activity.
@@ -355,6 +365,8 @@ Decisions that follow:
 - [HotSpot 25.0.3 compilation policy](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compilationPolicy.cpp)
 - [HotSpot 25.0.3 mode and threshold initialization](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compilerDefinitions.cpp)
 - [HotSpot 25.0.3 compile broker: attempts, outcomes, waiting and elapsed timers](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compileBroker.cpp)
+- [HotSpot 25.0.3 C2 internal retry loop](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/c2compiler.cpp)
+- [HotSpot 25.0.3 code-installation guard](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/output.cpp)
 - [HotSpot 25.0.3 interpreter OSR lookup](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/interpreter/interpreterRuntime.cpp) — read with the compilation policy's loop-event path when distinguishing OSR reuse from normal entry.
 - [JDK 25.0.3 JFR compiler-statistics view definition](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/jdk.jfr/share/classes/jdk/jfr/internal/query/view.ini)
 - [HotSpot 25.0.3 periodic compiler counters](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/jfr/periodic/jfrPeriodic.cpp)

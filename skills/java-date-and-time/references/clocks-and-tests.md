@@ -26,8 +26,8 @@ If the task becomes deadline propagation, retry budgets or cancellation, route t
 The following is a complete Java 17-compatible program, without libraries, preview flags or
 an assertion-enable requirement. Save as `TemporalChecks.java`; run
 `javac --release 17 TemporalChecks.java` and `java TemporalChecks` in a scratch directory.
-It uses known historical Paris transitions from the runtime zone database; a failure requires
-inspecting the actual rules, not silently updating expected values.
+It uses known historical Paris, St Johns and Apia transitions from the runtime zone database;
+a failure requires inspecting the actual rules, not silently updating expected values.
 
 The illustrative policy rejects gaps, requires an explicit valid offset for overlaps, and
 treats exact expiry as expired. `null` for `selected` means “no offset supplied”; other
@@ -119,6 +119,23 @@ public class TemporalChecks {
         Instant start = day.atStartOfDay(paris).toInstant();
         Instant end = day.plusDays(1).atStartOfDay(paris).toInstant();
         check(Duration.between(start, end).equals(Duration.ofHours(23)));
+
+        // A fully skipped date still has an empty adjacent-start window.
+        ZoneId apia = ZoneId.of("Pacific/Apia");
+        LocalDate skipped = LocalDate.of(2011, 12, 30);
+        check(skipped.atStartOfDay(apia).toInstant()
+            .equals(skipped.plusDays(1).atStartOfDay(apia).toInstant()));
+
+        // A rollback across midnight can make local-date membership discontinuous.
+        ZoneId stJohns = ZoneId.of("America/St_Johns");
+        LocalDate repeatedDate = LocalDate.of(2006, 10, 28);
+        Instant lateOccurrence = Instant.parse("2006-10-29T02:45:00Z");
+        Instant nextStart = repeatedDate.plusDays(1).atStartOfDay(stJohns).toInstant();
+        check(lateOccurrence.atZone(stJohns).toLocalDate().equals(repeatedDate));
+        check(!lateOccurrence.isBefore(nextStart)); // Missed by October 28's window.
+        check(lateOccurrence.isBefore(repeatedDate.plusDays(2)
+            .atStartOfDay(stJohns).toInstant())); // Wrongly in October 29's window.
+
         check(LocalDate.of(2023, 1, 31).plusMonths(1)
             .equals(LocalDate.of(2023, 2, 28)));
 

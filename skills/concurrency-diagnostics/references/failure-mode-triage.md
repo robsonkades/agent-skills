@@ -133,7 +133,8 @@ observation boundaries; inspect the implementation actually used.
 ## Virtual-thread scheduler pressure
 
 - **Symptoms:** queued virtual-thread estimate and latency rise; useful CPU may be high or low.
-- **Distinguish:** scheduler parallelism/pool/mounted/queued trends; CPU quota/throttling; JFR
+- **Distinguish:** scheduler parallelism/pool/mounted/queued trends; CPU quota/throttling;
+  effective locking mode (legacy mode can retain monitor pinning even on Java 24+); JFR
   native/VM pin reasons including class initialization; long CPU-bound virtual-thread work;
   carrier-capturing I/O. Missing pin events do not exclude uninstrumented native blocking.
 - **Remediate:** depends on classification—move/bound CPU work, update pinning dependency, isolate

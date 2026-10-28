@@ -71,8 +71,12 @@ can be addressed by controlled inputs or `Options.withScrubber(...)`. Scrub only
 variation; keep business timestamps, amounts and meaningful identity relationships observable.
 Check that normalization still exposes a relevant wrong value instead of hiding the regression.
 
-**On CI:** annotate with `@UseReporter(QuietReporter.class)` (or `Junit5Reporter`). The default
-`DiffReporter` tries to launch a diff tool, which on a headless agent hangs or fails obscurely.
+**On CI:** preserve a working headless reporter configuration; `QuietReporter` or `Junit5Reporter`
+can provide one. In ApprovalTests 31.0.0, front-loaded reporters run before the reporter selected
+by `@UseReporter`: for example, `APPROVAL_TESTS_USE_REPORTER` can select an earlier reporter.
+The default `DiffReporter` has GUI and non-GUI fallbacks, so headless failure is not inevitable.
+Exercise a deliberate mismatch in the actual CI environment: it must fail the test without
+launching a GUI or waiting for interaction. Check the effective reporter chain, not only the annotation.
 
 **The honest cost:** an approved file states no intent. A diff tells you _that_ output changed,
 never _why it mattered_, and approving a `.received` file is one keystroke that a tired engineer
@@ -127,6 +131,7 @@ what answers "where do I put the test?".
 - Published `powermock-api-mockito2:2.0.9` POM for the Mockito 3.3.3 pin.
 - [Emily Bache on approval testing](https://coding-is-like-cooking.info/2021/03/why-we-should-be-saying-approval-testing-instead-of-golden-master/)
   and `sammancoaching.org/learning_hours/legacy/approval_testing_intro.html`.
-- ApprovalTests 31.0.0 `Approvals.java`, `UseReporter.java`, `QuietReporter.java` and `Options`
-  checked in its published sources artifact; no framework runtime integration is demonstrated by
-  the renewal-service verifier.
+- [ApprovalTests 31.0.0 published sources](https://repo.maven.apache.org/maven2/com/approvaltests/approvaltests/31.0.0/approvaltests-31.0.0-sources.jar) —
+  `Approvals`, `Options`, `ReporterFactory`, `DefaultFrontLoadedReporter`,
+  `EnvironmentVariableReporter`, `UseReporter`, `QuietReporter` and `DiffReporter` checked;
+  no framework runtime integration is demonstrated by the renewal-service verifier.

@@ -132,8 +132,9 @@ interval` — and the heap from the live set plus that young generation plus
   G1 orders candidates by efficiency, but a uniform-cost estimate can be optimistic or pessimistic.
 - `G1MixedGCCountTarget` (default 8) is a target for spreading candidate reclamation across
   mixed collections, not a guaranteed count. In the JDK 25 implementation it contributes
-  a minimum of `ceil(initial marking candidates / target)` old regions, not recalculated from
-  the shrinking remainder; that minimum can override the
+  a minimum of `ceil(initial marking candidates / max(target, 1))` old regions. Zero is
+  accepted but does not disable mixed collections. The minimum is not recalculated from
+  the shrinking remainder and can override the
   percent cap when the two disagree
   (`G1MixedGCCountTarget=1` with a 1 percent cap of 11 regions logged
   `Min 18 regions, max 18 regions` and a predicted 8.59 ms against a 5 ms target,
@@ -160,8 +161,8 @@ interval` — and the heap from the live set plus that young generation plus
   A regex demanding `(\d+)->(\d+)\((\d+)\)` matches nothing and yields an old-growth
   estimate of zero with no error. Even a parsed positive delta is region growth, not an
   exact promoted-byte counter.
-- `sorted(data)[int(len(data)*0.99)]` silently chooses one zero-based convention and is off by one
-  from the common nearest-rank definition (`sorted[ceil(p × n)-1]`). For fewer than 100 samples,
+- `sorted(data)[int(len(data)*0.99)]` can select one rank above the common nearest-rank
+  definition (`sorted[ceil(p × n)-1]`); the difference depends on sample count. For fewer than 100 samples,
   nearest-rank p99 is legitimately the maximum and extremely uncertain. Declare the quantile
   estimator, minimum sample count and confidence/error; prefer histogram/library aggregation over
   ad hoc indexing.

@@ -58,8 +58,10 @@ relative frequency alone does not establish that a call is cheap or worth changi
 
 ## Verdict to fix
 
-Match the compilation root, caller/BCI and tier before interpreting a verdict. Under the
-stated HotSpot configuration, read the **tier-4** tree for C2; levels 1–3 use C1's verdicts
+Match the compilation root, caller/BCI and tier before interpreting a verdict. Before using
+it to explain runtime cost, apply the [installing-attempt checks](verifying-escape-analysis.md#reading-the-inlining-chain):
+one compile ID can include discarded retries or uninstalled repetitions. Under the stated
+HotSpot configuration, read the **tier-4** tree for C2; levels 1–3 use C1's verdicts
 (`callee is too large`, `inlining prohibited by policy`,
 `callee uses too much stack`, `total inlining greater than DesiredMethodLimit` — from
 `c1/c1_GraphBuilder.cpp`). These do not predict C2's decision. `inlining prohibited by policy`

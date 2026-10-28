@@ -69,10 +69,16 @@ remain separate protocol obligations.
 ### Dynamic invocation and lookup authority
 
 Reflective `Method.invoke` on `VarHandle` access-mode methods does not perform a polymorphic
-variable access: the reflective placeholder throws `UnsupportedOperationException` even when the
-mode is supported by the handle. For a dynamic adapter, obtain `vh.toMethodHandle(selectedMode)`
-and deliberately adapt or invoke that bound method handle using the inspected descriptor. Keep
-the selected memory mode and unsupported-mode checks; type adaptation does not supply ordering.
+variable access. The API specifies `UnsupportedOperationException` from the placeholder even when
+the mode is supported; `Method.invoke` wraps that target failure in `InvocationTargetException`.
+Affected older JDK implementations instead produced `UnsatisfiedLinkError`, corrected in
+[JDK 24](https://www.oracle.com/java/technologies/javase/24-relnote-issues.html#JDK-8335638).
+Check the runtime build and wrapped cause before diagnosing a missing native library.
+
+For a dynamic adapter, obtain `vh.toMethodHandle(selectedMode)` and deliberately adapt or invoke
+that bound method handle using the inspected descriptor. Keep the selected memory mode and
+unsupported-mode checks; type adaptation does not supply ordering. This fixes the invocation route
+without requiring a JDK upgrade.
 
 Member-access checks occur when the lookup creates the handle. Diagnose a lookup failure using
 the lookup class, target member and module/access context, separately from invocation typing.

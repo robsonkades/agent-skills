@@ -163,9 +163,12 @@ assert is here.
 2. **Assert goodput does not collapse.** Beyond capacity, successful-inside-deadline responses
    should stay near the measured capacity envelope for a stable workload/bottleneck. A collapse
    calls for checking rejection cost, downstream capacity, workload mix and generator validity.
-3. **Assert rejection is cheap.** At 3× load, per-rejection CPU cost should be a small fraction
-   of a success. Total CPU can still rise because even cheap rejection has nonzero cost;
-   measure marginal rejection cost and remaining headroom before inferring rejection is too late.
+3. **Measure rejection cost and remaining headroom.** At 3× load, measure per-rejection
+   CPU cost and its aggregate contribution alongside admitted goodput. Rejection should avoid
+   expensive business/downstream work; for cheap requests, protocol overhead can dominate
+   both success and rejection, so a small rejection-to-success cost ratio is not a universal
+   acceptance criterion. Use goodput and resource bounds to judge protection. If rejection
+   consumes the capacity needed for accepted work, reduce that cost or move admission earlier.
    Enable production error formatting and telemetry, then slow the logging sink and test a
    burst of new connections. Check bounded memory/queues and accepted-work completion. If
    testing earlier connection drops, record them separately from HTTP rejections, include the

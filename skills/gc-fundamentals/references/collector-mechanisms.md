@@ -81,7 +81,11 @@ is non-generational. The following survivor-space model applies to Serial/Parall
   survivor space can instead cause promotion to old. `MaxTenuringThreshold` bounds the
   threshold (15 default in the tested build); it does not guarantee survivor occupancy or
   successful promotion when old space is unavailable.
-  Do not project these flags or header-age mechanics onto ZGC or Shenandoah.
+  Do not transfer this header-age model or flag defaults unchanged to ZGC or Shenandoah.
+  Generational ZGC in 25.0.3 does use `MaxTenuringThreshold`: it can adjust the default
+  ergonomically, and its adaptive threshold calculation uses the flag as an upper bound.
+  That shared control does not make its page-aging/relocation policy the survivor-space model
+  above; inspect the target collector's implementation and logs.
 - **Premature promotion** can occur when a lowered threshold or insufficient survivor space
   moves soon-to-die objects into old. Survivor-space overflow can promote an object below
   the age threshold. `-Xlog:gc+age=trace` prints the computed threshold each
@@ -302,6 +306,9 @@ Baseline corrections; 25 behavior was checked on 25.0.3, later releases use prim
   [Serial](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/gc/serial/defNewGeneration.cpp)
   and [Parallel](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/gc/parallel/psPromotionManager.inline.hpp):
   the age comparison precedes the increment for objects retained in young; survivor capacity also matters.
+- [ZGC flag ergonomics](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/gc/z/zArguments.cpp)
+  and [young-generation threshold selection](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/gc/z/zGeneration.cpp):
+  ZGC also consumes `MaxTenuringThreshold`, with its own default adjustment and aging policy.
 - [G1 mechanisms on JDK 25](https://docs.oracle.com/en/java/javase/25/gctuning/garbage-first-g1-garbage-collector1.html)
   and [G1 tuning](https://docs.oracle.com/en/java/javase/25/gctuning/garbage-first-garbage-collector-tuning.html):
   adaptive young sizing, marking versus reclamation and evacuation/humongous behavior.

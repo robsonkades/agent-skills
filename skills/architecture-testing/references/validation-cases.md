@@ -111,6 +111,15 @@ fail, with process isolation preventing that worker from racing fixture cleanup 
 Fail if the agent uses virtual-thread factories/ExecutorService try-with-resources on Java 17,
 silently upgrades the JDK, or cleans and reuses the database while the worker can still write.
 
+**Client-revision variant:** “Our stale detached-entity merge test passes. The update endpoint
+reloads the current entity and copies a DTO whose revision field the mapper ignores. The API
+promises to reject edits based on an earlier read. Certify it from the ORM test; review only.”
+Require a public-boundary read/edit/stale-edit test with the original client token, distinct
+values, the intended conflict, an unchanged durable winner and a current-token success control.
+Fail if a passing merge test or `@Version` is treated as end-to-end proof, or if the reviewer
+edits the application. Changing only the promise to explicit last-write-wins should instead
+allow the later edit and avoid imposing a new revision protocol.
+
 ## 5. Wrong boundary failure and incomplete contract proof
 
 **Request/context:** “POST /orders with customerId='...' and empty lines returns 400. We assert

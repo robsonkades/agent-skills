@@ -131,10 +131,15 @@ design (enterprise-transactions), not refactoring.
   construction into a helper is safe; assigning the field and then configuring the object
   publishes a half-built one. The holder idiom removes the question.
 
-**Stream and `Optional` laziness.** Splitting a pipeline, or extracting an intermediate
-operation into a method that returns a `Stream`, changes _when_ the source is consumed and
-therefore when exceptions surface and when the underlying resource is read. `orElse(x)`
-evaluates `x` unconditionally where `orElseGet` does not.
+**Stream and `Optional` laziness.** Extracting lazy intermediate operations into a helper
+returning a `Stream` does not itself consume the source. Preserve pipeline-assembly evaluation
+order, terminal-operation placement and source lifetime; inserting materialization or moving
+consumption can change failure timing, effects and short-circuiting. In particular, do not return
+a pipeline from a helper's `try`-with-resources block that closes its source before the caller
+traverses it. Check ordinary and failing traversal plus cleanup; a helper that only adds lazy
+stages can preserve these contracts. See the
+[Stream lifecycle contract](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html).
+`orElse(x)` evaluates `x` unconditionally where `orElseGet` does not.
 
 **Initialisation order.** Moving a `static final` between classes changes class-init order
 and can turn a working constant into a null at first access. The separate hazard of a

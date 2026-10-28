@@ -189,6 +189,16 @@ tests should include repeated indexes within a batch, across a batch boundary, a
 tail, plus inactive lanes that repeat an active destination. Do not infer a conflict policy or
 ordered accumulation from whichever scatter instruction a particular CPU happens to use.
 
+For indexed tails, check both index-map storage and inactive mapped addresses on the target JDK.
+In OpenJDK 25.0.3+9, the `IntVector` masked gather/scatter implementations load a full index vector
+and check all mapped data indexes before applying the mask. A short `indexMap` or an invalid
+inactive mapped index can therefore throw, even when active lanes are valid. This is a
+version-specific implementation limitation, despite the API docs' mask-qualified bounds wording;
+do not generalize it to contiguous masked loads/stores or future releases. For this build,
+keep the indexed tail scalar, or prepare a full map with valid data addresses for inactive lanes
+while retaining the mask. Skip an all-inactive operation; empty data has no safe padding address.
+Padding does not solve active-lane collisions. Re-test when upgrading.
+
 ## Measuring
 
 Partial JMH fixture: supply imports, `float[] a, b, out` fields and `@Setup` initialization with
@@ -272,5 +282,6 @@ choosing reassociation or FMA.
 - [JDK 25 VectorShape](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.incubator.vector/jdk/incubator/vector/VectorShape.html)
 - [JDK 25 FloatVector](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.incubator.vector/jdk/incubator/vector/FloatVector.html)
 - [JDK 25 IntVector](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.incubator.vector/jdk/incubator/vector/IntVector.html)
+- [OpenJDK 25.0.3+9 IntVector implementation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/jdk.incubator.vector/share/classes/jdk/incubator/vector/IntVector.java) — masked indexed `fromArray0Template` and `intoArray0Template` bounds checks.
 - [JEP 11: Incubator Modules](https://openjdk.org/jeps/11)
 - [JEP 454: Foreign Function & Memory API](https://openjdk.org/jeps/454)

@@ -81,6 +81,9 @@ supported by the available evidence.
    the final source commit boundary. Validate destination ID generators before admitting writes.
    Reversibility after that point requires a proven path for every accepted destination write
    and a safe source allocator state.
+   Where requests or messages can be retried, preserve their identities and completion state;
+   include [retry and delivery state](references/shadow-and-cutover.md#preserve-retry-and-delivery-state)
+   when proving cutover and rollback safety.
 
 ## Non-portability rules
 

@@ -313,13 +313,21 @@ identifiers.
 **Possible consequences** Round-trip cost, fan-out tails and more failure opportunities.
 Measure call topology, concurrency and correlated failures before quantifying the impact.
 
-**Detection** Count calls per screen in a trace (`architecture-and-performance`).
+**Detection** Trace a representative interaction: identify dependent versus parallel calls,
+payload sizes and the critical path against the accepted latency and capacity budgets.
+Call count selects candidates; attribution belongs to `architecture-and-performance`.
 
-**Direction** Coarsen to a facade operation per interaction
-(`remote-facade-and-dto`).
+**Direction** For demonstrated round-trip overhead, compare a bounded facade/batch operation
+with bounded parallel calls where dependencies and downstream capacity permit.
+Preserve authorization, required per-item outcomes, retry behavior and consistency; one network
+request does not by itself provide atomic writes. Check payload and backend-work bounds so the
+change does not replace small calls with an oversized operation. Pass these contracts and the
+trace evidence to `remote-facade-and-dto` for the scoped correction and validation.
 
-**Acceptable when** the calls are genuinely independent, parallel and bounded — and the
-bound is enforced.
+**Acceptable when** the measured call pattern meets accepted latency, capacity and failure
+constraints, with enforced bounds. Independent parallel calls can qualify, as can sequential
+steps whose semantics justify them within those budgets. Parallelism alone does not prove
+acceptability, and sequential calls alone do not establish harm.
 
 ## Decision cases
 
@@ -345,3 +353,5 @@ the supplied context separately from the expected result and record the actual e
 - [Spring AOP proxy semantics](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html) — inspect effective proxy configuration before extraction.
 - [Git log](https://git-scm.com/docs/git-log) — history filters select commits, not business features.
 - [Richardson: Shared Database](https://microservices.io/patterns/data/shared-database.html) and [Database per Service](https://microservices.io/patterns/data/database-per-service.html) — schema/runtime coupling and private-table/schema boundaries; preserve the actual transaction contract rather than assuming a topology supplies it.
+- [Azure Architecture Center: Chatty I/O](https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/) — establish the measured overhead and account for the larger payload/work of combined requests.
+- [Google AIP-231: Batch Get](https://google.aip.dev/231) — an example of explicit batch limits, ordering and atomic response semantics; use the project's required contract rather than assuming all batch APIs have these semantics.

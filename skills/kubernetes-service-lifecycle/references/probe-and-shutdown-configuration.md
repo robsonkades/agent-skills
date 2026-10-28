@@ -52,8 +52,10 @@ throttling and pauses plus margin; an unbounded worst case is not a usable timeo
   an alternative is `exec: { command: ["/bin/sleep", "10"] }`, which requires the referenced
   binary in the image. Distroless and scratch images commonly lack it. A failing hook does
   not block termination, but kubelet records a `FailedPreStopHook` event when retained.
-- **`grpc` probe** — a first-class probe type, stable since 1.27. On older clusters use
-  `exec` with a gRPC health-check client binary shipped in the image.
+- **`grpc` probe** — a first-class probe type, stable since 1.27; beta and enabled by default
+  in 1.24–1.26. Check the release and `GRPCContainerProbe` gate on earlier clusters. Where
+  native support is unavailable, use `exec` with a gRPC health-check client binary shipped
+  in the image.
 - **Probe-level `terminationGracePeriodSeconds`** — overrides the pod value when a liveness
   or startup probe kills the container; GA in 1.28. Useful when a wedged process should be
   killed faster than a normal rollout drains.
@@ -74,8 +76,10 @@ terminationGracePeriodSeconds  >=  preStop  +  total application shutdown  +  ma
        45 s                    >=   10 s    +            20 s             +  15 s
 ```
 
-The countdown starts when the pod is marked for deletion. `preStop` runs inside it, and the
-runtime stop signal is requested after the hook returns. If a hook is still running at grace
+Kubelet begins local shutdown when it observes the terminating pod; `preStop` runs inside
+the local grace countdown, and the runtime stop signal is requested after the hook returns.
+This is not a strict deletion-request-to-exit deadline: observation can be delayed, and a
+kubelet or runtime restart can retry with the original grace period. If a hook is still running at grace
 expiry, kubelet currently requests a small one-off extension; this is emergency behavior,
 not budget. The application shares the remainder across all sequential lifecycle phases,
 bean destruction, other shutdown hooks and required sidecar cleanup. The example has no
@@ -195,11 +199,16 @@ configuration checks; an availability claim still needs the workload validation 
 ## Resources and disruption
 
 - `requests` influence scheduling and QoS; memory limits can trigger kills and CPU limits
-  impose quota throttling. Guaranteed QoS requires every relevant container to specify equal
-  non-zero CPU and memory requests/limits. QoS affects eviction ordering but is not an
-  absolute "evicted last" guarantee across priorities and resource conditions. The memory
-  limit is enforced against the whole container, not the heap — sizing
-  the heap and the non-heap under it is `container-awareness`.
+  impose quota throttling. With container-level resources, Guaranteed QoS requires equal
+  non-zero CPU and memory requests/limits for every app and init container. With enabled
+  `PodLevelResources` (beta and enabled by default in 1.34), a supplied `spec.resources`
+  determines QoS instead: both pod-level CPU and memory requests must equal their non-zero
+  limits for Guaranteed. Inspect the admitted spec and `status.qosClass`; do not require
+  per-container limits solely to obtain Guaranteed under a valid pod-level budget.
+  QoS affects eviction ordering but is not an absolute "evicted last" guarantee across
+  priorities and resource conditions. A container or pod memory limit covers the corresponding
+  cgroup's accounted memory, not just the Java heap — sizing heap and non-heap under the
+  effective limits is `container-awareness`.
 - A PodDisruptionBudget applies only to evictions through the Eviction API (`kubectl drain`,
   autoscaler, node upgrades). It does not constrain a node crash, a direct pod deletion, or a
   Deployment's own rollout.
@@ -229,6 +238,11 @@ configuration checks; an availability claim still needs the workload validation 
 - [Kubernetes probe configuration](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/): scheduling, thresholds and probe-level grace.
 - [Kubernetes 1.34 HTTP probe implementation](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/probe/http/http.go): response-status interpretation and redirect handling.
 - [Kubernetes 1.34 feature gates](https://v1-34.docs.kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/): sleep-action and native-sidecar release/gate conditions.
+- [Kubernetes 1.34 removed feature gates](https://v1-34.docs.kubernetes.io/docs/reference/command-line-tools-reference/feature-gates-removed/): native gRPC probe availability before GA.
+- [Kubernetes 1.34 Pod lifecycle](https://v1-34.docs.kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/): local shutdown observation and retrying the original grace period after kubelet/runtime restart.
+- [Kubernetes 1.34 QoS criteria](https://v1-34.docs.kubernetes.io/docs/concepts/workloads/pods/pod-qos/)
+  and [QoS implementation](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/apis/core/v1/helper/qos/qos.go):
+  container-level versus pod-level resource classification; inspect effective configuration.
 - [Kubernetes sidecar lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/): termination ordering and the shared grace budget.
 - [Kubernetes disruption budgets](https://kubernetes.io/docs/tasks/run-application/configure-pdb/): unhealthy-pod eviction policy and its availability tradeoff.
 - [Kubernetes 1.34 disruption controller](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/controller/disruption/disruption.go):

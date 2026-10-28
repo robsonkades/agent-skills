@@ -91,6 +91,13 @@ stopped. Timing tolerances detect missing limits; they are not latency measureme
 recommended production budgets. Two user identities and an absent-context case are
 needed when identity propagation changes; a static convention header does not cover it.
 
+When cookie ownership changes, have the peer set a session cookie during user A's call,
+then call as user B through the actual transport. Assert that B cannot inherit A's cookie
+despite different per-request authorization headers. For a cookie-dependent protocol,
+also verify that A's session still works; blanket disabling is not an equivalent fix.
+For a stateless protocol, verify that the configured client neither stores nor replays
+the peer's cookie. A mocked request factory does not exercise the transport's cookie store.
+
 Do not run every row for a DTO change. Conversely, compilation or a mocked exchange
 cannot substantiate socket, TLS, pooling or transport cancellation claims. Report the
 checks executed, actual versions/transport and remaining uncertainty. If transport tools

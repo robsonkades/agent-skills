@@ -22,7 +22,7 @@ own JMM correctness, lock internals, executor lifecycle, virtual-thread mechanic
 ## Evidence workflow
 
 The reference baseline is HotSpot Java 25. Inspect the project's toolchain, runtime image,
-actual vendor/update and diagnostic tool version before using the matrix. Scheduler MXBean
+actual vendor/update, effective JVM flags and diagnostic tool version before using the matrix. Scheduler MXBean
 access requires Java 24+; virtual-thread dumps require a supporting runtime. Keep the target
 version unchanged and use available evidence when a tool is unsupported or attach is denied.
 Record that limitation instead of interpreting missing output as no threads or no contention.
@@ -110,7 +110,10 @@ are not an atomic task inventory and omit normally unmounted parked work. Trends
 latency are more useful than one sample. Do not grep generic `ForkJoinPool-*-worker` names to count
 carriers: other pools share that naming shape.
 
-JDK 24 eliminated pinning caused solely by monitor acquisition/ownership and `Object.wait`.
+With default HotSpot locking, JDK 24 removed pinning caused solely by monitor
+acquisition/ownership and `Object.wait`. Legacy locking overrides can retain it; check
+[monitor pinning and locking mode](references/thread-dump-reading.md#monitor-pinning-and-locking-mode)
+before excluding monitors from a Java 24+ diagnosis.
 Native/foreign or residual VM frames can still prevent unmounting; on the inspected HotSpot 25
 build, blocking during class initialization can pin without application JNI. File-system operations
 may capture/temporarily add carrier threads without being the same mechanism as pinning. Route exact mechanics to

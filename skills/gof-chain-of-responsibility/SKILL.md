@@ -173,9 +173,10 @@ try/finally, running it on another thread, or skipping it — which is the pipel
   must also propagate — a chain that ignores an expired deadline keeps working for a caller that
   has gone (`cancellation-and-interruption`).
 - **Performance.** Cost depends on traversal, dispatch and context design; a context may already
-  exist and need not be allocated by each link. Important patterns are a chain that computes an expensive value for every
-  handler to inspect rather than lazily, and a chain long enough that the call site becomes
-  megamorphic in a hot path (`jit-inlining-and-escape-analysis`).
+  exist and need not be allocated by each link. Look for expensive context values computed eagerly
+  when only some handlers need them. Receiver-type diversity at a hot invocation site can affect
+  inlining; chain length alone does not establish megamorphic dispatch. Inspect the actual receiver
+  profile and JVM's inlining decisions before changing dispatch (`jit-inlining-and-escape-analysis`).
 - **Testing.** For first-match selection, test each handler alone with a trivial context, precedence
   for an input matching two handlers in the assembled chain, and the defined unhandled outcome.
   The last check catches a silent drop. For middleware, also assert forwarding/terminal counts and the actual

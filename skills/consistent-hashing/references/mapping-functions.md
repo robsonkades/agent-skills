@@ -138,19 +138,36 @@ Requirements, in order:
    number of points; quantify it for the topology. Regardless of width, the representation
    must retain colliding points instead of silently transferring ownership.
 4. **Fits the lookup budget.** Measure the pinned implementation on representative keys.
-   Cryptographic or keyed hashes may be justified by adversarial inputs; MD5 and SHA-1 in
-   older ketama implementations do not establish a security guarantee.
+   MD5 and SHA-1 in older ketama implementations do not establish a security guarantee.
 
 Specific MurmurHash3 and xxHash variants can satisfy these requirements. Pin the exact
 algorithm/variant, seed, charset, tuple framing, integer byte order, truncation and unsigned
 comparison semantics, plus the library version or an independently specified format. Use
-golden vectors shared across every language/runtime. If tenants can choose keys adversarially,
-consider a secret-keyed placement hash or an admission control layer; fast non-cryptographic
-hashes do not provide denial-of-service resistance.
+golden vectors shared across every language/runtime.
 
 Modulo implementations also need explicit unsigned or `floorMod` semantics: Java `%` can
 produce a negative remainder for a negative hash. This fixes indexing, not remapping when N
 changes.
+
+## Adversarial key choice
+
+If clients can choose keys to target an owner, a public unkeyed hash lets them search candidates
+offline, even when it is cryptographic: landing in an owner's range is not a full-hash collision
+or preimage attack. A secret-keyed PRF can make that search harder only while the secret stays
+outside the adversary's trust boundary. Distributing it to untrusted placement clients removes
+that protection; consider a trusted routing component instead. Retain admission and hot-key
+controls for online probes and repeated requests to one key. The [SipHash paper](https://www.aumasson.jp/siphash/siphash.pdf)
+describes the keyed-PRF threat model, not an end-to-end overload guarantee.
+
+For a ring, also make application-key and virtual-point hash inputs disjoint, for example with
+different fixed, framed domain tags. The Java example's common `position(s)` hashes an application
+key `"node#0"` identically to that virtual-point token; replacing its hash with a keyed one alone
+does not remove this alias. This follows from the [hash-function input contract](https://guava.dev/releases/33.4.8-jre/api/docs/com/google/common/hash/HashFunction.html):
+equal bytes give equal results for the same function. Domain tags remove this guaranteed alias,
+not ordinary finite-width collisions. Test this hostile input as well as benign agreement vectors.
+Domain changes and secret rotation are versioned remapping decisions: include their identifiers
+in the placement contract and coordinate the handoff. Keep an adequate trusted-input mapping
+when this threat is outside the requirements; do not silently change deployed positions.
 
 ## Reconfiguration is a protocol
 

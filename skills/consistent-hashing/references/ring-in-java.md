@@ -10,6 +10,11 @@ allowed strings before calling `add`, `owner` or `owners`. It does not reject ma
 the pinned Guava UTF-8 path replaces unpaired surrogates. Require well-formed input at the boundary
 or specify identical replacement behavior across clients; validate node IDs before mutating membership.
 
+Application keys and virtual-point tokens share `position(s)` in this example. If hostile key
+choice is in scope, read the [adversarial-key guidance](mapping-functions.md#adversarial-key-choice)
+before adapting it: a key equal to a point token shares its position even with a keyed hash.
+Changing the input domains changes the placement contract and needs a versioned handoff.
+
 ```java
 import com.google.common.hash.HashFunction;
 import com.google.common.hash.Hashing;

@@ -110,8 +110,9 @@ new binary, capture or canary. Test and rollout gates apply when producing or pr
   JVM-launching fallback artifact. Never infer “standalone” from the filename alone.
 - **Reachable is not the same as dynamically accessible.** Static analysis can include a class
   while omitting reflective members, JNI access, serialization constructors, proxies, foreign
-  access, or resources. Prefer narrow conditional metadata and validate against the schema shipped
-  with the target release. For `typeReached`, verify activation before the first dynamic access;
+  access, or resources. Prefer narrow conditional metadata and validate against the schema for
+  the target release. Use a release-pinned published schema when the installation does not
+  bundle it. For `typeReached`, verify activation before the first dynamic access;
   inclusion alone is insufficient. Broad `allDeclared*` entries can hide gaps and inflate the image.
 - **Treat agent output as evidence, not specification.** Merge runs from representative tests;
   review diffs; remove caller noise; retain deterministic hand-authored entries for intentional

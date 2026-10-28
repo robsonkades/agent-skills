@@ -91,7 +91,13 @@ If a path-sensitive ADR check is required in GitHub, ensure the required result 
 for every relevant PR. Skipping a whole workflow using path/branch filters or commit-message
 rules can leave its required check pending. Prefer a reporting job with an internal
 applicability decision; verify that upstream failures cannot become a success through a
-skipped dependent job. See
+skipped dependent job. On GitHub.com, verify workflow-job event coverage too: a successful
+`workflow_dispatch` run on a PR's head does not satisfy its required status check in a branch
+ruleset. Use an eligible event such as `pull_request`; if a merge queue requires the check,
+also trigger it on `merge_group`. Confirm the result belongs to the latest candidate commit
+GitHub evaluates, including the queue candidate when applicable. The workflow-job event
+eligibility restriction does not apply to checks created by an external GitHub App.
+Check the documentation for the deployed GitHub product/version; see
 [GitHub's required-check troubleshooting](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
 
 A change to a watched path can implement an existing accepted decision. Require a link

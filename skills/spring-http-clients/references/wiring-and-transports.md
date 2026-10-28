@@ -228,6 +228,18 @@ checks alone do not cover resolution changes. Do not put credentials in arbitrar
 global headers or forward inbound authorization without a destination/audience contract.
 A disabled-redirect test alone does not establish complete SSRF protection.
 
+Inspect cookie ownership when a client serves multiple users or tenants. With no override,
+the Boot 4.1.1 Apache HttpComponents path can retain `Set-Cookie` at client scope and send
+it on a later same-peer request with another user's authorization header. Defaults differ
+by transport, so a classpath-driven factory change can introduce this state. If the peer
+protocol does not use cookies, disable automatic cookie handling through that peer's
+settings, for example `HttpClientSettings.withCookieHandling(HttpCookieHandling.DISABLE)`
+on this baseline. If cookies are required, isolate the cookie/session state by its actual
+owner and lifetime; do not share a per-user store across tenants or create a pool per call.
+Preserve unrelated TLS and timeout settings when composing the change. See the pinned
+[Boot Apache cookie policy](https://github.com/spring-projects/spring-boot/blob/v4.1.1/module/spring-boot-http-client/src/main/java/org/springframework/boot/http/client/HttpComponentsHttpClientBuilder.java)
+and [cookie-handling settings](https://github.com/spring-projects/spring-boot/blob/v4.1.1/module/spring-boot-http-client/src/main/java/org/springframework/boot/http/client/HttpClientSettings.java).
+
 Read credentials and request context at the correct request/subscription lifetime.
 Avoid capturing one user's value in a singleton, and do not assume thread-local state
 follows Reactor scheduling. Use the installed propagation mechanism and verify two

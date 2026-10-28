@@ -203,7 +203,9 @@ public final class CsvImportJob extends ImportJob {
 
 Had anyone moved `createParser()` into the constructor to "create it once", `delimiter` would
 have been read before its initialiser ran, and every CSV import would have parsed on a NUL
-separator. Passing the parser in makes the ordering question impossible to ask.
+separator. The refactored job stores its provider during construction and invokes it only in
+`run`, avoiding this call into partially initialized subclass state. Invoking a provider in
+the constructor would still require checking whether its dependencies are ready.
 
 ## Testing, before and after
 
@@ -217,9 +219,10 @@ class TestImportJob extends ImportJob {
 var job = new ImportJob(() -> file -> List.of(new Row("a", "b")), repository);
 ```
 
-The second version does not break when `ImportJob` gains a second hook, does not require the
-production class to stay non-final, and reads as a test of `ImportJob` rather than of a subclass
-that only exists in `src/test`.
+The second version no longer depends on a protected creation override or on keeping `ImportJob`
+subclassable. It still depends on the public constructor, provider contract and observable
+behavior: changing those may require test updates. This benefit does not justify removing a
+supported subclass extension point.
 
 ## What it cost
 

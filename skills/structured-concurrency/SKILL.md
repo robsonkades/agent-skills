@@ -51,8 +51,9 @@ an existing disciplined executor may already satisfy the task without a new prev
 4. **Set the timeout on the scope**, not on each subtask, when the bound belongs to the
    whole operation. Derive it from the remaining parent budget when opening the scope rather than
    resetting an inherited budget; still honor outer cancellation. In JDK 25 the scope cancels
-   subtasks and `join` throws `TimeoutException`; later previews add/change joiner timeout
-   callbacks, so inspect the matching contract.
+   subtasks and `join` throws `TimeoutException`; later previews change timeout dispatch and
+   exception types. In JDK 27 a custom `timeout()` must produce the outcome itself, without
+   a subsequent `result()` call; use the version reference before porting a timeout policy.
 5. **Check every subtask responds to interruption.** Cancellation is delivered as an
    interrupt and `close` waits regardless — one uninterruptible subtask converts a fast
    failure into a slow one.

@@ -117,7 +117,7 @@ Inject a known pause or service-time step while arrivals remain scheduled. Verif
 
 ## Sources
 
-- [HdrHistogram coordinated-omission support](https://github.com/HdrHistogram/HdrHistogram#correcting-for-coordinated-omission)
+- [HdrHistogram coordinated-omission support](https://github.com/HdrHistogram/HdrHistogram#corrected-vs-raw-value-recording-calls)
 - [k6 arrival-rate executors](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/arrival-rate-vu-allocation/)
 - [RFC 2330, Framework for IP Performance Metrics](https://www.rfc-editor.org/rfc/rfc2330)
 - [Schroeder et al., “Open Versus Closed: A Cautionary Tale” (NSDI 2006)](https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale)

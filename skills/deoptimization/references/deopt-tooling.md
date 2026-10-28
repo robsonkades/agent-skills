@@ -219,6 +219,20 @@ java -XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation -XX:LogFile=comp.xml -ja
 <make_not_entrant thread='6056' reason='not used' compile_id='18' compiler='c1' level='3' stamp='0.022'/>
 ```
 
+Before counting XML records, distinguish their context. C2 emits `<uncommon_trap bci='...'
+.../>` descriptions inside a compiler task, often beneath `<parse>`, while constructing a
+potential trap. These are not observations that a frame deoptimised, or proof that the guard
+survived into installed code. Runtime trap records are outside compiler tasks and carry the
+executing thread, compilation identity and timestamp, with nested `jvms` scopes. Preserve the
+XML nesting and verify the target build's layout; counting every tag named `uncommon_trap`
+mixes compiler decisions with runtime events.
+
+A task can contain repeated parses from internal C2 retries or diagnostic repetitions under
+one compile ID. Neither a repeated trap description nor a later successful task means another
+frame deoptimised. A matching installed `nmethod` also does not establish that every earlier
+attempt's guard survived. Use `compilation-and-inlining-logs` for task/attempt provenance when
+that distinction changes the diagnosis, and keep runtime-event counts separate.
+
 On the examined C2 path, the outer `<uncommon_trap count='...'>` is the trapping method's
 MethodData total for that reason, logged before this trap's update; it is **not a per-bci event
 count**. `state` instead describes history at the trapping bci. Earlier traps at other bcis and
@@ -373,6 +387,11 @@ request/service evidence, not timestamp coincidence, decide which contributed.
 - [JDK 25.0.3+9 HotSpot `deoptimization.cpp`](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/deoptimization.cpp)
   — `log_deopt`/`post_deoptimization_event` separate the nmethod ID from the trap scope;
   `uncommon_trap_inner` logs the method reason count and the bci state separately.
+- [JDK 25.0.3 compiler trap descriptions](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/graphKit.cpp)
+  — `GraphKit::uncommon_trap` emits the compiler-task XML entry while building the graph.
+- [JDK 25.0.3 C2 retry loop](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/c2compiler.cpp)
+  — internal retries can construct several `Compile` attempts for one task; detailed evidence
+  interpretation belongs to `compilation-and-inlining-logs`.
 - [JDK 25 compilation installation](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/ci/ciEnv.cpp) — replacement can retire an existing entry without identifying a tier transition.
 - [JDK 25 OSR installation](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/oops/instanceKlass.cpp) — lower-level OSR invalidation at the same bci.
 - [JDK 25 JFR event definitions](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/jfr/metadata/metadata.xml)

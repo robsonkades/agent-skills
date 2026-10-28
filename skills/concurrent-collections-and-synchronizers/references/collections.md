@@ -111,8 +111,12 @@ Two further outcomes, neither detected:
 remappingFunction does so" — but not `IllegalStateException`, unlike its three siblings, even
 though the implementation can throw it. Do not read the throws clause as the boundary.
 
-`HashMap.computeIfAbsent` with recursion throws `ConcurrentModificationException` instead, since
-JDK 9 (JDK-8071667) — a different class and a different exception, commonly confused with this.
+`HashMap.computeIfAbsent` can instead report a detected callback mutation with
+`ConcurrentModificationException` — a different class and exception, commonly confused with this.
+Its Java 25 contract makes detection **best-effort**, not a guarantee for every recursive update.
+For example, changing an existing entry from the callback can escape structural-change detection.
+The callback still must not modify the map; absence of an exception is not permission or proof
+of correctness, even when only one thread uses it.
 
 ### A loader that can block: the failure-evicting memoiser
 
@@ -210,14 +214,15 @@ of lock stripes or a concurrency guarantee. It can influence initial sizing, so 
 values may waste memory; normally size from expected mappings/load and measure rather than tuning it
 as a throughput dial.
 
-## Synchronized wrappers: the three surviving reasons
+## Synchronized wrappers: preserve the required contract
 
 The `java.util.concurrent` package summary states the whole decision tree: "Synchronized" classes
 "can be useful when you need to prevent all access to a collection via a single lock, at the
 expense of poorer scalability"; otherwise concurrent versions "are normally preferable"; and
 unsynchronized collections are preferable when unshared or accessed under other locks.
 
-Keep `Collections.synchronizedMap` only for:
+Retain an adequate existing wrapper. When comparing `Collections.synchronizedMap` with a
+concurrent map, three common contract reasons to keep the wrapper are:
 
 1. **A multi-step invariant needing one lock over the whole map.** `ConcurrentHashMap` has no
    whole-map lock — "there is not any support for locking the entire table in a way that prevents
@@ -319,6 +324,7 @@ it; profile the deployed JDK if collection-size telemetry itself is suspected. I
 ## Authoritative references
 
 - [Java 25 `ConcurrentHashMap`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+- [Java 25 `HashMap.computeIfAbsent`](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html#computeIfAbsent(K,java.util.function.Function)>)
 - [Java 25 `Collections.synchronizedMap`](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html#synchronizedMap(java.util.Map)>)
 - [Java 25 `ConcurrentSkipListMap`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentSkipListMap.html)
 - [Java 25 `CopyOnWriteArrayList`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html)

@@ -16,7 +16,7 @@ Before choosing an API:
 | Need                         | Pattern                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------ |
 | request/logical outcome rate | monotonic counter by bounded outcome                                     |
-| in-flight work               | increment/decrement instrument with finally-path cleanup                 |
+| in-flight work               | increment/decrement at the declared ownership transitions                |
 | queue depth                  | gauge plus enqueue/dequeue/rejection counters and queue-age distribution |
 | completed latency/size       | histogram/summary selected from aggregation needs                        |
 | long-running task            | active count, start age and completion distribution                      |
@@ -28,10 +28,19 @@ Gauge of “last duration” loses the distribution. Counter of a current level 
 decrements. Timer of only completed work hides currently stuck operations unless paired
 with active/age signals.
 
-For asynchronous work, tie decrement/stop to the operation's actual terminal completion, not
-the submitting method's `finally` block. Count rejection, cancellation and exceptional paths
-exactly once. A client timeout does not imply the server released its resources; choose the
-boundary the in-flight metric actually represents.
+For asynchronous work, define whether in-flight means outstanding logical results, admitted
+queued plus running work, or occupied resources. Tie decrement/stop to that boundary's end,
+not the submitting method's `finally`. A client timeout does not imply server resource release.
+
+When cancellation or rejection prevents body entry, no body `finally` runs; an increment before
+submission needs an owned never-started cleanup path. Conversely, `Future.isDone()` or
+`FutureTask.done()` can report cancellation while the body still holds resources. That may end
+a logical-result metric, but resource occupancy must remain until release. Moving the increment
+into the body measures active execution rather than queued plus running work; name that change.
+Test cancellation before entry, cancellation while a body continues, rejection and normal/error
+completion for exactly-once accounting at the chosen boundary. Use the lifecycle owner's
+transitions; `executors-and-task-lifecycle` covers implementation. See the
+[Java 25 FutureTask contract](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html).
 
 ## RED, USE and business signals
 

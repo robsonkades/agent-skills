@@ -167,13 +167,15 @@ that invariant; see [Record](https://docs.oracle.com/en/java/javase/21/docs/api/
 ```java
 // the failure
 for (Node child : branch.children()) {
-    if (shouldRemove(child)) branch.remove(child);   // ConcurrentModificationException
+    if (shouldRemove(child)) branch.remove(child);   // may throw, or silently skip work
 }
 ```
 
-That one is loud. The quiet ones are worse: another thread adding a child during a `size()` walk
-can produce a total that no state of the tree ever had, and a `List` resized mid-iteration can skip
-elements without any exception at all.
+With a live list-backed child view, this can fail even on one thread. An enhanced loop over an
+`ArrayList` that removes the first of two elements can finish without visiting the second. The
+[`ArrayList` contract](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html)
+makes fail-fast detection best effort; no exception does not prove every child was processed.
+Concurrent changes during a `size()` walk can also produce a total that no state of the tree ever had.
 
 Choose according to the operation's consistency contract:
 

@@ -52,9 +52,10 @@ to a caller by adjacency alone. Preserve the complete capture; when identity is 
 use a bounded caller-scoped capture or the explicit task identities in JFR/LogCompilation.
 
 An `inline (hot)` decision describes that attempt's graph construction, which may still end
-in a bailout before installation. Confirm the enclosing task's outcome before treating its
-tree as the code that ran; a failed task's tree remains evidence for why that attempt failed.
-Use the outcome checks in [the compilation format reference](printcompilation-format.md).
+in a bailout before installation. Confirm the enclosing task's outcome and identify its
+installing attempt before attributing the decision to code that ran. A failed attempt remains
+diagnostic evidence. Use the outcome checks in [the compilation format reference](printcompilation-format.md)
+and the [C2 retry/repetition checks below](#c2-retries-and-diagnostic-repetitions).
 
 ## The verdict strings
 
@@ -226,8 +227,11 @@ jfr view longest-compilations jit.jfr
 ```
 
 Join `compileId` to `jdk.Compilation` and inspect `compiler`, `compileLevel`, `isOsr` and
-`succeded` (the actual field spelling on this build). A false outcome means the associated
-inlining decisions belong to a failed attempt; a missing event leaves the outcome unknown.
+`succeded` (the actual field spelling on this build). This is a task-level outcome: false
+reports an unsuccessful task; a missing event leaves the outcome unknown. True does not
+identify which C2 retry or diagnostic repetition emitted each inlining event. These events
+have no separate attempt ID; retain uncertainty when the available capture cannot separate
+them using the [attempt-correlation checks](#c2-retries-and-diagnostic-repetitions).
 Compiler thread names are supporting evidence, not a portable compiler classifier.
 Measure event counts and bytes over the same
 capture interval; lifetime `jstat` totals and a fixed events-per-compilation ratio cannot size it.
@@ -250,7 +254,8 @@ the real workload because call-tree shape and compiler activity dominate volume.
 
 Product C2 logs can also contain `<eliminate_allocation>` with a type and nested `<jvms>`
 method/BCI context. Correlate the enclosing task with its installed `<nmethod>` and resolve
-identities within that task. A positive entry supports elimination in that compilation;
+identities and attempts within that task. A positive entry supports elimination in the
+recorded attempt, which may have been discarded or run without installation;
 absence does not prove escape, and neither proves an allocation rate or behavior in every
 execution. Broader elimination diagnosis belongs to `c2-sea-of-nodes`.
 
@@ -265,6 +270,31 @@ in the OpenJDK tree.
 `-XX:CompileCommand=log,C::m` on its own writes no file at all (executed, 25.0.3); it only
 narrows what a run that already has `-XX:+LogCompilation` records. Scope volume by duration
 — a warm-up window, a `jcmd`-driven recording — rather than by that command.
+
+### C2 retries and diagnostic repetitions
+
+On the pinned HotSpot 25.0.3 build, C2 can discard a graph and retry with an optimization
+disabled while keeping the task, compile ID and log. Read task-local records in order: a
+`failure` with `phase='compile'` followed by another top-level parse of the root method can
+mark a new attempt. An inlined callee's nested parse is not that boundary. A later
+`task_done success='1'` and matching `nmethod` do not validate transformations from an earlier
+discarded attempt. Conversely, an internal failure does not prove the whole task failed.
+Check the recorded fallback; global `DoEscapeAnalysis=true` cannot establish that a retry
+still used escape analysis.
+
+Multiple root parses alone do not establish a retry. Check effective diagnostic options,
+including `RepeatCompilation` globally or in the matching directive/command. The broker
+first invokes the compiler with installation enabled, then runs the requested extra passes
+without installation. Thus the last parse is not necessarily the installing pass. Correlate
+failure boundaries, configured repetitions and the matching `nmethod`; if the capture cannot
+resolve attribution, inspect installed code or obtain a complete bounded capture.
+
+Text and event/XML coverage also differ: C2 emits the buffered `PrintInlining` tree only for
+the last attempt of each compiler invocation on this build. Diagnostic repetitions invoke
+the compiler again and can therefore print extra trees. Do not demand one printed tree per
+XML parse or JFR inlining-event group. A controlled product-build run with
+`RepeatCompilation=2` produced three root parses and elimination records under one task ID,
+zero failure records and one installed nmethod; this checked logging behavior, not performance.
 
 ## Continuous production instead of session flags
 
@@ -291,4 +321,7 @@ are tabulated in `directives-and-production-logging.md`.
 - [JDK 25.0.3+9 C1 graph builder](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/c1/c1_GraphBuilder.cpp)
 - [Compiled instruction-size metric](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/ci/ciMethod.cpp)
 - [Product C2 allocation-elimination logging](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/macro.cpp)
+- [C2 retry options and buffered inlining output](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/c2compiler.cpp)
+- [Shared C2 task identity and compile-phase failure records](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/compile.cpp)
+- [Task-level JFR outcomes and uninstalled diagnostic repetitions](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compileBroker.cpp)
 - [JDK Flight Recorder command](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jfr.html)

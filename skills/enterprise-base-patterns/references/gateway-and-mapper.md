@@ -73,13 +73,26 @@ Three things this does that a thin wrapper does not:
    semantics; otherwise the contract and its callers also need review.
 
 **Where resilience belongs:** timeouts and connection pooling on the client; retry and
-circuit breaking around the gateway call, not inside the domain
+circuit breaking at the gateway boundary, outside the domain
 (`timeouts-and-deadlines`, `retries-and-backoff`, `concurrency-limiting-and-bulkheads`).
 Avoid waiting through remote retries while holding an unrelated database transaction: it can
 retain connections or locks throughout that budget. Inspect the actual transaction scope and
 resource acquisition (`enterprise-transactions`). Before retrying a POST, establish applicable
 deduplication or reconciliation for all attempts and effects (`idempotency`). A transport failure
 does not prove that the provider did no work; a later refusal does not resolve an earlier attempt.
+
+**Align resilience with the port's outcomes.** An exception-only policy wrapped around this
+adapter will not observe returned `Unavailable` as an exception. For provider-availability
+accounting, classify `Unavailable` as a failure and `Declined` as a valid provider response.
+Inspect where translation happens and what the configured result and exception predicates
+actually see; a policy inside the adapter may still see transport exceptions. A result counted
+as a breaker failure is not automatically safe to retry. Test the composed gateway for outage
+accounting, valid declines, permanent authentication/contract failures without retry, and
+open-circuit rejection without a remote call. Map that rejection to the port's agreed domain
+outcome or exception so resilience-library types do not escape a promised isolation boundary.
+An isolated caller stub cannot establish those composition properties. For example,
+Resilience4j 2.2.0 has separate result and exception classification; inspect the project's
+actual library and version rather than adding it just for this seam.
 
 **What a bad gateway looks like:** it returns `BureauResponse`, throws
 `HttpClientErrorException`, and takes the vendor's request type as a parameter. The
@@ -224,3 +237,4 @@ Remove a layer only when it has no such responsibility (`remote-facade-and-dto`)
 
 - [Gateway](https://martinfowler.com/articles/gateway-pattern.html) and [Mapper](https://martinfowler.com/eaaCatalog/mapper.html): external-resource encapsulation and independent subsystem boundaries.
 - [Spring REST clients](https://docs.spring.io/spring-framework/reference/integration/rest-clients.html): RestClient response conversion and default error handling; consult the target release.
+- [Resilience4j 2.2.0 CircuitBreakerConfig](https://github.com/resilience4j/resilience4j/blob/v2.2.0/resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/CircuitBreakerConfig.java) and [Retry configuration](https://resilience4j.readme.io/docs/retry): result and exception classification are separate; returned outcomes need an explicit policy when relevant.

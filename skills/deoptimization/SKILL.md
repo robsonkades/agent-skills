@@ -49,7 +49,9 @@ the JVM takes longer to give up on a method whose underlying assumption keeps ch
    use existing evidence or collect `-Xlog:jit+compilation=debug` with
    `-Xlog:dependencies=debug` for class loading or call-site relinking, or `-Xlog:redefine+class+nmethod=debug`
    for redefinition scope, within the budget. See
-   `references/deopt-tooling.md`.
+   `references/deopt-tooling.md`. When using XML `LogCompilation`, distinguish compiler-time
+   trap descriptions from executed runtime records before counting events; the same tag name
+   is used for both.
 3. **Group by method and bci, reason and action, over a stated window.** Preserve the compile id
    and enclosing compilation too: the trap method may be an inlined callee, while the id belongs
    to its compiled caller. Join within the same JVM; do not require the two method names to match.

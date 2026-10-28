@@ -72,7 +72,7 @@ supporting evidence, failure behavior and one test that distinguishes it from a 
 ## Rules
 
 - Do not stop at a model name. Name the observation, scope, failure condition and time bound, then map
-  it. A model name in a requirements document is an unpriced, untestable assertion.
+  it. A bare model name leaves the endpoint scope and failure policy unspecified.
 - **CAP is about behaviour during a partition, not a general "pick two".** With no
   partition, the theorem does not force a choice between consistency and availability; it says that
   while a partition is in progress, a system cannot both stay linearizable and satisfy CAP's
@@ -87,6 +87,12 @@ supporting evidence, failure behavior and one test that distinguishes it from a 
   but two separate operations still do not become one atomic multi-key transaction. Cross-object
   invariants need an invariant-preserving protocol. Compensation is an option only when the
   business contract permits temporary violations and subsequent repair.
+- **A write timeout is not proof of rollback.** Distinguish acknowledged success, a rejection
+  documented to have no effect, and an unknown outcome. A lost response can hide a committed write.
+  Preserve that uncertainty in failure histories; use the
+  [write-outcome checks](references/requirement-to-model.md#classify-write-outcomes)
+  when diagnosing timeouts or judging a partition test. Read consistency alone does not make
+  repeating a non-idempotent mutation safe.
 - **Serializable isolation is not a recency guarantee.** Serializability says the outcome
   equals _some_ serial order of transactions; linearizability constrains that order to
   respect real time. A serializable transaction may legally read a stale snapshot. Strict

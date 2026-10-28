@@ -49,6 +49,7 @@ and test slow readers; both peers writing while neither reads can stall or deadl
 | HTTP/2 frame             | One frame's payload                                  | Negotiated frame setting and frame/protocol error                         |
 | Stream/connection window | Outstanding DATA credit, replenished by the receiver | Remaining credit, WINDOW_UPDATE and progress/stall timing on that hop     |
 | gRPC message             | One accepted message                                 | Receiver configuration and size-specific rejection details                |
+| Header/trailer metadata  | Accepted field-section size                          | Uncompressed field sizes, effective receive limits and rejection origin   |
 | Proxy/filter buffer      | Data retained by that filter/path                    | Effective filter configuration, buffer metrics and local rejection origin |
 
 A gRPC message may span many DATA frames; frame and message boundaries need not align. A message
@@ -57,7 +58,7 @@ does not override the receiver's message limit. See the
 [gRPC HTTP/2 framing contract](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md#data-frames).
 
 For `RESOURCE_EXHAUSTED` or a proxy error, establish who produced it, the request/response direction,
-effective limit and measured message/body size. Do not classify every resource error as oversize.
+effective limit and measured message/body or metadata size. Do not classify every resource error as oversize.
 Check encoded and decoded sizes: grpc-java 1.84.0's
 [MessageDeframer](https://github.com/grpc/grpc-java/blob/v1.84.0/core/src/main/java/io/grpc/internal/MessageDeframer.java)
 checks the declared message length and enforces a size limit while reading decompressed message
@@ -71,9 +72,36 @@ the API shape; if that work cannot proceed, retain the current contract and iden
 
 Verify just-below/at/above accepted limits, compressed expansion and slow readers on the actual
 transport/filter path. Handler-only or in-process success does not establish transport acceptance:
-the [ManagedChannelBuilder API](https://grpc.github.io/grpc-java/javadoc/io/grpc/ManagedChannelBuilder.html#maxInboundMessageSize%28int%29)
+the [grpc-java 1.84.0 ManagedChannelBuilder contract](https://github.com/grpc/grpc-java/blob/v1.84.0/api/src/main/java/io/grpc/ManagedChannelBuilder.java)
 documents `maxInboundMessageSize` as advisory and notes that `InProcessTransport` does not enforce
-it (served as 1.84.0 when reviewed). Check the deployed transport rather than relying on the in-process result.
+it. Check the deployed transport rather than relying on the in-process result.
+
+### Header and trailer metadata
+
+A tiny-message RPC can fail on large credentials, tracing baggage or error trailers. Inspect the
+receiving client/server and each terminating proxy's metadata budget, separately from message size
+and DATA credit. `maxInboundMetadataSize` is a separate grpc-java setting; its generic API leaves
+defaults and exact accounting implementation-dependent. Report sizes and field counts without
+copying credential values. HTTP/2's [field-section limit](https://www.rfc-editor.org/rfc/rfc9113#section-6.5.2)
+counts uncompressed name/value bytes plus 32 bytes per field, not the HPACK-compressed wire block;
+the gRPC protocol recommends counting binary values after Base64 encoding. The advertised setting
+is advisory, and another hop can enforce a lower limit. Message compression or larger DATA windows
+does not remedy a metadata rejection.
+
+Inspect soft as well as hard limits. In grpc-java 1.84.0,
+[NettyChannelBuilder.maxInboundMetadataSize(soft, max)](https://github.com/grpc/grpc-java/blob/v1.84.0/netty/src/main/java/io/grpc/netty/NettyChannelBuilder.java)
+permits probabilistic rejection between those thresholds; this is a transport-specific option,
+not a universal gRPC default. That version's one-argument setter clears the separate soft limit;
+check which overload was actually applied. The [client handler](https://github.com/grpc/grpc-java/blob/v1.84.0/netty/src/main/java/io/grpc/netty/NettyClientHandler.java)
+checks response headers and trailers. Intermittent rejection at a fixed size therefore need not
+indicate exhausted stream slots or backend capacity. Confirm effective configuration and error
+details before attributing it to this mechanism.
+
+Validate request headers, response headers and trailers separately, including fields added by
+interceptors/proxies. Where soft limits apply, repeat samples below the soft limit, between limits
+and around the hard boundary; one accepted sample does not establish a deterministic allowance.
+Keep an intentional limit or reduce unnecessary metadata; raise only the justified receive budget
+with bounded resource exposure and preserved authentication/authorization requirements.
 
 ## Runtime review
 
@@ -105,8 +133,8 @@ Primary references: [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113),
 [gRPC performance practices](https://grpc.io/docs/guides/performance/), and
 [gRPC deadlines](https://grpc.io/docs/guides/deadlines/).
 For Java-specific executor/ownership behavior inspect
-[ManagedChannelBuilder](https://grpc.github.io/grpc-java/javadoc/io/grpc/ManagedChannelBuilder.html)
-(served as grpc-java 1.84.0 when reviewed), and the deployed transport API.
+[grpc-java 1.84.0 ManagedChannelBuilder](https://github.com/grpc/grpc-java/blob/v1.84.0/api/src/main/java/io/grpc/ManagedChannelBuilder.java)
+and the deployed transport API.
 For immutable stub configuration and deadline construction see
 [AbstractStub](https://grpc.github.io/grpc-java/javadoc/io/grpc/stub/AbstractStub.html) and
 [grpc-java 1.84.0 CallOptions](https://github.com/grpc/grpc-java/blob/v1.84.0/api/src/main/java/io/grpc/CallOptions.java).

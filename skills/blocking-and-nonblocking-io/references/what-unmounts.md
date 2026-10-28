@@ -123,6 +123,13 @@ providers can implement completion differently; inspect the deployed one before 
 claims about worker occupancy or io_uring. `FileChannel` itself is not selectable and
 cannot be made non-blocking with `configureBlocking(false)`.
 
+Do not classify the whole type as asynchronous. `AsynchronousFileChannel.open`, `size`,
+`truncate` and `force` are synchronous API phases. In the OpenJDK 25 Unix implementation,
+`size`, `truncate` and `force` perform native work on the caller; `close` can wait for
+outstanding operations. The channel's configured executor does not offload those calls.
+Keep potentially blocking phases off an event loop, including failure/cancellation cleanup,
+and verify their execution threads separately from the asynchronous reads/writes.
+
 Keep a satisfactory synchronous path when its measured cost and limits meet the need.
 An async-file API may fit an existing completion pipeline, but compare its actual worker,
 queue and buffer costs with bounded synchronous offload; the API name proves no speedup.
@@ -147,6 +154,16 @@ offloading only `send` leaves later reads on whichever thread consumes it. An as
 response stage can likewise finish before a streaming body. Keep stream/connection ownership
 and limits through the actual consumption/close boundary, and classify consumer callbacks too.
 Neither local completion nor cancellation establishes that a remote operation stopped.
+
+A completed file write reports transferred bytes, which can be fewer than requested. Check
+that the full intended byte range has completed; do not infer a storage-durability guarantee
+from one Future. If acknowledgment requires durability, verify the open options (`SYNC`/`DSYNC`)
+or sequence the required `force` after all relevant writes complete. Choose content-only or
+content-and-metadata semantics from the contract and acknowledge only after success. `force`
+itself is synchronous; its guarantee covers writes through this channel on a local device,
+with no equivalent guarantee for a non-local device. A buffered-write contract need not add
+a force on every completion. Keep durability work within the operation's admission limit so
+it cannot accumulate in an unbounded tail.
 
 With `AsynchronousFileChannel`, give each outstanding operation exclusive buffer ownership;
 do not assume completion order matches submission order. A timed-out wait does not complete
@@ -208,10 +225,15 @@ deadlock; warming them at startup does not repair the dependency cycle.
 
 - [Java 25 AsynchronousFileChannel](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/AsynchronousFileChannel.html)
   and [AsynchronousChannel](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/AsynchronousChannel.html):
-  executor constraints, completion ordering, buffer ownership and cancellation semantics.
+  executor constraints, synchronous methods and durability, completion ordering, buffer
+  ownership and cancellation semantics.
+- [Java 25 AsynchronousByteChannel.write](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/AsynchronousByteChannel.html#write(java.nio.ByteBuffer)>):
+  asynchronous file writes inherit this partial-transfer contract; completion reports a
+  byte count rather than guaranteeing that the source buffer has been drained.
 - [OpenJDK 25 UnixChannelFactory](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/java.base/unix/classes/sun/nio/fs/UnixChannelFactory.java)
   and [SimpleAsynchronousFileChannelImpl](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/java.base/share/classes/sun/nio/ch/SimpleAsynchronousFileChannelImpl.java):
-  the Unix provider's executor-based file operations; this is not a portable API guarantee.
+  the Unix provider's executor-based reads/writes versus synchronous metadata, force and
+  close paths; these are not portable implementation guarantees.
 - [Java 25 FileChannel](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/channels/FileChannel.html):
   channel hierarchy and supported operations; no selectable/non-blocking mode.
 - [Java 25 InputStream](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStream.html),

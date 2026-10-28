@@ -261,8 +261,12 @@ Authoritative evaluation also needs a clean isolated environment and trusted eva
 never execute candidate-provided scripts during privileged artifact processing. A digest-verified
 candidate is still executable untrusted code. Confirm benchmark/harness changes under the
 established trust policy rather than accepting candidate-reported values as attested measurements.
-A `pull_request`-only workflow cannot contain a
-reachable `github.ref == 'refs/heads/main'` promotion path.
+The shown `pull_request` workflow uses the default `opened`, `synchronize` and `reopened`
+activity types, so `github.ref == 'refs/heads/main'` cannot enable promotion there. A workflow
+explicitly subscribing to `closed` can receive the destination branch ref after a merge;
+check `github.event.pull_request.merged` when handling that case. That ref alone does not
+establish promotion authority or validate the measured artifact: retain the trusted promotion
+and evidence-binding requirements above.
 
 ## Trust boundary
 

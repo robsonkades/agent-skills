@@ -20,6 +20,11 @@ A sampled zero pending count does not rule out bursts between scrapes. Acquisiti
 also accompany inability to create/validate connections, not just a fully occupied healthy pool.
 Check acquisition distributions, timeout deltas, effective limits and connectivity together.
 
+If `getConnection()` exceeds its configured acquisition timeout without suspension, distinguish
+pool-wait stacks from driver validation. Review the separate
+[acquisition and validation budgets](sizing-and-configuration.md#acquisition-and-validation-budgets)
+before increasing the pool or promising a request deadline.
+
 When suspension is enabled (`allowPoolSuspension`, default false), check failover/JMX action history
 and wait stacks before excluding pool waits. In HikariCP 6.3.3, a suspended acquisition normally
 waits in `SuspendResumeLock` before the acquisition clock starts or the connection bag is entered.

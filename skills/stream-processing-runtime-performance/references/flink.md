@@ -60,6 +60,16 @@ while unaligned mode is enabled. A configured flag alone therefore does not esta
 mode. Check the graph's supported exchanges and recovery constraints too, especially custom partitioners.
 Use unaligned checkpoints when barrier travel/alignment is the limiting phase; additional channel
 state can worsen storage I/O pressure, and it does not fix a blocked user callback.
+
+Before switching modes, inspect whether per-record decisions depend on the current watermark.
+The [2.0.0 recovery caveat](https://github.com/apache/flink/blob/release-2.0.0/docs/content/docs/ops/state/checkpointing_under_backpressure.md#interplay-with-watermarks)
+states that unaligned recovery restores in-flight data before regenerating watermarks. An operator
+that uses the latest watermark to accept/drop each record can therefore change its results after
+restore. Retain aligned mode or verify the affected recovered outputs before adopting the change;
+checkpoint completion alone does not establish equivalent behavior. If preserving watermarks in
+operator state, follow the documented per-key-group union-state guidance and verify the intended
+rescale mapping.
+
 Incremental checkpoint upload bytes are not the total retained/restorable state.
 Track shared files, restore downloads and retained checkpoint/storage growth separately.
 

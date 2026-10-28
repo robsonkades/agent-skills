@@ -50,17 +50,32 @@ access was remote. `local_node`/`other_node` belong to the system allocation-sta
 not this per-process table; even those counters describe allocation rather than current access
 traffic. Correlate residency with CPU placement and PMU/topology evidence.
 
+Keep allocation policy separate from existing residence. Changing CPU affinity or a task
+memory policy does not by itself migrate already faulted pages. A Java allocation can reuse
+physical heap pages touched earlier; record startup/pre-touch and collector policy before
+attributing placement to the allocating application thread. Compare equivalent initialization
+conditions, and check actual page placement after a change rather than inferring it from the
+requested policy.
+
 ## Distributing versus pinning
 
-Two strategies, and the choice depends on whether the workload fits in one node:
+Two useful candidates, depending on capacity, access patterns and the placement objective:
 
 - **Distribute** (`-XX:+UseNUMA` under Parallel/G1): use the collector's generation-specific
   placement policies described above. Evaluate when the process legitimately spans nodes;
   local allocation and interleaving have different access-locality consequences.
-- **Pin** (`numactl --cpunodebind=0 --membind=0`): confine the process to one node.
-  This is a launch prefix; append the application command. Evaluate only when node 0 is allowed
-  and its CPU, memory and bandwidth cover heap, native memory and workload demand. Strict memory
-  binding can cause allocation failure despite free memory elsewhere.
+- **Request single-node placement** (`numactl --cpunodebind=0 --membind=0`): set CPU-node
+  affinity and a task memory policy at launch; append the application command. Evaluate only
+  when node 0 is allowed and its CPU, memory and bandwidth cover heap, native memory and
+  workload demand. Allocations governed by that binding can fail despite free memory elsewhere.
+
+`--membind` does not establish an administrative memory-node boundary such as `cpuset.mems`.
+A more-specific mapping policy can override the task policy within the allowed nodes, and
+existing/shared pages need not reside on the requested node. For a required allocation boundary,
+inspect effective cpusets with the deployment owner. For detailed binding or live-placement
+changes, use `numa-and-cpu-affinity` with the target JDK/collector, allowed masks, effective
+policies, page residence and capacity requirement; retain a provisional diagnosis if that
+evidence is unavailable.
 
 A diagnostic signal for the choice: if the scalability curve's knee coincides with the core
 count of a single node, crossing a node boundary is one hypothesis. Verify actual CPU placement;
@@ -74,6 +89,8 @@ where possible and measure the capacity lost by confinement.
 - [ ] Per-process page residence interpreted with CPU placement and access evidence, without
       a universal `other_node` threshold
 - [ ] Effective collector NUMA policy, flag value and any topology-based disablement are recorded
+- [ ] Binding requests, allowed-node restrictions and current residence are distinguished;
+      initialization history is comparable when testing placement
 - [ ] Pinning with `numactl` evaluated as an alternative to distributing
 - [ ] `numastat` measured before **and** after the change
 
@@ -87,4 +104,6 @@ where possible and measure the capacity lost by confinement.
   and [ZGC arguments](https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/gc/z/zArguments.cpp).
 - [JDK 25 Linux topology checks](https://github.com/openjdk/jdk25u/blob/master/src/hotspot/os/linux/os_linux.cpp).
 - [numactl project's numastat manual](https://github.com/numactl/numactl/blob/master/numastat.8).
+- [libnuma 2.0.19 memory-policy implementation](https://github.com/numactl/numactl/blob/v2.0.19/libnuma.c)
+  — `numa_set_membind` installs task policy; range policies and cpuset restrictions are distinct.
 - [Linux NUMA memory policy](https://www.kernel.org/doc/html/latest/admin-guide/mm/numa_memory_policy.html).

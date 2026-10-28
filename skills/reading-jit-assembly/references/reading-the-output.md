@@ -91,6 +91,13 @@ Things this shows that are easy to get wrong:
   space can be reused. Duplicate addresses are therefore a capture-correlation hazard, not
   proof of fabrication. Anchor every excerpt to compile id and `[start,end)` range; follow a
   branch by its numeric target, which may land in a separately printed cold stub.
+- **Compiler-evidence provenance.** When using inlining, elimination or IR records to explain
+  an installed body, compile id alone is insufficient: C2 can retry within one task, and
+  diagnostic `RepeatCompilation` adds passes that do not install code. Neither task success
+  nor the last recorded pass establishes which earlier decisions describe the installed
+  nmethod. Match the producing attempt and installation record to the listing's address range;
+  if unresolved, keep that correlation inconclusive. `compilation-and-inlining-logs` and
+  `c2-sea-of-nodes` cover attempt boundaries; the listing still supports its own static reading.
 - **Bytecode mapping.** `;*iaload {reexecute=0 rethrow=0 return_oop=0}` followed by
   `; - JitLab::get@2 (line 5)` associates the annotated PC/region with bytecode index 2;
   call-related metadata may follow the instruction it describes. Read the address association,
@@ -244,6 +251,7 @@ does not need a new profile or a source change:
 - [JNI 25 native method arguments](https://docs.oracle.com/en/java/javase/25/docs/specs/jni/design.html#native-method-arguments) — hidden interface pointer, receiver/class argument and object handles.
 - [JDK 25 x86 C2 memory-barrier encodings](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/cpu/x86/x86_64.ad) — acquire/release empty encodings and conditional volatile barriers.
 - [JDK 25 C2 predicted-call generation](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/opto/callGenerator.cpp) — separate receiver hit and miss paths.
+- [JDK 25.0.3+9 C2 retries](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/c2compiler.cpp) and [uninstalled diagnostic repetitions](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compileBroker.cpp) — one task/compile id need not identify one attempt.
 - [JLS 25 happens-before contract](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5) — source-level synchronization semantics are not an opcode pattern.
 - [JEP 312: Thread-Local Handshakes](https://openjdk.org/jeps/312)
 - [JMH 1.37 perfasm implementation](https://github.com/openjdk/jmh/blob/1.37/jmh-core/src/main/java/org/openjdk/jmh/profile/AbstractPerfAsmProfiler.java)

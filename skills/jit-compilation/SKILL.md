@@ -64,6 +64,7 @@ Compiler.codecache` for `full_count` and the `Compilation:` line, `fullCount` in
    criteria. Compute rates from timed samples of the same JVM's cumulative counters; a final
    snapshot is not a recording-interval total. `compileCount` counts successes on this build;
    a flat value can coexist with failed compiler work, so inspect bailout and elapsed-time deltas.
+   Counters update when tasks finish; flat deltas also leave in-flight work unresolved.
    `jdk.Compilation` event thresholds are configuration- and version-specific.
 
 ## Rules
@@ -79,7 +80,9 @@ Compiler.codecache` for `full_count` and the `Compilation:` line, `fullCount` in
   data C2 can use, but “tier 3 is always slower” is not a workload-level guarantee.
 - A compilation-log header records an attempt, not successful installation or current execution.
   For disputed progress, correlate the compile ID with its outcome and current nmethod state;
-  an OSR entry is distinct from a normal method entry. Use the tiered-model reference and
+  an OSR entry is distinct from a normal method entry. A successful task can include discarded
+  C2 retries or uninstalled diagnostic repeats; attribute optimizations to the installing attempt.
+  Use the tiered-model reference and
   `compilation-and-inlining-logs` before concluding that a hot path has usable tier-4 code.
 - `-XX:-TieredCompilation` does **not** mean interpreted-only; on the standard server HotSpot it
   selects non-tiered high-tier compilation. `-Xint` disables JIT. On the examined JDK 25 build,

@@ -13,6 +13,29 @@
 Priority queues can starve old work; delayed queues are often unbounded; bounded queues can retain
 cancelled tasks depending executor/policy. Inspect exact implementation and purge/removal behavior.
 
+### Admission ownership across task entry
+
+A permit acquired before submission needs cleanup even if the task never enters its body.
+Cancellation before entry can skip its `finally`; moving release unconditionally to
+`FutureTask.done()` instead returns capacity too early when a cancelled body is still running.
+Retain acquisition before submission when the limit covers queued plus running work. Acquisition
+inside the body can suit an execution-only resource, but changes that admission boundary and may
+leave workers waiting for permits.
+
+Establish ownership before calling the executor, since caller-runs can execute inline. Reuse an
+adequate lifecycle mechanism; otherwise coordinate body entry and never-started abandonment with
+one atomic transition or lock. If abandonment wins, prevent later resource use and release once.
+If entry wins, retain ownership until the body's last use and owned downstream users finish.
+A separate `if (!started)` check or release-once flag cannot by itself prevent premature release.
+Route the detailed cancellation protocol to `cancellation-and-interruption`. Apply the same
+ownership rule to observable rejection and drained work, retaining logical-task/wrapper identity.
+
+Returning a live-work permit does not remove a cancelled wrapper from the queue. If the intended
+bound also protects retained queue memory, keep an adequate queue bound or verified reclamation
+policy. `ThreadPoolExecutor.remove` needs the actual queued object, which can differ from the
+original submitted Runnable; `purge` attempts to remove cancelled Future tasks. Check custom
+wrappers and cancellation churn before claiming the admission bound also bounds queue storage.
+
 ## Rejection matrix
 
 | Policy           | Benefit                       | Hazard                                           | Use when                                              |
@@ -175,6 +198,13 @@ that fails during drain can trigger premature kill; readiness and liveness have 
 
 These are teaching cases with visible expectations, not measured agent evaluations.
 
+- **Admission-lifetime pair:** acquire a permit before submitting to a blocked single-worker pool.
+  In A, cancel while queued; in B, change only cancellation timing so the body has entered and
+  waits on an independent release latch despite interruption. A needs never-started cleanup;
+  B must retain live capacity until actual exit. Assert one release, no use after release and
+  terminal result ownership on rejection/drain too. Failure: body-finally-only cleanup,
+  unconditional `done()` release, or moving acquisition inside while promising the same queued
+  plus running bound. Inspect queue retention separately after cancellation.
 - **Execution-path pair:** a task requires tenant context installed in `beforeExecute`, and
   failures are counted only in `afterExecute`. Case A has an idle worker; case B changes only
   saturation so stock CallerRunsPolicy executes the same task. A exercises the hooks; B bypasses
@@ -201,6 +231,9 @@ These are teaching cases with visible expectations, not measured agent evaluatio
 
 ## Authoritative references
 
+- [Java 17 `FutureTask` cancellation and completion hook](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/FutureTask.html) — cancellation can prevent body execution; `done()` observes Future completion.
+- [JDK 25.0.3 `FutureTask` implementation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/java.base/share/classes/java/util/concurrent/FutureTask.java) — `cancel`, `run` and `finishCompletion` separate cancellation from body exit.
+- [Java 17 queue maintenance](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html) — removal and purge concern queued objects and cancelled Future tasks.
 - [`ThreadPoolExecutor` queue/rejection hooks](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html)
 - [Java 17 worker-creation contract](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html) — a factory may return `null` without ensuring queued tasks execute.
 - [JDK 25.0.3 task execution](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/java.base/share/classes/java/util/concurrent/ThreadPoolExecutor.java) — `execute` and `runWorker` distinguish enqueueing, hooks, body execution and counters.

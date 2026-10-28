@@ -121,10 +121,25 @@ reuse and budget the retained objects. Bound the stream's own disk retention wit
 and/or `setMaxSize` as well as the exporter queue/spool; without either limit its recording may
 grow indefinitely. These are recording retention controls, not a filesystem quota.
 
-Expose dropped-event and queue-age metrics. The pipeline owner must close the stream, stop its
-separate workers, flush within a deadline, and leave recoverable spool state; stream closure
-does not manage application-owned workers. Test application shutdown, exporter exception,
-callback exception, backend timeout, and schema rejection.
+Expose dropped-event and queue-age metrics. Choose an explicit shutdown contract: `close()`
+stops the stream abruptly; it does not promise delivery of the final recorded events. On JDK
+20+, `stop()` supports draining recorded events before closure. Call it from a lifecycle
+controller, never an event callback: it waits for consumption and has no timeout overload.
+Keep exporter workers consuming during this drain, then drain or durably spool their remaining
+payloads within the shutdown budget, close the stream, and stop the workers. Stream methods
+do not manage application-owned workers. See the
+[`RecordingStream` API](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/consumer/RecordingStream.html).
+
+Do not infer end-to-end completeness from `stop()` returning `true`: in JDK 25 it reports that
+recording stopped even if the consumer wait was interrupted. Define producer cutoff and
+ordering, then check a final marker or sequence/weight reconciliation through handoff and
+receiver acknowledgement; retain earlier drop evidence too. On deadline expiry, report the
+uncovered tail and preserve recoverable
+spool state instead of claiming a complete window. On JDK 14–19, `stop()` is unavailable;
+use a target-supported explicit handoff/recording archive policy without upgrading the JDK.
+Test queued final events, interrupted shutdown, exporter/callback exceptions, backend timeout
+and schema rejection. See the tagged
+[stop implementation](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/jdk.jfr/share/classes/jdk/jfr/consumer/RecordingStream.java#L368-L380).
 
 Preserve full stack and event weight where profiling queries require them. A map keyed only by
 top method loses caller ownership, timestamp, thread/task context, and uncertainty; exporting
@@ -329,6 +344,7 @@ or historical queries can return plausible but wrong aggregates.
 | Collector starts late/restarts | gap is observable; no identity/PID confusion                                 |
 | Target scales 1→N→0            | expected-target inventory converges; no orphan series                        |
 | Backend unavailable            | local resources bounded; drop/spool policy and recovery observed             |
+| Shutdown with queued events    | source cutoff, queue drain and receiver acknowledgement verified separately  |
 | Disk fills                     | application stays within failure contract; incident evidence status explicit |
 | High-cardinality input         | rejected/coarsened before export; security event visible                     |
 | Async context handoff          | correct logical attribution; no stale cross-request leakage                  |

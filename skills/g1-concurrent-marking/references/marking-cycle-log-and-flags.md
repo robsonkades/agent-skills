@@ -220,7 +220,7 @@ ergonomic values change with the machine.
 | `-XX:G1ConcMarkStepDurationMillis`                                | 10, product                                     | Target concurrent marking step duration in milliseconds; not a fixed safepoint polling interval  |
 | `-XX:MarkStackSize` / `-XX:MarkStackSizeMax`                      | 4194304 / 536870912, ergonomic                  | Initial and maximum logical stack capacities; see the allocation-unit caveat below               |
 | `-XX:G1SATBBufferSize` / `G1SATBBufferEnqueueingThresholdPercent` | 1024 entries / 60%, product                     | Buffer capacity and retained percentage after filtering that selects enqueue versus buffer reuse |
-| `-XX:G1HeapRegionSize`                                            | ergonomic (heap/2048, clamped 1–32 MB)          | Sets the humongous threshold (`> size/2`); settable up to 512 MB since JDK 18                    |
+| `-XX:G1HeapRegionSize`                                            | ergonomic (heap/2048, clamped 1–32 MiB)         | Humongous threshold `> size/2`; explicit max: 64-bit 512 MiB (since JDK 18), 32-bit 32 MiB       |
 
 ```bash
 java -XX:+PrintFlagsFinal -version | grep -E "InitiatingHeapOccupancyPercent|G1UseAdaptiveIHOP|ConcGCThreads|MarkStackSize"
@@ -319,6 +319,8 @@ layout: the generic infrastructure lives under `gc/shared/`, the G1 specialisati
 
 Pinned checks for the consequential implementation details:
 
+- [JDK 25.0.3 region-size flag bounds](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/gc/g1/g1_globals.hpp) —
+  separate 32-bit and 64-bit explicit maxima.
 - [JDK 25.0.3 mark-stack allocation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/gc/g1/g1ConcurrentMark.cpp)
   and [chunk structure and growth policy](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/gc/g1/g1ConcurrentMark.hpp).
 - [SATB filtering/enqueue paths](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/gc/shared/satbMarkQueue.cpp).

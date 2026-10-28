@@ -80,8 +80,12 @@ and launch-time `--add-reads`; absence of a direct edge alone proves less. JPMS 
 `requires`, but not every undesired edge creates a cycle. Keep the permitted direction under
 review and test that a forbidden source dependency fails to compile.
 
-`jdeps -verbose:class <policy-classes-or-jar>` exposes class-file dependencies, not all source
-or build dependencies. A vendor annotation with `RetentionPolicy.SOURCE` is discarded by the
+Use `jdeps -verbose:class -filter:none <policy-classes-or-jar>` when checking class edges.
+`-filter:none` disables implicit package/archive filtering; explicit `-filter` expressions and
+input selection still constrain the graph. Verify the chosen analyzer against a known edge and
+report unresolved dependencies rather than treating a quiet result as proof of isolation.
+This exposes class-file dependencies, not all source or build dependencies.
+A vendor annotation with `RetentionPolicy.SOURCE` is discarded by the
 compiler: its absence from `jdeps` does not mean the policy source compiles without that vendor.
 Inspect source references, annotation processors and generated-source inputs; rebuild policy into
 a fresh output directory with the mechanism absent, avoiding cached classes or generated outputs

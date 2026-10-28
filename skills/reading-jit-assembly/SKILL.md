@@ -54,15 +54,17 @@ profile, change source or produce a full performance decision record.
    evidence; verify a trusted matching decoder only when missing instruction semantics matter.
 3. **Narrow the capture to one method** with `-XX:CompileCommand=print,Class::method`
    (needs no unlock), a `CompileCommandFile`, or `jcmd <PID> Compiler.directives_add` on a
-   running JVM — which affects only compilations that start after it lands, and prints to
-   the JVM's stdout. Global `PrintAssembly` prints stubs, the interpreter and every C1
+   running JVM. On the pinned HotSpot build, tasks select directives before queueing, so
+   already queued tasks can retain old policy; output goes to the JVM's stdout. Global
+   `PrintAssembly` prints stubs, the interpreter and every C1
    method; `-version` alone is hundreds of lines.
 4. **Confirm the compiler, compilation kind, and build.** `Compiled method (c2)` identifies
    C2 output; level 4 is the usual full-optimization tier under the default tiered policy, not a
    promise that the nmethod will remain current. A `%` marks OSR, whose entry state and loop
    shape can differ from a normal compilation. Graal/JVMCI, C1, debug builds, architecture,
    collector, compact headers, compressed pointers, and CPU feature flags all change the
-   listing. Record them with the capture.
+   listing. Record them with the capture. When correlating compiler logs or IR with installed
+   code, resolve the producing attempt as well as the compile id; see the reading reference.
 5. **Confirm the syntax convention before reading a single operand.** Many x86 captures use
    AT&T (`src, dst`), while Intel uses `dst, src`; backend choice and build-time/runtime
    `PrintAssemblyOptions` can select the form. Identify it from register/immediate/memory
@@ -150,7 +152,8 @@ evidence need not prevent an adequate static answer.
 - hypothesis and source-level construct;
 - JDK vendor/build, compiler and tier, normal versus OSR compilation;
 - OS/architecture/microarchitecture, GC and relevant VM flags;
-- exact method descriptor and compile id, plus nmethod lifetime when attributing execution;
+- exact method descriptor, compile id and code address range; producing attempt when joining
+  compiler logs/IR, plus nmethod lifetime when attributing execution;
 - complete listing with syntax, not a cropped happy path;
 - dynamic measurement method and coverage; for sampling, event/count, permissions and multiplexing;
 - alternative explanation considered and decision, including a justified no-change outcome;

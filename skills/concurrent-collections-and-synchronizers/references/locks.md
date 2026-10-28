@@ -133,12 +133,13 @@ Which acquisition form:
   and overflow policy remain the caller's. The retry loop is interruptible but has no total deadline.
 
   The method returns `void` on purpose. An earlier `boolean` version guarded the loop with
-  `while (!Thread.currentThread().isInterrupted())` and returned `false` at the bottom — but every
-  in-loop wait throws `InterruptedException` and clears the flag, so that guard can only be false
-  on its first evaluation. An already-interrupted caller then got `false`, indistinguishable from
-  "the locks were busy, try again", with the transfer silently not performed. Cancellation must not
-  look like contention: throw it, or keep the `boolean` and bound the retries with an attempt
-  budget so `false` means "gave up" and nothing else.
+  `while (!Thread.currentThread().isInterrupted())` and returned `false` at the bottom. An interrupt
+  present at entry **or arriving between a completed wait and the next loop check** can take that
+  exit without any wait throwing. `isInterrupted()` observes the flag without clearing it; a
+  throwing interruptible wait clears it. Returning `false` for that cancellation conflates it with
+  "the locks were busy, try again". Preserve a distinct cancellation outcome: propagate
+  `InterruptedException`, or define another explicit contract. If retaining a boolean contention
+  result, bound the retries and keep cancellation separate from "gave up acquiring the locks".
 
 - `tryLock(timeout, unit)` — honours fairness and bounds acquisition waiting. For an operation
   deadline, include retries, the body and cleanup in the remaining budget; this call alone does
@@ -146,7 +147,7 @@ Which acquisition form:
 - `lockInterruptibly()` — allows cancellation during acquisition, which monitor entry does not.
   It does not make the subsequent body interruptible. See cancellation-and-interruption.
 
-Fairness costs throughput: "Programs using fair locks accessed by many threads may display lower
+Fairness can cost throughput: "Programs using fair locks accessed by many threads may display lower
 overall throughput (i.e., are slower; often much slower) than those using the default setting, but
 have smaller variances in times to obtain locks and guarantee lack of starvation." The AQS javadoc
 names the mechanism — default barging is "also known as greedy, renouncement, and convoy-avoidance"
@@ -330,6 +331,7 @@ deadlock detection.
 
 - [Java 25 `Lock`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/Lock.html)
 - [Java 25 `ReentrantLock`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+- [Java 25 `Thread` interruption contracts](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 - [Java 25 `ReentrantReadWriteLock`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html)
 - [Java 25 `StampedLock`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/StampedLock.html)
 - [Java 25 `ThreadMXBean`](https://docs.oracle.com/en/java/javase/25/docs/api/java.management/java/lang/management/ThreadMXBean.html)

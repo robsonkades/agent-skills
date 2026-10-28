@@ -138,10 +138,12 @@ Prefer instead when:
   objection applies to every lock service equally. The criterion is not who is right: **ask what
   breaks if the assumption fails.** "Duplicate work" makes it affordable; "corrupted data" means
   the protected invariant needs enforcement independent of lease timing.
-- A database row lock (`SELECT … FOR UPDATE`) is held by a transaction and released when the
-  server ends that transaction, including after it detects connection loss; client disconnection
-  need not release it immediately. It protects same-resource transactional work, not a later
-  HTTP effect from a stale client. The prices are an
+- A database row lock (`SELECT … FOR UPDATE`) normally lasts until the server ends its
+  transaction, including after detected connection loss; client disconnection need not release
+  it immediately. Check earlier release through partial rollback: PostgreSQL releases locks
+  first acquired after a savepoint when rolling back to it, even if the outer transaction continues.
+  See the release-boundary checks in `references/lock-decision.md`. It protects same-resource
+  transactional work, not a later HTTP effect from a stale client. The prices are an
   open transaction plus a pooled connection held for the whole critical section
   (`connection-pool-sizing`), and the lock's availability is the database's.
 - A **session-scoped** advisory lock (`pg_advisory_lock`, `sp_getapplock` with a session owner)

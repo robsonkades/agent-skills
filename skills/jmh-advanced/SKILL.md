@@ -158,7 +158,11 @@ phenomenon. Use two layers when necessary:
 
 ## Profiler selection
 
-Discover the pinned harness/environment:
+Discover the pinned harness/environment after checking profiler initialization effects.
+`-lprof` instantiates profilers and can invoke native tools or host tracing probes; a separate
+working directory does not isolate those effects. Use an environment authorized for the probes,
+or inspect the pinned source/artifact and leave runtime support unverified. See the
+[discovery guard](references/profilers-and-hsdis.md#discovery-can-run-platform-probes) before running:
 
 ```bash
 java -jar benchmarks.jar -lprof

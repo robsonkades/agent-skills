@@ -19,22 +19,22 @@ justification: it adds a dependency, a round trip, an expiry policy and another 
 
 ## Step 2 — comparing lock implementations
 
-| Implementation                       | Held until                                                | Clock-dependent?                                                  | Fencing token available                                                                 | Main failure mode                                                          |
-| ------------------------------------ | --------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Redis, single instance, `SET NX PX`  | TTL expiry, or owner-conditional release                  | Yes — server wall clock and client validity assumptions           | No monotonic counter unless separately designed                                         | Promotion can lose an unreplicated key and admit a second holder           |
-| Redlock (N independent Redis)        | TTL expiry on a majority                                  | Yes — and contested (below)                                       | No                                                                                      | Its assumptions: bounded clock drift and bounded pauses                    |
-| etcd lease-backed mutex              | Unlock or attached lease expiry                           | Expiry is server/quorum decided; client still has stale-work risk | Creation revision can order grants if deliberately exported                             | Renewal lost under partition; stale holder keeps working after regrant     |
-| ZooKeeper ephemeral-sequential lock  | Delete or session expiry                                  | Ensemble session timeout                                          | Sequential-node suffix can order grants                                                 | Client resumes after the ensemble expired its session                      |
-| Database row lock (`FOR UPDATE`)     | Transaction end, including after detected connection loss | No application TTL                                                | Same-transaction writes use the database lock; external effects need their own protocol | Holds a transaction and a pooled connection for the whole critical section |
-| DB advisory lock, transaction-scoped | Transaction end                                           | No application TTL                                                | No automatic external fence; a cooperative same-resource protocol can suffice           | Same connection cost; all conflicting writers must participate             |
-| DB advisory lock, session-scoped     | Explicit unlock or session end                            | No application TTL                                                | No automatic external fence; own the session and participating writes                   | Leaks through a connection pool: the next borrower inherits the lock       |
+| Implementation                       | Held until                                                 | Clock-dependent?                                                  | Fencing token available                                                                 | Main failure mode                                                          |
+| ------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Redis, single instance, `SET NX PX`  | TTL expiry, or owner-conditional release                   | Yes — server wall clock and client validity assumptions           | No monotonic counter unless separately designed                                         | Promotion can lose an unreplicated key and admit a second holder           |
+| Redlock (N independent Redis)        | TTL expiry on a majority                                   | Yes — and contested (below)                                       | No                                                                                      | Its assumptions: bounded clock drift and bounded pauses                    |
+| etcd lease-backed mutex              | Unlock or attached lease expiry                            | Expiry is server/quorum decided; client still has stale-work risk | Creation revision can order grants if deliberately exported                             | Renewal lost under partition; stale holder keeps working after regrant     |
+| ZooKeeper ephemeral-sequential lock  | Delete or session expiry                                   | Ensemble session timeout                                          | Sequential-node suffix can order grants                                                 | Client resumes after the ensemble expired its session                      |
+| Database row lock (`FOR UPDATE`)     | Transaction end; savepoint-rollback rules vary by engine   | No application TTL                                                | Same-transaction writes use the database lock; external effects need their own protocol | Holds a transaction and a pooled connection for the whole critical section |
+| DB advisory lock, transaction-scoped | Owning transaction scope; check partial rollback semantics | No application TTL                                                | No automatic external fence; a cooperative same-resource protocol can suffice           | Same connection cost; all conflicting writers must participate             |
+| DB advisory lock, session-scoped     | Explicit unlock or session end                             | No application TTL                                                | No automatic external fence; own the session and participating writes                   | Leaks through a connection pool: the next borrower inherits the lock       |
 
 Two structural observations from the table:
 
 - **Database transaction locks do not use an application TTL.** Their lifetime follows the
-  server transaction/session; failure detection and connection cleanup still affect how long
-  waiters block. This is paid for with an open transaction/connection and the database's
-  availability becoming the lock's.
+  server transaction scope, including any rollback that releases them; failure detection and
+  connection cleanup still affect how long waiters block. This is paid for with an open
+  transaction/connection and the database's availability becoming the lock's.
 - **Fencing support is a property of the lock service _and_ of your resource.** etcd revisions
   or ZooKeeper sequential-node numbers can seed a token protocol with lifecycle limits; they help
   only if the external resource atomically claims and enforces them. Redis does not attach a
@@ -95,6 +95,17 @@ the protected transaction: with [REQUIRED propagation](https://docs.spring.io/sp
 it may join an ambient transaction that commits later. A transaction-template callback can
 have the same issue. Inspect actual advice order, propagation and manager behavior; do not add
 `REQUIRES_NEW` merely to move the commit because it changes the business atomicity contract.
+
+**An open outer transaction does not prove that every acquired lock still exists.**
+[PostgreSQL 18](https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-ROWS) releases
+row locks first acquired after a savepoint when rolling back to it. A lock acquired before
+that savepoint survives that rollback. Inspect caught nested failures as well as the success
+path: [Spring 6.2.0 DataSourceTransactionManager](https://docs.spring.io/spring-framework/docs/6.2.0/javadoc-api/org/springframework/jdbc/datasource/DataSourceTransactionManager.html)
+supports nested scopes through JDBC savepoints, so a nested rollback can release its row lock
+while the outer unit of work continues. Verify the actual manager/driver and engine semantics.
+If exclusion must span that continuation, acquire in a scope that survives the rollback, or
+reacquire and revalidate the protected state before proceeding; reacquisition does not undo a
+competitor's intervening work. Preserve an adequate pre-savepoint lock or conditional write.
 
 If all effects fit one resource transaction, prefer its transaction-scoped protection when
 adequate. Otherwise, keep lease ownership around the actual completing transaction, or use a

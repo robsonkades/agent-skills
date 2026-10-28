@@ -131,10 +131,14 @@ not suppress warnings without auditing which module and operation need native au
 ## jextract
 
 `jextract` is a standalone OpenJDK project rather than a standard JDK tool; vendor bundles may
-differ. It parses a C header with libclang and emits header constants
-as static fields, `StructLayout`/`UnionLayout` with per-field `VarHandle`s at the correct
-target-platform offset and alignment, and one `MethodHandle` per function with its
-`FunctionDescriptor` already built.
+differ. It parses C headers with libclang and generates constant accessors, aggregate layouts
+and field accessors, and function bindings. Inspect the generated source for the pinned tool
+version: do not assume public constant fields or per-field `VarHandle`s. The
+[OpenJDK guide](https://github.com/openjdk/jextract/blob/95d9de2e52eb2782948c6b30739b1ebda32ad9da/doc/GUIDE.md)
+documents constant getter methods, field layout/offset accessors, and wrappers with descriptor
+and handle accessors for ordinary functions. Variadic functions instead need an invoker
+specialized to the argument layouts; one fixed handle does not cover every call shape.
+Validate generated layouts and calls against the target platform's headers and ABI.
 
 ```bash
 jextract \

@@ -178,4 +178,4 @@ memory reclamation indefinitely while operations remain lock-free.
 - [AtomicMarkableReference mark contract](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicMarkableReference.html)
 - [LongAdder sum and reset contracts](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html)
 - [OpenJDK concurrent source, jdk-25+36](https://github.com/openjdk/jdk/tree/jdk-25%2B36/src/java.base/share/classes/java/util/concurrent) — implementation snapshot, separate from target runtime evidence.
-- [Michael and Scott queue paper](https://www.cs.rochester.edu/research/synchronization/pseudocode/queues.html)
+- [Michael and Scott queue algorithm (JPDC 1998, section 4.2)](https://www.cs.rochester.edu/u/scott/papers/1998_JPDC_nonblocking.pdf)

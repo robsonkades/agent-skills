@@ -266,6 +266,28 @@ the producer's build. Compile a separate consumer against that publication in an
 repository; avoid workspace substitutions that silently supply project outputs or extra
 dependencies. Test the actual consumer compile and runtime configurations.
 
+Record supported consumer Java runtimes separately from the producer's build-tool/compiler
+JDK. Exercise the published artifact with its resolved dependencies on the oldest supported
+runtime, plus other supported runtimes with distinct code paths. `javac --release` targets
+the sources being compiled and their platform API use; it does not retarget precompiled
+dependencies. A library can preserve every public signature yet introduce a dependency whose
+classes the consumer JVM cannot load, producing `UnsupportedClassVersionError`. Inspect the
+runtime requirements of the resolved set, not only the library's compiler setting. See the
+[javac release contract](https://docs.oracle.com/en/java/javase/25/docs/specs/man/javac.html)
+and [unsupported class-version error](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/UnsupportedClassVersionError.html).
+
+If an update raises the supported runtime minimum, treat that as a compatibility/support-policy
+change with an explicit migration window. Keep a compatible dependency or supported release
+line when consumers cannot upgrade yet; do not silently require a fleet JVM upgrade because
+the producer's tests passed. Conversely, compiling with a newer build JDK alone does not
+raise the consumer minimum when the emitted artifact and dependencies remain compatible.
+
+For a multi-release JAR, inspect the manifest and the entries selected on each supported
+runtime. Newer class files confined to a correctly versioned entry do not by themselves
+raise the minimum; rejecting every higher-version entry would reject valid compatibility
+arrangements. Test the selected implementations and fallback behavior. See the
+[multi-release JAR rules](https://docs.oracle.com/en/java/javase/25/docs/specs/jar/jar.html#multi-release-jar-files).
+
 With Gradle's Java Library plugin, `api` exposes dependencies on the consumer compile
 classpath; `implementation` hides them there but still supplies them at runtime. A type in
 a public signature can therefore require an API dependency even if the producer compiles

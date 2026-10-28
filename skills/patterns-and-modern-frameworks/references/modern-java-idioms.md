@@ -202,9 +202,13 @@ Virtual threads change the **sizing arithmetic**, not the patterns:
   A proxy might still reference an open context, which makes cross-thread access unsafe rather
   than automatically detached. Pass immutable data/ids and open the intended transaction in
   the worker. Reactive transaction context follows different rules.
-- **`synchronized` pinning is resolved from JDK 24** (JEP 491), so advice to replace
-  `synchronized` with `ReentrantLock` for pinning reasons is obsolete on current runtimes
-  (`virtual-threads-internals`; verify the target JDK).
+- **Monitor pinning depends on the runtime and effective locking mode.** JDK 24+ HotSpot
+  avoids it with default lightweight locking (JEP 491); replacing `synchronized` solely
+  for monitor pinning is unnecessary there. JDK 25's legacy `-XX:LockingMode=1` can still
+  pin a virtual thread that blocks while holding a monitor, as the
+  [25.0.3 implementation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/continuationFreezeThaw.cpp#L1589-L1604)
+  shows. Check the deployed build, effective mode and observed pinning before changing
+  locks; preserve synchronization semantics (`virtual-threads-internals`).
 - **Fan-out becomes cheap and therefore tempting.** A structured concurrency scope makes
   partial-failure handling explicit; a bounded fan-out is still required, because the
   downstream's capacity has not changed (`structured-concurrency`).

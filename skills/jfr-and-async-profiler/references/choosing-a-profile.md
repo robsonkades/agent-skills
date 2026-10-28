@@ -168,7 +168,10 @@ is calibrated. Sequential captures can miss transients; decide the trade explici
 ## Virtual threads
 
 Java 21 and 25 differ materially, including synchronization pinning changes from JEP 491 in
-Java 24 and newer JFR features. Check:
+Java 24 and newer JFR features. Record active runtime flags as well as the build: HotSpot JDK 25's
+default lightweight locking avoids monitor-induced pinning, while its deprecated legacy
+`-XX:LockingMode=1` retains that behavior. The mode changes the expected event opportunity and
+positive control; changing it is a separate runtime decision. Check:
 
 - target-JDK virtual-thread event types/settings and stock enablement;
 - whether thread dumps include logical virtual threads and at what cost;
@@ -214,6 +217,9 @@ Artifact validation and owning analysis skill:
 - [OpenJDK 25 `Unsafe_Park`](https://github.com/openjdk/jdk/blob/jdk-25%2B36/src/hotspot/share/prims/unsafe.cpp)
   shows the platform-thread park event committed after the park returns; this is implementation
   evidence for that JDK, not a guarantee for every event or JVM.
+- [OpenJDK 25 locking-mode defaults](https://github.com/openjdk/jdk/blob/jdk-25%2B36/src/hotspot/share/runtime/globals.hpp)
+  and [continuation freezing](https://github.com/openjdk/jdk/blob/jdk-25%2B36/src/hotspot/share/runtime/continuationFreezeThaw.cpp)
+  distinguish default lightweight locking from the retained legacy monitor-pinning path.
 - [Linux scheduler documentation](https://docs.kernel.org/scheduler/sched-design-CFS.html)
   explains runnable tasks and preemption.
 - [BCC `offcputime` implementation](https://github.com/iovisor/bcc/blob/master/tools/offcputime.py)

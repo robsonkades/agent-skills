@@ -62,6 +62,16 @@ interact differently across HotSpot releases. Avoid statements such as “inflat
 always stored in the mark word.” Inspect effective compact-header/collector/locking features and
 the matching JEP/source.
 
+## Virtual-thread unmounting and locking mode
+
+OpenJDK 25.0.3+9 defaults to lightweight locking but supports the deprecated
+`-XX:LockingMode=1` legacy path. Its continuation freeze code rejects freezing while that path's
+held-monitor count is nonzero: a virtual thread blocking while holding a monitor can still pin
+with this override. Do not infer that the flag exists or has the same effect in another release.
+Inspect the effective mode and why an override is present before proposing a flag or primitive
+change. A supported pinning mechanism is still not proof that it caused the workload's latency;
+correlate pin/stack evidence with affected progress.
+
 ## Diagnostics limitations
 
 - an object may remain inflated after active contention stops;
@@ -78,6 +88,7 @@ the matching JEP/source.
 
 - [OpenJDK 25 GA synchronization source example](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/runtime/synchronizer.cpp)
 - [OpenJDK 25 GA object monitor implementation example](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/runtime/objectMonitor.cpp)
+- [OpenJDK 25.0.3+9 continuation freeze](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/continuationFreezeThaw.cpp) and [locking-mode definitions](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/globals.hpp) — the legacy held-monitor pinning path and deprecated mode selection.
 - [JEP 491](https://openjdk.org/jeps/491)
 - [JLS 17.1–17.2 monitors/wait sets](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html)
 - [Java 25 Object.wait](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long)>) — release, reacquisition and timeout semantics.

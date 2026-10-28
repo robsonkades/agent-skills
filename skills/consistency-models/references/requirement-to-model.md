@@ -45,6 +45,30 @@ client A executes `write(x,1); read(y)->0`, while B executes `write(y,1); read(x
 Each object's history can be sequentially consistent separately. Together, program order and
 the returned zeros require `Wx < Ry < Wy < Rx < Wx`, an impossible global order.
 
+## Classify write outcomes
+
+For failure analysis, record invocations, responses, keys/versions and the API's error semantics.
+Distinguish acknowledged success from a definite no-effect rejection and an unknown outcome.
+A timeout or broken connection can leave the write committed or still in flight; it does not
+establish rollback. [etcd 3.6's operation-completion contract](https://etcd.io/docs/v3.6/learning/api_guarantees/#operation-completed)
+explicitly allows the client to be uncertain. Check the chosen API/driver before treating any
+particular error as a definite rejection.
+
+For an illustrative register with `x=0` initially and no other writers, compare these histories:
+
+- `put(x,1)` returns success before `get(x)` is invoked; that read returns `0`: incompatible with a
+  linearizable register whose success acknowledges the completed write.
+- The same write instead times out with its outcome unknown; a subsequently invoked `get(x)` returns `0`:
+  this alone does not establish a violation; the write may not have taken effect yet or at all.
+  A return of `1` can also be legal if the write took effect but its response was lost.
+
+Keep unknown operations in the recorded history and evaluate their permissible effects against
+the whole history. Do not silently discard them or use uncertainty to excuse contradictions
+among later completed operations. [Herlihy and Wing, section 2.2](https://cs.brown.edu/~mph/HerlihyW90/p463-herlihy.pdf)
+defines linearizability using possible completions of pending invocations. Preserve operation
+identity when recovering an outcome; repeating a non-idempotent mutation is a separate safety
+decision, not evidence that the first attempt failed.
+
 ## Causal order and a coherent response
 
 Consider this interleaving: a reader finds no parent; a writer creates the parent, then a

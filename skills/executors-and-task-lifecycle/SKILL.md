@@ -107,7 +107,10 @@ leaking MDC/security/scoped state across reused workers.
 
 `Future.cancel(true)` requests interruption; a cancelled/done Future does not prove the body has
 exited or released resources. Track physical completion separately when releasing admission
-permits or closing dependencies, and route cooperative interruption to `cancellation-and-interruption`.
+permits or closing dependencies. If admission was acquired before submission, also handle
+cancellation before body entry: its `finally` may never run. Preserve what the permit bounds and
+coordinate never-started cleanup with task entry; see `references/shutdown-and-rejection.md`.
+Route the detailed ownership/interruption protocol to `cancellation-and-interruption`.
 
 ## Rejection and overload
 
@@ -197,6 +200,8 @@ transitions when decisions need accuracy. Metrics are not “free.”
 - saturation and each rejection policy from worker, event-loop and request submitters;
 - failure under `execute`, `submit`, completion hook and periodic execution;
 - task starts/completes/cancels concurrently with shutdown;
+- pre-submission admission is released once after cancellation before entry, rejection or drain,
+  while running cancellation retains live capacity until physical exit; check cancelled queue retention;
 - queued task drain/replay/drop and duplicate side effects;
 - uninterruptible work past grace and forced process termination;
 - context leakage after success/failure/cancel;
@@ -236,7 +241,8 @@ complete the task without a capacity experiment or a full lifecycle redesign.
 ## References
 
 - [Shutdown, rejection and drain](references/shutdown-and-rejection.md) — read when designing
-  overload, task wrappers, hook coverage, caller-run drain or interrupted shutdown ownership.
+  overload, admission ownership across cancellation, task wrappers, hook coverage, caller-run drain
+  or interrupted shutdown ownership.
 - [Scheduled and periodic tasks](references/scheduled-and-periodic.md) — read for periodic
   failures, scheduler-to-worker dispatch, cancellation retention or replica execution.
 - [`ThreadPoolExecutor`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html)

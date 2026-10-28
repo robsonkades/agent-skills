@@ -153,7 +153,27 @@ for other compilations too. Keep compilation headers so the root, tier and calle
 identifiable; use `LogCompilation` when interleaved text makes attribution ambiguous. Under
 the stated C2 configuration, tier 4 is C2; levels 1–3 follow C1's separate budgets/policy,
 which can also use profile information. A callee can inline without its own standalone
-compilation. On the hot path, three verdicts matter most:
+compilation.
+
+**Confirm the attempt that installed code before explaining runtime cost.** On the pinned
+JDK 25.0.3 sources, C2 can discard a graph and retry within one task/compile ID, with different
+local optimization options. Read the complete `LogCompilation` task: intervening failures
+and fresh root parses can distinguish attempts; a nested callee parse is not a retry.
+Global `DoEscapeAnalysis=true` does not establish that the installing attempt used EA.
+
+Check effective `RepeatCompilation`, including per-method settings. The broker first invokes
+the compiler with installation enabled, then runs extra invocations without installation
+under the same task ID. Multiple root parses alone therefore prove neither a bailout nor
+multiple installations; the last pass need not describe the installed `nmethod`.
+`task_done success='1'` does not validate every earlier inlining or elimination record.
+
+On these sources, buffered `PrintInlining` text is emitted for the last retry of each compiler
+invocation; that invocation can still fail or be an uninstalled repetition. Match the
+installing attempt to its `nmethod` and call-site context. If the capture cannot resolve that
+attribution, retain the uncertainty and obtain a complete bounded capture or inspect the
+installed code. `compilation-and-inlining-logs` owns detailed task/log reconstruction.
+
+On the hot path, three verdicts matter most:
 
 - `hot method too big` — the callee exceeds the selected raised size policy (default
   `FreqInlineSize` 325 bytecode bytes). Selected EA constructors/unboxing can also choose
@@ -189,6 +209,8 @@ ownership. Measure the actual effect; neither pooling nor scalar replacement gua
 
 - [HotSpot C2 escape analysis source](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/opto/escape.cpp)
 - [HotSpot C2 macro expansion/scalar replacement](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/opto/macro.cpp)
+- [JDK 25.0.3 C2 retry options and buffered inlining output](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/c2compiler.cpp)
+- [JDK 25.0.3 compiler invocation and uninstalled repetitions](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compileBroker.cpp)
 - [ThreadMXBean allocated-memory API](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.management/com/sun/management/ThreadMXBean.html)
 - [JDK 25 `jfr` artifact inspection](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jfr.html)
 - [JFR allocation-sample weight contract](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/jfr/metadata/metadata.xml)

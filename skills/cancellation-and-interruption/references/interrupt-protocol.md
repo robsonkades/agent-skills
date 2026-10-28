@@ -18,6 +18,60 @@ provide cross-thread visibility by itself. A volatile flag suffices for a simple
 but not for a compound check-and-update race. Do not reset a token while tasks from its previous
 lifetime can still observe it. Visibility and waking a blocking operation are separate duties.
 
+## Cleanup when the body may never run
+
+A task-body `finally` only runs if execution enters its `try`. A resource or semaphore permit
+acquired by the submitter can therefore leak when cancellation prevents the body from starting.
+Rejection, silent discard and shutdown queue draining also need an owner for that acquisition.
+
+Choose by the resource's required lifetime:
+
+- If it is needed only during execution, acquiring it inside the task can keep acquisition and
+  release together; cancellation before entry then leaves nothing acquired. Release only after
+  successful acquisition, and keep acquisition itself cancellable or bounded as required.
+- If a permit bounds **queued plus running** work, keep admission before submission. Moving it
+  inside the worker changes that bound and may occupy workers waiting for admission. Likewise,
+  preserve a pre-acquired resource when an existing contract requires that lifetime.
+
+Prefer an adequate existing lifecycle mechanism. When ownership must be handed across submission,
+coordinate task entry and abandonment with one atomic transition or lock, separate from the
+Future's public outcome. This is an ownership sketch, not a replacement Future implementation:
+
+```text
+NOT_STARTED -> RUNNING -> RELEASING -> RELEASED
+NOT_STARTED -----------> RELEASING -> RELEASED  (abandoned without resource use)
+```
+
+Before touching the resource, the body must claim `NOT_STARTED -> RUNNING`. Cancellation,
+rejection or removal of never-started work may instead claim `NOT_STARTED -> RELEASING` and
+release it; a later body entry must fail its claim and skip resource use. If the body wins,
+it retains cleanup responsibility until its last possible use, including downstream users
+whose lifetime it owns. Cancellation then requests a stop without returning live capacity or a
+borrowed resource to its pool. An explicitly supported close/abort can signal cancellation, but
+does not establish safe reuse or physical termination. Record cleanup failures separately from
+successful `RELEASED` state and apply the bounded cleanup policy below.
+
+An atomic "released once" flag alone prevents double release, not premature release. A separate
+`if (!started)` check races task entry. Both paths must agree atomically which owns the resource.
+
+`FutureTask.done()` runs on transition to a completed Future state, including cancellation; it
+does not establish that a running body has exited. Unconditional cleanup there can release a
+permit while work continues, or close a resource still in use. It can participate in the
+never-started branch only with the shared ownership claim above; once running, release belongs
+to the body's exit path. Keep hook work bounded: OpenJDK 25.0.3 can invoke `done()` on the thread
+calling `cancel`. Do not invoke blocking cleanup while holding the ownership lock.
+
+Establish ownership before calling the executor: `CallerRunsPolicy` can run the task inline.
+Inspect rejection policy as well as `submit`'s exception path. `AbortPolicy` throws, while
+`DiscardPolicy` silently drops work and `CallerRunsPolicy` also discards after shutdown. If
+cleanup depends on knowing that work will never run, use an observable rejection/drop policy
+or an owner-controlled abandonment path. Keep enough submission identity to resolve drained or
+dropped tasks and their waiters; a normally returned `submit` call is not universal evidence of
+admission. Test cancellation before entry, both winners of the entry race, rejection and drain,
+and a running task that delays interruption until an independent release signal. Assert no use
+after release, exactly one release per successful acquisition, and a separate release signal
+when the Future is already cancelled.
+
 ## Handler patterns
 
 ### Propagating API
@@ -103,7 +157,8 @@ automatically durable business work.
 
 Draining the executor queue does not guarantee that the corresponding submitted Futures become
 cancelled. Retain owned Future handles and explicitly resolve/cancel never-started submissions
-according to policy, then notify their waiters. Do not assume an arbitrary queue wrapper is the
+according to policy, reclaim pre-acquired resources through the ownership protocol above, then
+notify their waiters. Do not assume an arbitrary queue wrapper is the
 same object as the caller's Future. `awaitTermination` observes executor termination; the
 cancelled state of a Future alone does not establish it. On JDK 19+, `ExecutorService.close()`
 waits for termination without a timeout, so try-with-resources is not a bounded shutdown policy
@@ -126,6 +181,10 @@ the outer cancellation contract after cleanup; do not clear or restore status by
 
 - [`Thread.interrupt`](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html#interrupt()>)
 - [`InterruptedException`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InterruptedException.html)
+- [`FutureTask` completion and cancellation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html)
+  — `done()` observes Future completion, which can precede the cancelled body's exit.
+- [`ThreadPoolExecutor` rejection policies](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html)
+  — rejected submissions may throw, run inline or be silently discarded according to policy.
 - [`ExecutorService`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 - [Java memory model, synchronization order](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.4)
   — volatile publication and interrupt detection; application cause/state still needs its own protocol.

@@ -51,7 +51,9 @@ For a findings-only review, report corrections and their verification without ch
    not be last, but nothing after it may require backward recovery. Establish that reservations
    and eligibility cannot expire or be consumed in a way that makes the promised forward outcome
    impossible; a status check before a remote call does not close that race.
-5. **Persist the saga state before invoking each step and the outcome after.** A position
+5. **Persist identity and state before effects.** When a start request can be retried or
+   redelivered, resolve the same business operation to one durable saga, not a fresh saga ID
+   per attempt. Persist step intent before invocation and its outcome after. A position
    that exists only in a call stack, a `CompletableFuture` chain or an in-memory map is lost
    on restart, silently. Preserve the plan definition and stable step identities across
    deployments; a row's concurrency version does not identify which business plan it runs.
@@ -174,6 +176,6 @@ Prefer the transactional outbox when the only non-database write is "publish a m
   atomicity, isolation, blocking, operational cost and failure recovery, with a decision
   block for orchestration versus choreography. Read before choosing a mechanism.
 - [Sagas and compensation in Java](references/saga-and-compensation-in-java.md) — the saga
-  as a persisted state machine with a sealed step type, an idempotent retryable
+  as a persisted state machine with repeat-safe initiation, a sealed step type, an idempotent retryable
   compensation, pivot ordering, the failed-compensation escalation path, and a test that
   injects a failure at every step. Read when implementing, reviewing or testing a saga.

@@ -240,6 +240,7 @@ When measuring and validating:
 - [Java 25 G1 tuning guide](https://docs.oracle.com/en/java/javase/25/gctuning/garbage-first-garbage-collector-tuning.html)
 - [Java 25 jcmd command and impact descriptions](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jcmd.html)
 - [OpenJDK 25 region-size rounding](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/gc/g1/g1HeapRegion.cpp)
+- [OpenJDK 25 region-size flag ranges by build architecture](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/gc/g1/g1_globals.hpp) — `G1HeapRegionSize` permits at most 32 MiB on 32-bit builds and 512 MiB on 64-bit builds.
 - [OpenJDK 25 collector selection](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/gc/shared/gcConfig.cpp)
 - [OpenJDK 25 phase logging levels](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/gc/g1/g1GCPhaseTimes.cpp)
 - [OpenJDK 25 worker-summary arithmetic](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/gc/shared/workerDataArray.inline.hpp)

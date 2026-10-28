@@ -316,7 +316,7 @@ Sources: [Boot Servlet integration](https://docs.spring.io/spring-boot/reference
 [MVC error responses](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html),
 [MVC advice scope and local precedence, Framework 7.0.9](https://github.com/spring-projects/spring-framework/blob/v7.0.9/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-advice.adoc),
 [advice order and exception matching, Framework 7.0.9](https://github.com/spring-projects/spring-framework/blob/v7.0.9/spring-web/src/main/java/org/springframework/web/bind/annotation/ControllerAdvice.java),
-[Jakarta Validation 3.1 NotBlank](https://jakarta.ee/specifications/bean-validation/3.1/apidocs/jakarta/validation/constraints/notblank),
+[Jakarta Validation 3.1 NotBlank](https://jakarta.ee/specifications/bean-validation/3.1/apidocs/jakarta/validation/constraints/NotBlank.html),
 [Java 25 whitespace](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Character.html#isWhitespace(int)>),
 [method-validation exception contract](https://docs.spring.io/spring-framework/docs/7.0.9/javadoc-api/org/springframework/web/method/annotation/HandlerMethodValidationException.html),
 [validation field paths](https://docs.spring.io/spring-framework/docs/7.0.9/javadoc-api/org/springframework/validation/beanvalidation/SpringValidatorAdapter.html),

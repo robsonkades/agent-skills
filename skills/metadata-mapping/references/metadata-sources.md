@@ -172,13 +172,24 @@ Entity ↔ DTO mapping is metadata mapping of a different kind, and the same tra
 | Approach                         | Failure mode                                                                                          |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Hand-written                     | Verbose; a forgotten new field is silent                                                              |
-| Annotation processor (MapStruct) | Generated at build time; an unmapped field is a **build** warning or error                            |
+| Annotation processor (MapStruct) | Generated at build time; diagnostics depend on effective unmapped-property policies                   |
 | Reflection-based deep mapper     | An unmapped or mistyped field is a **runtime** surprise, sometimes only on one path                   |
 | Constructor/record-based mapping | Changed required signatures fail affected call sites; overloads/defaults can keep old calls compiling |
 
 Generation and explicit construction expose some structural mismatches at build time.
 For MapStruct, use `unmappedTargetPolicy = ERROR` when every target property must be accounted
-for, with intentional omissions explicit. That checks coverage, not semantic correctness:
+for, with intentional omissions explicit. Inspect effective mapper/configuration and method
+settings: `@BeanMapping(ignoreByDefault = true)` uses explicit property mappings and suppresses
+unmapped-target diagnostics even with a strict target policy. Keep that mode for intentional
+projections, but do not treat its successful build as a complete target-coverage check. Verify
+required drift detection with a temporary target-only property addition at the affected mapping.
+
+Source coverage is separate: MapStruct 1.6 defaults unmapped source properties to `IGNORE`
+and unmapped targets to `WARN`. A strict target policy does not prove every input was consumed.
+Configure `unmappedSourcePolicy` when the contract requires source coverage; a selected DTO
+projection may legitimately omit source properties.
+
+Coverage checks do not establish semantic correctness:
 same-typed fields can have different meanings, and automatic conversions can lose precision
 or use the wrong units. Verify applicable null/default, unit/rounding, enum/code and nested
 mapping contracts with representative and boundary values. Keep adequate hand-written
@@ -212,6 +223,7 @@ Sources: [Jakarta Persistence 3.2 XML descriptor rules](https://jakarta.ee/speci
 [Mapping-file discovery](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2.html#a12305),
 [Access type](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2.html#a113),
 [MapStruct 1.6 reference](https://mapstruct.org/documentation/1.6/reference/html/),
+[MapStruct 1.6.3 unmapped-property handling](https://github.com/mapstruct/mapstruct/blob/1.6.3/processor/src/main/java/org/mapstruct/ap/internal/model/BeanMappingMethod.java),
 [JDK 23 annotation-processing change](https://www.oracle.com/java/technologies/javase/23-relnote-issues.html),
 [Explicit processing options and older-JDK support](https://inside.java/2024/06/18/quality-heads-up/),
 [Java17 Stream.toList API](<https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/Stream.html#toList()>).

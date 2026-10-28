@@ -49,6 +49,35 @@ When CDC or downstream events change Avro, Protobuf or JSON payload contracts, u
 `schema-evolution-and-compatibility` for their writer/reader rollout; assess relational DDL with
 the destination's rules and project migration conventions.
 
+## Preserve retry and delivery state
+
+Where the workload uses request deduplication, outbox/inbox tables or persistent job state,
+include that state in reconciliation through the same boundary as the business rows. Preserve
+operation/event identities, recorded outcomes and the existing retention/retry contract. Copying
+an order while omitting its deduplication record can let a timed-out request create a second
+effect after routing changes. Do not reset completion markers or generate fresh event IDs merely
+because the destination is new.
+
+Assign and fence publisher/worker authority as well as database writers. Classify pending,
+completed and uncertain deliveries before enabling destination dispatch; prove that pending work
+is neither skipped nor treated as a new business operation. Duplicate delivery may still occur:
+PostgreSQL 18 logical decoding can resend recent changes after a crash, and outbox consumers
+may need to deduplicate by a stable event ID. See [logical decoding replay](https://www.postgresql.org/docs/18/logicaldecoding-explanation.html),
+[Debezium outbox identity](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html)
+and [transactional outbox delivery considerations](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
+
+In an isolated rehearsal, commit an operation and lose its response just before fencing, then
+retry its original identity on the destination. Check the declared response and business-effect
+contract. Also interrupt delivery after an external consumer accepts an event but before local
+completion is recorded; verify recovery preserves pending work and prevents repeated effects
+where the contract requires it. Count observable effects, not just matching database rows.
+
+Returning to the source must preserve accepted external outcomes and their identities too.
+Reverse-sync does not retract a sent notification or undo a completed external operation. Resolve
+uncertain outcomes before replay; name any required reconciliation or authorized compensation and
+its owner. Treat unrecoverable effects as a limit on the rollback claim, not a reason to erase
+their history. This is a rehearsal specification, not evidence that a delivery path was tested.
+
 ## Cutover contract
 
 Specify:
@@ -57,6 +86,7 @@ Specify:
 freeze or replication catch-up boundary:
 all writer identities and fencing/drain mechanism, including jobs, retries and old pools:
 final source commit marker and destination applied marker:
+retry/delivery state, pending work and publisher/worker authority where applicable:
 destination ID-generator state/ranges and first-write validation:
 pre-cutover invariant checks, including existing-row validation and restored enforcement:
 lag checks through the final boundary:

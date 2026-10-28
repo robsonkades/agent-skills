@@ -122,6 +122,26 @@ Interpret trends with CPU saturation, blocked/pinned event stacks and useful com
 Pool size above target may be compensation/capture behavior, not
 by itself a fault.
 
+### Monitor pinning and locking mode
+
+For Java 24+ pinning complaints, inspect the effective locking mode before ruling out monitors.
+In HotSpot 25.0.3+9, `-XX:LockingMode=1` selects deprecated legacy locking and retains
+monitor-caused pinning; the default locking path does not have that restriction. The pinned
+[continuation freeze implementation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/continuationFreezeThaw.cpp)
+keeps the held-monitor pin check for legacy mode. Version alone therefore does not establish
+which behavior applies. Check why an override exists before proposing its removal, and validate
+the affected workload after any authorized configuration change.
+
+A bounded Temurin 25.0.3+9 check recorded a named virtual thread sleeping while holding a monitor,
+with `jdk.VirtualThreadPinned` enabled at zero threshold. The default run emitted no pin events
+for that thread; the otherwise identical legacy-mode run did. This establishes a configuration
+dependent mechanism, not its impact on an application's progress or latency. Do not require one
+event per sleep: the implementation can park again before the requested duration expires.
+The legacy run reported `Freeze or preempt failed (4)`; the pinned
+[freeze-result enum](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/continuation.hpp)
+maps that value to monitor pinning. Interpret generic/numeric reasons against the exact build,
+not as a stable cross-version diagnostic code.
+
 ## JFR and profiles
 
 Before reading absence, inspect the actual recording's enabled events, thresholds, stack settings

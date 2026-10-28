@@ -69,12 +69,14 @@ FIPS demands it. Practitioners are not, and both positions are defensible.
 ## 3. Spring Security encoder facts (verified against the `spring-security-crypto:7.1.1` sources jar)
 
 `spring-security-crypto` needs no Spring _context_ — you do not need the framework to use
-`PasswordEncoder`. It is not, however, self-contained: as of 7.1.1 it needs `spring-core` on
-the classpath (`org.springframework.util.StringUtils`, used by
-`AbstractValidatingPasswordEncoder.matches`) and `commons-logging` (every encoder holds a
-`LogFactory.getLog(...)` field), and its POM declares neither, so no build tool will supply
-them. Omitting them compiles cleanly and fails at the first `matches` call with
-`NoClassDefFoundError`.
+`PasswordEncoder`. Check runtime dependencies for the selected encoder. In 7.1.1, the Argon2
+example below needs `spring-core` (`org.springframework.util.StringUtils`, used by
+`AbstractValidatingPasswordEncoder.matches`) and `commons-logging` (Argon2's
+`LogFactory.getLog(...)` field), in addition to BouncyCastle. The crypto POM declares neither
+`spring-core` nor `commons-logging`; do not rely on it to bring them transitively. Missing
+logging fails at Argon2 construction; missing core fails at `matches`, even if compilation
+succeeded. PBKDF2 itself has no logging dependency. These runtime distinctions were checked
+against the pinned classes on **2026-10-27**.
 
 ```java
 public interface PasswordEncoder {                                  // ...crypto.password
@@ -115,8 +117,14 @@ Requires BouncyCastle on the classpath.
 **`org.springframework.security.crypto.password.Pbkdf2PasswordEncoder`** — defaults
 `PBKDF2WithHmacSHA256`, salt 16, hash width 256, **310,000** iterations against OWASP's
 600,000. `matches` uses `MessageDigest.isEqual` — correct. Its first constructor argument,
-`CharSequence secret`, **is a pepper**, and is the only first-party pepper support in Spring
-Security.
+`CharSequence secret`, **is a pepper**. It is not the only encoder with that input:
+deprecated `StandardPasswordEncoder(CharSequence secret)` also accepts one. Keep that legacy
+encoder for verification only; use a current adaptive KDF for new passwords and authenticated
+upgrades. Preserve the original secret under a stable legacy policy id: the no-argument
+constructor cannot verify rows created with a nonempty secret. Before changing routing, test
+correct and wrong passwords and missing or wrong peppers against a synthetic legacy row.
+The [pinned StandardPasswordEncoder source](https://github.com/spring-projects/spring-security/blob/7.1.1/crypto/src/main/java/org/springframework/security/crypto/password/StandardPasswordEncoder.java)
+confirms both the secret input and the legacy-only status (rechecked **2026-10-27**).
 
 **`org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder`** — default strength 10,
 the OWASP _minimum_ with no headroom. `BCryptVersion` is `$2A`, `$2Y`, `$2B`. On a malformed

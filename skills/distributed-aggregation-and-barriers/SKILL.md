@@ -82,6 +82,8 @@ Use a barrier when:
 - a later stage genuinely reads the complete output of an earlier one — a global sort, a
   normalisation by a total, a join needing both sides fully partitioned
 - the participant set is bounded and known before the stage starts
+- waiting tasks cannot occupy all execution slots or other resources needed by participants
+  that have not arrived; a known participant count alone does not establish progress
 The barrier is affordable when:
 - measured max-stage latency, not merely p99/p50, fits the job SLO at the actual task count
 Avoid a barrier when:

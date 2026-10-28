@@ -249,7 +249,7 @@ proxy or test dependency that applies the operation and then drops the acknowled
 ## Primary references
 
 - [RFC 9110 §9.2.2: Idempotent Methods](https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2)
-- [IETF HTTPAPI Idempotency-Key header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) — revision 07 is an expired Internet-Draft, not a published HTTP standard; use the actual API's contract.
+- [IETF HTTPAPI Idempotency-Key header draft, revision 08](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-08) (22 October 2026) — an Internet-Draft, not a published HTTP standard; use the actual API's contract.
 - [Stripe API: idempotent requests](https://docs.stripe.com/api/idempotent_requests)
 - [Stripe API v2 idempotency](https://docs.stripe.com/api-v2-overview#idempotency) — namespace-specific replay behavior, scope and window.
 - [Stripe API v1 advanced error handling](https://docs.stripe.com/error-low-level) — authentication

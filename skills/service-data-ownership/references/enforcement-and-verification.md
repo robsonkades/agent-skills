@@ -68,7 +68,9 @@ They are not portable SQL guarantees and are not a requirement to adopt PostgreS
   alone is not a general proof against leakage.
 - Row-security policies have their own trust boundary: superusers and `BYPASSRLS` roles
   bypass them, and table owners normally do. Test the actual runtime role, never a test
-  admin identity that bypasses the control under examination.
+  admin identity that bypasses the control under examination. Row policies do not constrain
+  `TRUNCATE` or `REFERENCES`; audit these privileges separately. A role can pass tenant-filtered
+  read/update checks yet truncate the entire table if it has that privilege.
 - `VALID UNTIL` expires a password, not the role or every authentication method. It is
   not a general exception-expiry mechanism. Define the required cut-off for existing
   sessions, delegated roles and alternate authentication, then verify the revocation path.
@@ -108,10 +110,16 @@ not evidence that any scenario has already run.
 | Same report principal                                               | Valid update against an existing source row, and any reachable mutating routine           | Mutation denied; authoritative row unchanged; failure is not a syntax error or missing row                      |
 | Hostile report role with column `UPDATE` but no base-table `SELECT` | Compare a read-dependent update with a literal-only update in the disposable fixture      | The literal update exposes the write grant even when the read-dependent statement returns `42501`               |
 | Same report principal, tempting owner membership in hostile fixture | Attempt `SET ROLE` or inherited access to the owner/writer                                | Boundary test catches the reachable privilege; after removing the path, both escalation and mutation are denied |
+| Non-owner role subject to RLS, with a hostile `TRUNCATE` grant      | Compare filtered reads with transaction-wrapped `TRUNCATE`, then revoke the grant         | Row filtering holds while truncation succeeds; after revocation, truncation is denied and allowed reads work    |
 | Runtime writer                                                      | Valid business command, then prohibited DDL/foreign-service access                        | Ordinary operation succeeds; only the prohibited capability is denied                                           |
 | Actual migration creator                                            | Create a representative new object, then retry disallowed access                          | New-object privileges preserve the contract; an old-object-only grant test is insufficient                      |
 | Principal whose exception has expired                               | Repeat previously allowed access using a new connection and a pre-existing pooled session | Access no longer meets the exception capability; record exact cut-off semantics and any in-flight work          |
 | Authenticated caller with wrong tenant                              | Request a permitted operation for another tenant through supported interface              | No cross-tenant read or mutation; service authentication alone does not satisfy this case                       |
+
+For the RLS/truncation case, use a separate synthetic table without inheritance, foreign
+keys, triggers or concurrent work. Roll back each attempt and verify restoration; a foreign-key
+error or timeout is not the required privilege denial. PostgreSQL 17 documents
+[TRUNCATE privileges and transactional rollback](https://www.postgresql.org/docs/17/sql-truncate.html).
 
 With SQL probes, first confirm the intended database and session identity. The following
 is a **partial PostgreSQL 17 probe**, to adapt only inside the disposable fixture with

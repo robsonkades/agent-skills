@@ -174,6 +174,8 @@ spools. None of these local controls guarantees export, cluster-wide retention, 
 pod/node loss. Define behavior for disk full, clock change, restart/PID reuse, exporter outage,
 backend throttling, partial upload, duplicate delivery, schema change, and encryption-key loss.
 
+Shutdown must distinguish abrupt stream closure from draining recorded events and exporter
+queues; see [RecordingStream lifecycle](references/setup-and-queries.md#recordingstream-design).
 Successful upload does not establish complete, durable, or duplicate-free query data. Replays
 can inflate weights, and distinct rolling snapshots can contain the same observations. Keep
 incident archives separate from additive ingestion unless overlap handling is verified. Read

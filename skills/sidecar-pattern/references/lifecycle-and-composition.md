@@ -53,7 +53,7 @@ does not by itself require an upgrade. See the [version-specific adoption guidan
 | Moment           | Ordinary sidecar                                                                                 | Native sidecar                                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | Startup          | No guarantee the peer is up when the app starts serving                                          | Process started; startupProbe, if configured, must succeed before app containers                          |
-| Steady state     | Restarts independently; pod stays Running                                                        | Same                                                                                                      |
+| Steady state     | Follows effective restart policy; an in-place restart does not restart peers                     | Always during Pod life; an in-place restart does not restart peers                                        |
 | Shutdown         | No defined order; the peer may exit while the app is draining                                    | Stopped after app containers during graceful termination; same Pod grace budget                           |
 | `Job` completion | A helper that never exits blocks successful completion; an explicit exit protocol can avoid this | Sidecar does not block completion after app containers finish; Job success still depends on their outcome |
 

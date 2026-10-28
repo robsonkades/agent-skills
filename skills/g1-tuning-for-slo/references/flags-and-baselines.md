@@ -58,6 +58,10 @@ Defaults read from `PrintFlagsFinal` on Temurin 25.0.3.
 | `-XX:+AlwaysPreTouch`                 | false, product                                       | Touches heap pages at start-up                                                                                                                                                             | Moves page population and often residency cost to startup, increasing startup time and RSS sooner; it reduces but cannot guarantee elimination of later page faults                                                                           |
 | `-XX:G1PeriodicGCInterval`            | 0 (off), manageable                                  | Periodic check after enough time since GC, subject to concurrent-cycle and configured system-load checks (JEP 346)                                                                         | Not an application-idleness test. `G1PeriodicGCInvokesConcurrent` selects concurrent (default true) versus Full GC; load-check support and heap minimum constrain behavior. Measure footprint and pause cost; memory return is not guaranteed |
 
+A zero `G1MixedGCCountTarget` is accepted on JDK 25 but uses one for the minimum-share
+calculation; it does not disable mixed collections. Check the
+[mixed-cost derivation](derivation.md#mixed-gc-cost) before combining it with a low percent cap.
+
 Two related flags are covered where the mechanism lives: `G1ConcRefinementThreads` and
 the remembered-set flags in `g1-internals`, `ConcGCThreads` and `MarkStackSize` in
 `g1-concurrent-marking`. `SoftMaxHeapSize` prints for G1 (`{manageable} {ergonomic}`,

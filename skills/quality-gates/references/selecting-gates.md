@@ -199,6 +199,14 @@ within that job and propagate failure to an enforcing step and the required resu
 make that enforcement non-blocking as well. Test a known violation with the actual error-handling
 options enabled; a report artifact is insufficient. See [GitHub step outcome and conclusion](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#steps-context).
 
+Check the triggering event as well as the result's name and commit. For a pull request under a
+GitHub branch ruleset, the documented behavior is that checks from jobs in a `workflow_dispatch`
+run do not satisfy a required status check even when they pass on the head commit. A manual run can provide execution evidence
+without supplying the required PR result. Use an eligible event such as `pull_request` for the
+enforcing workflow, checking the behavior of the target GitHub deployment. This restriction is
+specific to Actions workflow-job checks, not checks reported by an external GitHub App; see
+[GitHub event eligibility](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks#checks-from-some-workflow-jobs-are-not-evaluated).
+
 Verify which commit the required result covers (head, test merge or merge-group commit). If a
 merge queue requires this Actions check, include the `merge_group` trigger; a pull-request run
 alone does not supply that result. Confirm the configured required check name and source.

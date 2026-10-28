@@ -259,7 +259,8 @@ run as proof that the race is impossible.
 ### The `while` loop is mandatory — three independent reasons
 
 1. **Spurious wakeup**, permitted as a concession to platform semantics.
-2. **`signalAll` wakes every waiter** but only one can make the predicate true.
+2. **`signalAll` wakes every waiter** but a state change may enable only one to proceed, as with
+   one item becoming available to several consumers.
 3. **Barging**: between the signal and the waiter re-acquiring the lock, a third thread can acquire
    the lock and invalidate the predicate. Non-fair locking permits this; it does not guarantee
    that it occurs — which is why `if` is wrong even on a hypothetical platform with no spurious
@@ -278,10 +279,13 @@ If waiters on one condition await different predicates, `signal()` can wake
 the wrong one and the right one sleeps forever — a **lost wakeup**, permanent and silent, and the
 hardest bug here to diagnose because every thread looks normally parked.
 
-That is why multiple `Condition`s on one `Lock` is the design, not an optimisation. With
-`Object.wait`/`notify` there is exactly **one** wait-set per object, so `notifyAll()` is the only
-safe choice in almost all cases — the strongest reason to prefer `Lock` + `Condition` for any
-non-trivial state-dependent class.
+Multiple `Condition`s let one lock separate waiters by predicate. An object's monitor has one
+wait-set and `notify()` selects a waiter arbitrarily. With different predicates sharing that
+wait-set, use `notifyAll()` unless the protocol proves that any selected waiter preserves
+progress; alternatively separate predicates with conditions. A monitor with interchangeable
+waiters can remain appropriate when each notification enables one waiter and every relevant
+state change notifies. Keep the predicate loop and lock discipline in either design; the mere
+presence of waiting does not justify replacing an adequate monitor protocol.
 
 ### The bounded buffer, and why not to write it
 
@@ -380,5 +384,6 @@ javadoc recommends never using a `Condition` that way.
 - [Java 25 `Phaser`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Phaser.html)
 - [Java 25 `Semaphore`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html)
 - [Java 25 `Condition`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/Condition.html)
+- [Java 25 `Object.notify`](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notify()>)
 - [Java 25 `ReentrantLock.newCondition`](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html#newCondition()>)
 - [Java 25 `ThreadPoolExecutor`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html)

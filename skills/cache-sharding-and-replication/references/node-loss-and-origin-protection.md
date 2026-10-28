@@ -12,7 +12,15 @@ and their cost; neither application requests nor cache command count is automati
 req/s. Use the hit rate for the candidate resident set, not an unchanged historical rate after
 replicas have displaced entries at a fixed memory budget.
 
-```
+Collect per-node lookup and hit counts over the same representative interval and routing
+version. Compute the fleet hit rate as `sum(q_i × h_i)`, weighting each node's hit rate `h_i`
+by its request share `q_i`; averaging node percentages can misstate it when traffic
+is uneven. For Redis, [INFO stats](https://redis.io/docs/latest/commands/info/) exposes
+`keyspace_hits` and `keyspace_misses`, which count key lookups. Use interval deltas, account
+for resets, and verify that their scope matches the cache reads being modelled; server
+lookup counters are not automatically application requests or origin calls.
+
+```text
 Given:
   request rate to the cache          R = 50,000 req/s
   steady-state hit rate              h = 0.95
@@ -37,7 +45,7 @@ the origin. If a cluster-wide health policy rejects queries across all slots, th
 request population can approach the whole tier; if clients shed or fail requests instead,
 those are errors rather than origin calls. Establish this behavior before substituting a node's
 share; see the clustered-cache conditions in [topologies.md](topologies.md).
-Heavy-tailed access can make `q_i` very different from key share or `1/N`. It also
+Heavy-tailed access can make `q_i` very different from key share or `1/N`. The estimate also
 omits the following possible effects:
 
 - **Second-order eviction.** The remapped keys land on the nine survivors, whose memory did
@@ -52,14 +60,32 @@ omits the following possible effects:
   rate that caused the failure. `retries-and-backoff` owns the mechanism; here it is why the
   curve is not linear once the origin passes its knee.
 
+For unequal node hit rates, retain the same one-call-per-miss model. With unchanged traffic
+and survivor behavior, no usable copy for node i's share, and every affected lookup falling
+back to the origin:
+
+```text
+baseline origin rate B = R × sum(q_j × (1 − h_j))
+origin rate after losing node i = B + R × q_i × h_i
+```
+
+Only the previously successful hits become additional calls; adding `R × q_i` to `B` would
+count that node's existing misses twice. At `R = 10,000`, a node with 25% of traffic and a
+20% hit rate adds 500 calls/s, while one with 15% of traffic and a 90% hit rate adds 1,350.
+The busiest node is not necessarily the worst node to lose. Compare each required failure
+with the origin budget, including its query cost; do not apply this formula unchanged when
+replicas, coalescing, retries, shedding or cluster-wide rejection change the miss path.
+
 The question is not just a scalar capacity check: can the origin serve this query mix and
 concurrency for the rewarm duration while meeting its tail-latency/error SLO? If yes, RF=1 may be
 legitimate; also test detection/remapping delay, during which callers may time out rather than miss.
 
 Two derived numbers worth writing down next to the cache's configuration:
 
-- **`R × q_max` — the worst measured node request share.** `R/N` is a planning approximation;
-  more/smaller balanced nodes reduce it but increase connections and membership churn.
+- **`R × q_max` — the largest measured node request share.** This is exposed traffic, not
+  additional origin load; use the lost-hit calculation above for the simple fallback model.
+  `R/N` is a planning approximation; more/smaller balanced nodes reduce it but increase
+  connections and membership churn.
 - **Approximately `R` at cold start — the initial full storm.** `R × (1 − h)` is the warm
   baseline, not the cold-cache load. This is the number for a regional
   failure, a `FLUSHALL`, or a cache-tier redeploy that does not warm. If nothing in the

@@ -215,8 +215,10 @@ public int expireAll(LocalDate date) {
 }
 ```
 
-For versioned rows, an explicit increment (`set s.version = s.version + 1`) invalidates
-older managed copies. It does not validate the bulk writer's own expected version: add
+For numeric versions, an explicit increment (`set s.version = s.version + 1`) invalidates
+older managed copies. Timestamp versions need a type-appropriate update; verify that the
+stored token changes at the mapping/database precision instead of applying numeric arithmetic.
+Neither approach validates the bulk writer's own expected version: add
 the relevant predicate and check affected-row counts if that precondition is required
 (`offline-concurrency-control`). Native SQL/triggers or provider-specific versioned bulk
 extensions may implement other rules; inspect them.
@@ -244,7 +246,8 @@ Primary contracts: [Jakarta Persistence 3.2](https://jakarta.ee/specifications/p
 [Hibernate 6.6 Session](https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/Session.html)
 (failed-session disposal), and
 [Hibernate 6.6.56 flush guide](https://github.com/hibernate/hibernate-orm/blob/6.6.56/documentation/src/main/asciidoc/userguide/chapters/flushing/Flushing.adoc)
-(flush ordering), [persistence-context guide](https://github.com/hibernate/hibernate-orm/blob/6.6.56/documentation/src/main/asciidoc/userguide/chapters/pc/PersistenceContext.adoc)
-and [batching guide](https://github.com/hibernate/hibernate-orm/blob/6.6.56/documentation/src/main/asciidoc/userguide/chapters/batch/Batching.adoc).
+(flush ordering), [persistence-context guide](https://github.com/hibernate/hibernate-orm/blob/6.6.56/documentation/src/main/asciidoc/userguide/chapters/pc/PersistenceContext.adoc),
+[batching guide](https://github.com/hibernate/hibernate-orm/blob/6.6.56/documentation/src/main/asciidoc/userguide/chapters/batch/Batching.adoc),
+and [timestamp version implementation](https://github.com/hibernate/hibernate-orm/blob/6.6.56/hibernate-core/src/main/java/org/hibernate/type/descriptor/java/JdbcTimestampJavaType.java).
 Apply provider-specific details only to the
 matching runtime; these sources do not authorize a baseline upgrade.

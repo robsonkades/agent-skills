@@ -113,6 +113,30 @@ Thread-bound tests and preemptive timeouts require particular care.
 
 ## Stale writes and concurrent edits
 
+Locate the expected revision's origin. A handler can reload the latest entity, copy a stale
+client DTO onto it and commit successfully while ORM version checks work correctly. When the
+promise rejects stale client edits, read through the public boundary, retain the client's token,
+commit a different edit, then submit another distinct edit with the original token through the
+real request/use-case path. Assert the promised conflict and unchanged durable winning values.
+Include a current-token success control and the agreed missing-token behavior. A direct stale
+entity merge cannot establish that the client token survives mapping and is enforced. If the
+agreed policy permits last-write-wins, test that outcome instead of inventing token requirements.
+
+For an accepted HTTP `If-Match` protocol, send the original strong ETag verbatim in that header.
+A weak tag cannot match; `If-Match: *` checks existence, not the client's revision. Exercise stale and
+current tags with distinct payloads. For an otherwise valid, distinct stale edit, assert
+`412 Precondition Failed` and unchanged durable state. Keep already-applied retries separate:
+HTTP permits a success response when the server determines that the requested change already
+succeeded. A sequential stale-token test does not cover a race between checking the precondition
+and writing: when atomic conditional updates are promised, also exercise that interval using
+the accepted coordination mechanism.
+
+Sources checked 2026-10-27: [Jakarta Persistence 3.2, section 3.5.2](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2.html)
+defines entity version comparisons; the fresh-entity DTO risk is a derived application scenario.
+[RFC 9110, section 13.1.1](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match)
+defines `If-Match` comparison and precondition behavior. Neither source establishes this
+application's concurrency policy.
+
 Choose the schedule the contract needs:
 
 - **Stale version rejection:** read version v, commit a real change in another transaction,

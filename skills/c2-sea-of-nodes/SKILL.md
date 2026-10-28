@@ -60,11 +60,14 @@ diagnostics require an alternative evidence source, not an assumed result.
    build**, `-XX:+PrintEscapeAnalysis` with `-XX:+PrintEliminateAllocations` answers two
    different questions; both are `develop` flags, so a product JVM refuses to start on
    them. A product C2 `LogCompilation` task can record `eliminate_allocation`: match its
-   method/BCI and inline context to the installed compilation ID. `escape-analysis-internals`
-   owns this analysis; absence of that entry is inconclusive. Compare normalized allocated bytes/events under
-   controlled compilation and use generated code/IR where justified. `ArgEscape` — passed to a call that was
-   not inlined — normally remains heap-allocated even when the callee never stores the
-   reference.
+   method/BCI and inline context to the compilation ID and the attempt that installed code.
+   C2 can retry within the same task with an optimization disabled: an earlier attempt's
+   elimination record does not establish what the installed code does. Inspect intervening
+   retries and diagnostic repetitions using the diagnosis recipe. `escape-analysis-internals`
+   owns the wider allocation analysis; absence of an elimination entry is inconclusive.
+   Compare normalized allocated bytes/events under controlled compilation and use generated
+   code/IR where justified. `ArgEscape` — passed to a call that was not inlined — normally
+   remains heap-allocated even when the callee never stores the reference.
 5. **If `made not entrant: uncommon trap` recurs on the same method, treat it as
    deoptimisation**, not as a threshold to tune; route recurring invalidation to `deoptimization`.
    `made not entrant: not used` commonly accompanies replacement, including tier-3 to tier-4
@@ -140,8 +143,8 @@ diagnostics require an alternative evidence source, not an assumed result.
   maturity; reproduce after warm-up and after deoptimization/recompilation.
 - State whether evidence is bytecode, ideal graph, compiler log, assembly, allocation sample or
   benchmark. Each can falsify different hypotheses and none substitutes for all others.
-- For graph comparisons, identify the compilation and phase: node IDs can be renumbered,
-  and an absent `Allocate` after macro expansion can mean lowering rather than elimination.
+- For graph comparisons, identify the compilation, attempt and phase: node IDs can be
+  renumbered, and an absent `Allocate` after macro expansion can mean lowering rather than elimination.
   Load the graph-capture recipe only when phase evidence can distinguish the remaining
   hypotheses. A product JVM's unavailable debug diagnostics are a reason to use logs or
   generated code, not to infer an optimization outcome.

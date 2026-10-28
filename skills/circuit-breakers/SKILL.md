@@ -107,7 +107,8 @@ Prefer instead when:
 - **State the effective minimum number of calls and derive it from the endpoint's rate.**
   Resilience4j 2.3.0 caps the minimum at the count-window size, including the half-open
   window; a configured minimum or probe allowance alone does not establish the recovery
-  sample (see `references/breaker-configuration.md`). Below the effective minimum, rate-based
+  sample. Use the built configuration, since builder methods can normalize inputs differently
+  (see `references/breaker-configuration.md`). Below the effective minimum, rate-based
   evaluation is unavailable; with a minimum of two, one failure evaluates to 50%. An
   endpoint serving 2 requests a minute needs a longer/count-based window, a smaller justified
   sample, a categorical/consecutive signal, or no statistical breaker.

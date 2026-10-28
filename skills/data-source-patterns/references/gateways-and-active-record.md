@@ -156,20 +156,27 @@ flush/commit failures and optimistic locking require integration tests.
 CRUD-heavy admin areas, configuration modules and reference data are the natural home, and
 using it there is a deliberate decision worth recording rather than an admission.
 
-### Where it stops working
+### Signals to reconsider
 
-| Signal                                                             | What it means                                  |
-| ------------------------------------------------------------------ | ---------------------------------------------- |
-| A concept needs data from three tables to decide anything          | The object is no longer the row                |
-| The class has fields that exist only because the table has columns | The schema is shaping the model                |
-| Business rules span two Active Records and land in a service       | The model has outgrown per-row logic           |
-| A schema change forced by a report changes the domain class        | Reporting is now coupled to the business model |
-| Unit tests need a database to exercise a rule                      | The rule is entangled with persistence         |
-| The same class is used as the HTTP payload and the row             | The public API is now the schema               |
+| Signal                                                                | What it means                                  |
+| --------------------------------------------------------------------- | ---------------------------------------------- |
+| Persistence methods assemble one concept from incompatible row shapes | Mapping and domain shape are diverging         |
+| The class has fields that exist only because the table has columns    | The schema is shaping the model                |
+| Business policy spanning records is duplicated across callers         | Rule ownership needs review                    |
+| A schema change forced by a report changes the domain class           | Reporting is now coupled to the business model |
+| Unit tests need a database to exercise a rule                         | The rule is entangled with persistence         |
+| The same class is used as the HTTP payload and the row                | The public API is now the schema               |
 
-Use the observed cost and affected behavior to decide whether to move to a Data Mapper
-(`active-record-vs-data-mapper.md`), and the migration is incremental
-(`architecture-refactoring-paths`).
+Service orchestration across records is not by itself a reason to replace Active Record:
+a service can coordinate an operation and its transaction. The
+[Service Layer pattern](https://martinfowler.com/eaaCatalog/serviceLayer.html) assigns that
+coordination to services. Inspect whether the problem is duplicated policy or persistence
+constraints obstructing the desired model. Use `domain-logic-organization` for rule ownership;
+extracting a pure policy may suffice. Choose a mapper when its separation addresses observed
+coupling, while treating concurrency protection as a separate contract.
+
+Compare the costs in [Active Record versus Data Mapper](active-record-vs-data-mapper.md)
+before migrating; use the incremental approach in `architecture-refactoring-paths`.
 
 ### Two things Active Record does not excuse
 

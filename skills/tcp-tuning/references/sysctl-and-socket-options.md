@@ -140,7 +140,13 @@ availability, algorithm revision, pacing and the actual workload determine the r
 | CUBIC (often default) | Loss/ECN, cubic `cwnd` growth                     | General-purpose baseline to compare | Kernel support                                                           |
 | BBR                   | Measured bandwidth and minimum RTT                | Networks with non-congestive loss   | Built-in support or an available `tcp_bbr` module; check revision/pacing |
 | DCTCP                 | Smoothed ECN-marked fraction; also reacts to loss | Controlled datacentre fabric        | Compatible ECN negotiation and fabric marking                            |
-| Reno                  | Packet loss                                       | Simple, low-BDP networks            | None                                                                     |
+| Reno                  | Loss; negotiated classic ECN                      | Simple, low-BDP networks            | ECN negotiation for marking feedback                                     |
+
+Classic ECN lets Reno respond to ECE feedback without waiting for a packet drop; see
+[RFC 3168's sender response](https://www.rfc-editor.org/rfc/rfc3168.html#section-6.1.2).
+ECN support alone is not a reason to select DCTCP: its marked-fraction feedback and response
+are distinct from the classic congestion indication. Verify the required feedback and path
+compatibility before changing algorithms.
 
 Interpret DCTCP's alpha against the deployed implementation and update window. Mainline Linux
 6.12 smooths deltas of the packet counters `delivered`/`delivered_ce`, not a byte-weighted capture

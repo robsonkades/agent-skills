@@ -36,10 +36,10 @@ does not establish the cause.
 verified 25.0.3 build
 `-XX:ActiveProcessorCount=1` → `UseSerialGC = true {ergonomic}`). The JDK 9-era rule also
 demotes small-memory hosts; that half was not reproducible here without a cgroup, so
-verify on the target with startup logs/`jcmd <pid> VM.flags`. JDK 27 EA documentation says
-G1 is the default; JEP 523 is now Closed/Delivered for JDK 27 (checked 2026-09-05,
-updated 2026-08-19). Integration in a release does not establish deployment or GA
-availability. Test the exact target build and explicitly select the intended collector
+verify on the target with startup logs/`jcmd <pid> VM.flags`. Oracle JDK 27's release notes
+(2026-09-15, build 27+35) confirm delivery of JEP 523 and the G1 default in all environments;
+the released GC guide documents that default. Test the exact target vendor/build and
+explicitly select the intended collector
 when fleet policy must be independent of ergonomics.
 
 Two decisions this table does **not** make for you:
@@ -208,7 +208,11 @@ resource reclamation as well as request latency. Route native-memory pressure to
 - [OpenJDK 25 ZGC worker heuristics](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/gc/z/zHeuristics.cpp)
   — CPU-derived configured counts capped by heap size; active worker use is a separate question.
 - [JEP 523: G1 default in all environments](https://openjdk.org/jeps/523)
+- [Oracle JDK 27 release notes](https://www.oracle.com/java/technologies/javase/27-relnote-issues.html)
+  and [released collector-selection guidance](https://docs.oracle.com/en/java/javase/27/gctuning/available-collectors.html)
+  — release evidence for the G1 default, while the JDK 25 observations above remain build-specific.
 - [JEP 535: Shenandoah generational mode by default](https://openjdk.org/jeps/535)
+  ([tracking issue](https://bugs.openjdk.org/browse/JDK-8379682))
 - [JEP 474: generational ZGC by default](https://openjdk.org/jeps/474)
 - [JEP 490: removal of non-generational ZGC](https://openjdk.org/jeps/490)
 - [JEP 521: generational Shenandoah](https://openjdk.org/jeps/521)

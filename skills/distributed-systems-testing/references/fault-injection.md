@@ -313,9 +313,18 @@ case can expose in-memory-only deduplication (`distributed-transactions-and-saga
 
 A related pair worth running on the same harness:
 
-- **Graceful shutdown**: does `SIGTERM` drain in-flight requests before the pod exits, and is
-  the grace period longer than the longest request?
+- **Graceful shutdown**: exercise the configured termination signal and assert the accepted
+  admission, drain and termination bounds. If admitted work must complete, prove completion
+  before the remaining grace expires. If bounded cancellation or durable handoff is allowed,
+  assert that outcome and its protected-state/recovery contract instead of requiring grace
+  longer than every request. Observe surviving remote work separately from process exit.
 - **Startup**: does the instance accept traffic before its dependencies and caches are ready?
+
+For Kubernetes, a `preStop` hook consumes the same termination grace budget before the
+application receives its stop signal. Measure hook time and the remaining drain/cleanup time;
+the configured grace is not a fresh application budget after the hook. Verify actual runtime
+signals, forced termination and serving recovery on the target platform/version
+(`kubernetes-service-lifecycle`).
 
 ## Partitions
 
@@ -355,3 +364,4 @@ turning it into one of the deterministic tests above (`references/chaos-experime
 - [JDK 25 Socket read timeout](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/Socket.html) — timeout leaves the socket valid; ownership and close are separate.
 - [RabbitMQ acknowledgements](https://www.rabbitmq.com/docs/confirms) — 4.3 documentation: manual versus automatic acknowledgement, connection-loss requeue and the separate publisher-confirm boundary for AMQP 0-9-1.
 - [RabbitMQ Java client guide](https://www.rabbitmq.com/client-libraries/java-api-guide) — `basicConsume` acknowledgement mode and explicit `basicAck`; inspect the application's actual registration and framework wiring.
+- [Kubernetes Pod termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-flow) — stop signals, `preStop` within the grace period and forced termination; verify the deployed platform/version.

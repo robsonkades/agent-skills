@@ -11,9 +11,12 @@
 
 Much of Project Reactor's historical justification — do not block an expensive platform
 thread while waiting on I/O — lost force as a standalone argument once virtual threads made
-a blocked thread cheap (JEP 444, final in JDK 21) and JEP 491 (JDK 24) closed the
-`synchronized` pinning gap. Native/foreign blocking and particular I/O paths can still occupy
-carriers; verify the deployed runtime rather than assuming every wait unmounts. What did
+a blocked thread cheap (JEP 444, final in JDK 21) and JEP 491 (JDK 24) removed ordinary
+`synchronized` pinning with default HotSpot locking. Version alone is insufficient: on
+HotSpot 25.0.3+9, the deprecated `-XX:LockingMode=1` retains monitor pinning. Inspect effective
+flags and actual carrier evidence before ruling it out or changing the concurrency model.
+Native/foreign blocking and particular I/O paths can still occupy carriers; do not assume
+every wait unmounts. What did
 **not** lose force is real backpressure: a producer
 structurally faster than its consumer. That was never about the cost of a thread.
 
@@ -218,8 +221,9 @@ explicit operator arguments; setting a property later may not change initialized
 - The valid sequence is `onSubscribe`, zero or more `onNext`, then at most one `onError` or
   `onComplete`. The terminal signals are mutually exclusive and need no item demand.
 - Calls to one subscriber must be serialised — a custom operator has to guarantee this itself.
-- Requests add up, saturating at `Long.MAX_VALUE`, which is treated as unbounded: at that
-  point item demand is unbounded on that subscription; another resource admission limit may remain.
+- Requests add up. Reactive Streams permits treating demand at `Long.MAX_VALUE` as effectively
+  unbounded; Reactor 3.7.5 adopts this convention and caps additions there. Do not require every
+  compliant publisher to stop counting at that point. Another resource admission limit may remain.
 - Nonpositive requests on an active subscription must signal `IllegalArgumentException` under
   the Reactive Streams contract; verify custom publishers/adapters with the relevant TCK.
 - `cancel()` must be idempotent and eventually stop signaling; already in-flight signals may
@@ -270,6 +274,7 @@ itself needs bounded waiters/deadlines, not an unbounded queue of waiting produc
 
 ## Sources
 
+- [HotSpot 25.0.3+9 continuation implementation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/continuationFreezeThaw.cpp) and [locking defaults](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/globals.hpp) — legacy locking retains the monitor-pinning path; lightweight locking is the default.
 - [Reactive Streams JVM 1.0.4 rules](https://github.com/reactive-streams/reactive-streams-jvm/blob/v1.0.4/README.md)
 - [Reactor 3.7.5 Flux API](https://projectreactor.io/docs/core/3.7.5/api/reactor/core/publisher/Flux.html) — demand, prefetch and discard support.
 - [Reactor 3.7.5 bounded-buffer implementation](https://github.com/reactor/reactor-core/blob/v3.7.5/reactor-core/src/main/java/reactor/core/publisher/FluxOnBackpressureBuffer.java)

@@ -157,7 +157,7 @@ evidence. A narrow interpretation or accepted loss policy does not require all t
 
 - [Spring Session 3.4 Redis configuration](https://docs.spring.io/spring-session/reference/3.4/configuration/redis.html) — serializer/repository example; select documentation for the actual deployed dependency line.
 - [Spring Session 3.4.7 SaveMode](https://github.com/spring-projects/spring-session/blob/3.4.7/spring-session-core/src/main/java/org/springframework/session/SaveMode.java) — write tracking and concurrent overwrite exposure are separate from placement.
-- [Servlet 6.0 session semantics](https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0) — section 7.7.1 permits concurrent requests and leaves attribute-object thread safety to the application.
+- [Servlet 6.0 session semantics](https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0.html) — section 7.7.1 permits concurrent requests and leaves attribute-object thread safety to the application.
 - [RFC 7519: JSON Web Token](https://www.rfc-editor.org/rfc/rfc7519)
 - [RFC 7662 §4: introspection caching and revocation trade-offs](https://www.rfc-editor.org/rfc/rfc7662#section-4)
 - [RFC 8725: JWT Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)

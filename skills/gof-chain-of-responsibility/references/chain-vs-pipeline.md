@@ -251,3 +251,4 @@ These are teaching walkthroughs, not measured agent evaluations:
 - [Spring 6.2.12 HandlerInterceptor](https://docs.spring.io/spring-framework/docs/6.2.12/javadoc-api/org/springframework/web/servlet/HandlerInterceptor.html): callback eligibility, reverse completion order and security-mapping limits.
 - [Spring 6.2.12 AsyncHandlerInterceptor](https://docs.spring.io/spring-framework/docs/6.2.12/javadoc-api/org/springframework/web/servlet/AsyncHandlerInterceptor.html): thread exit, redispatch and completion paths without redispatch.
 - [Netty 4.1 ChannelPipeline](https://netty.io/4.1/api/io/netty/channel/ChannelPipeline.html): event direction and eligible handler traversal.
+- [OpenJDK 25 C2 call generation](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/opto/doCall.cpp): receiver profiles and dominant receiver probabilities affect guarded inlining; chain length does not determine call-site polymorphism.

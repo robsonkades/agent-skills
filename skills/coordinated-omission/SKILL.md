@@ -64,7 +64,9 @@ decision. Keep a representative existing workload model rather than forcing open
    clock.
 6. **Use HdrHistogram correction only as a sensitivity model for legacy omission-prone data.**
    It creates synthetic observations under a regular-interval counterfactual; it does not recover
-   the requests or queue that never existed. See `references/post-hoc-correction.md`.
+   the requests or queue that never existed. Preserve the arrival window separately from its
+   outcome drain: the correction API does not clip synthetic arrivals to that window. See
+   `references/post-hoc-correction.md`.
 7. **For an audit, report the evidence packet**, including raw and any corrected distributions, all stage
    counts, generator resource limits, arrival model, clocks and remaining threats.
 
@@ -141,6 +143,6 @@ Decision:        representative / descriptive-only / rerun required
 - [Post-hoc correction](references/post-hoc-correction.md) — the
   `recordValueWithExpectedInterval` algorithm with a worked example, HdrHistogram's own
   post-hoc API (`copyCorrectedForCoordinatedOmission`) and the double-correction rule, the
-  decision table for when closed-loop is legitimately fine, sensitivity reporting,
+  decision table for when closed-loop is legitimately fine, finite arrival windows, sensitivity reporting,
   and where the regular-spacing counterfactual breaks. Read when assessing a proposed
   correction or legacy omission-prone data that cannot be re-run.

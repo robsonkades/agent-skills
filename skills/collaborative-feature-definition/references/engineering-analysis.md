@@ -114,7 +114,14 @@ authorized lifecycle planning, not as delivery tasks in this definition workshop
   Unknown feasibility stays unresolved, and an already authoritative choice needs reconsideration only
   when new evidence invalidates its premise. Do not manufacture alternatives for a routine choice.
 - A PoC answers one material uncertainty. State the decision its result will change before running it;
-  time-boxing alone does not make an experiment useful.
+  time-boxing alone does not make an experiment useful. Distinguish a requested experiment plan
+  (`Not run`, conclusion pending) from an authorized bounded execution using
+  `feature-feasibility-experiment`. The latter may supply evidence needed for final validation;
+  requiring that validation first would make the prerequisite circular. Preserve the target
+  configuration, record actual results and limitations, and keep prototype shortcuts and cleanup
+  explicit. A passing PoC does not approve production promotion or complete the feature. This
+  prototype/production distinction is also described in
+  [GOV.UK's alpha guidance](https://www.gov.uk/service-manual/agile-delivery/how-the-alpha-phase-works).
 - Use `architecture-decision-making` for a consequential, cross-boundary, costly-to-reverse choice.
   Link the ADR instead of duplicating its complete rationale here.
 - A contract must name ownership and failure semantics, not only the happy-path shape. Keep the

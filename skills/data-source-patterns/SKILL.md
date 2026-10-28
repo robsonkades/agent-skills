@@ -33,7 +33,7 @@ problem but is a pattern-selection problem.
 ```text
 Table Data Gateway     one gateway for a table or view; its SQL lives
                        there; methods take and return primitives or record
-                       sets. No domain objects, no per-row identity.
+                       sets. No domain objects; one gateway serves many rows.
 
 Row Data Gateway       one object per row; it holds the row's data and
                        knows how to load and save itself. No business

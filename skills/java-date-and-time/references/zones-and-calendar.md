@@ -67,8 +67,9 @@ rejection or end-of-month semantics from the domain; do not assume repeated addi
 equivalent to adding the total months to the original date. See
 [LocalDate.plusMonths](<https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/LocalDate.html#plusMonths(long)>).
 
-For all occurrences on a civil date in a specified region, construct a half-open instant
-interval `[start, nextStart)`. Partial Java 17 snippet; `date` and `zone` are validated inputs:
+When a civil date's occurrences form one continuous interval on the instant timeline, use
+the half-open window `[start, nextStart)`. Check that condition for the supported zones and
+date range. Partial Java 17 snippet; `date` and `zone` are validated inputs:
 
 ```java
 Instant start = date.atStartOfDay(zone).toInstant();
@@ -81,6 +82,18 @@ Do not use `start.plus(Duration.ofDays(1))` or an inclusive `23:59:59.999...` en
 midnight. A skipped civil date can produce an empty interval. For an exact requested
 midnight appointment, use the gap policy instead of silently applying this date-window rule.
 See [LocalDate.atStartOfDay](<https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/LocalDate.html#atStartOfDay(java.time.ZoneId)>).
+
+A rollback just after midnight can cross into the previous date, making date membership
+discontinuous. In `America/St_Johns` on 2006-10-29, the clock went from `00:01-02:30` back to
+the preceding date at `23:01-03:30`; see the
+[tzdb 2026a StJohns rules](https://github.com/eggert/tz/blob/2026a/northamerica#L1446-L1463).
+The instant `2006-10-29T02:45Z` therefore belongs to October 28, but the October 28 window
+above ends at `02:30Z`; the October 29 window incorrectly includes it. For such supported
+history, derive disjoint ranges from the zone transitions, or query a proven covering range
+and retain only values satisfying `instant.atZone(zone).toLocalDate().equals(date)`. Filtering
+the original too-short window cannot recover missing rows. Verify inclusion and exclusion
+against that local-date predicate using the same zone rules; ordinary DST days and fully
+skipped dates do not by themselves require disjoint ranges.
 
 Compare the property the domain owns: two `OffsetDateTime` values can represent the same
 instant but fail `equals`. `isEqual` compares their instants; natural ordering also has a

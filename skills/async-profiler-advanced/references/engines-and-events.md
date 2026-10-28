@@ -224,7 +224,10 @@ miss rate or latency.”
 - In v4.5, `--lock 2ms` records on cumulative wait-duration counter overflow; it is not a
   filter selecting only individual waits longer than 2 ms. Completed shorter waits can
   contribute. Monitor contention is recorded on entry after waiting, so a still-stuck wait
-  need not appear. Supported park hooks include Reentrant lock synchronizers and Semaphore;
+  need not appear. Monitor waits begun before profiling are also discarded, even if they
+  complete during the capture: the tracer lacks a valid in-session entry timestamp. Starting
+  after an incident begins can therefore miss its longest waits; lowering the interval does
+  not recover them. Supported park hooks include Reentrant lock synchronizers and Semaphore;
   do not generalize to every park, condition, queue, or deadlock.
 - Keep recorded-event count separate from duration weighting. An empty lock profile does not
   refute a current hang: correlate wall residency, thread dumps, and lock ownership.

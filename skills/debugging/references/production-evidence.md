@@ -54,9 +54,10 @@ this order is a candidate, not a prerequisite to mitigation:
    this collection sequence. Safety, data integrity, and incident command can require mitigation at
    step 1; record the evidence traded away.
 
-If the cluster cannot spare a node, mitigate first and say explicitly in the incident record
-that the evidence was traded away. That is a legitimate decision; leaving it unrecorded is what
-turns "we could not find the cause" into a recurring incident.
+If the cluster cannot spare a node, skip retaining an instance out of rotation; do not drain
+capacity needed to serve traffic. Existing telemetry or a bounded, relevant capture may still
+fit the authorized impact and recovery budget. If collection would exceed that budget or delay
+required mitigation, mitigate first and record which evidence was traded away.
 
 Command examples contain placeholders; paths are on the target host and must be writable by the
 target JVM. Check `jcmd <pid> help <command>` with compatible tools. Preserve identity, time range,

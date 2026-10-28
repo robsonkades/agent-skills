@@ -16,7 +16,7 @@ previous incident evidence. Gzip compression does not require overwrite.
 jcmd <pid> GC.heap_dump /path/dump.hprof                 # no -all: full GC before the dump
 jcmd <pid> GC.heap_dump -all /path/dump.hprof            # includes unreachable objects, no forced GC
 jcmd <pid> GC.heap_dump -gz=1 /path/dump.hprof.gz        # gzip inline; 1 = fastest ("recommended"), 9 = smallest
-jcmd <pid> GC.heap_dump -parallel=4 /path/dump.hprof     # dumper threads; default 1, the VM may use fewer
+jcmd <pid> GC.heap_dump -parallel=4 /path/dump.hprof     # explicit requested threads; the VM may use fewer
 
 # 3 — jmap (legacy, same underlying mechanism; also accepts gz=<1-9>)
 jmap -dump:live,format=b,file=dump.hprof <pid>           # forces full GC — survivors only
@@ -40,6 +40,13 @@ jcmd <pid> help GC.heap_dump
 # Impact: High: Depends on Java heap size and content.
 # Request a full GC unless the '-all' option is specified.
 ```
+
+For `-parallel`, help's displayed `(INT, 1)` is not the omitted-option behavior in
+HotSpot 25.0.3. Its command handler uses a CPU-derived request when the option is absent:
+`max(1, floor(initial active processors * 3 / 8))`. Pass `-parallel=1` when one dump worker
+is part of the capture budget. The VM can use fewer workers than requested; inspect the
+requested, active and actual counts in `heapdump` logs (`-Xlog:heapdump=info`) rather than
+equating the request with effective parallelism. Verify other builds before reusing that budget.
 
 If attach processing or safepoint progress is stuck, `jcmd` and `jmap` can wait indefinitely.
 A timeout or termination of the client bounds the caller's wait, not necessarily the accepted
@@ -201,6 +208,8 @@ OQL/retained-set workflow or of enough capacity for a particular large dump.
 - [HotSpot 25 heap dumper: safepoint capture, virtual-thread roots and subsequent merge](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/services/heapDumper.cpp)
 - [HotSpot 25 Attach Listener: command execution precedes response completion](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/services/attachListener.cpp)
 - [JDK 25 jcmd target selection, permissions and command options](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jcmd.html)
+- [HotSpot 25.0.3 heap-dump command: displayed option default versus omitted-option handling](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3-ga/src/hotspot/share/services/diagnosticCommand.cpp)
+- [HotSpot 25.0.3 default dump-worker request](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3-ga/src/hotspot/share/services/heapDumper.hpp)
 - [HotSpot 25 VM-reported OOME once-only guard](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/utilities/debug.cpp)
 - [JMC 9.1.0 JOverflow HPROF editor registration](https://github.com/openjdk/jmc/blob/9.1.0-ga/application/org.openjdk.jmc.joverflow.ui/plugin.xml)
 - [MAT comparison workflow and limits of cross-dump object identity](https://help.eclipse.org/latest/topic/org.eclipse.mat.ui.help/tasks/comparingdata.html)

@@ -109,8 +109,10 @@ Read the relevant inputs before proposing a transformation:
   identical addresses, and different Java variable names do not prove distinct objects.
   A potentially aliasing store or call can constrain motion. `MergeMem` itself is neither
   a runtime memory copy nor a Java happens-before guarantee.
-- **Changes between phases:** keep compilation identity and graph phase attached to each
-  snapshot. Numeric node IDs can change during renumbering; use available graph provenance
+- **Changes between phases:** keep compilation identity, attempt and graph phase attached
+  to each snapshot. C2 can restart within one compilation ID; do not compare a discarded attempt's
+  graph with the successful retry as though they were consecutive transformations.
+  Numeric node IDs can change during renumbering; use available graph provenance
   instead of assuming the same number identifies the same operation. An `Allocate` absent
   after macro expansion may have become allocation fast/slow paths. Confirm elimination
   with the corresponding compiler evidence and generated code, not node absence alone.

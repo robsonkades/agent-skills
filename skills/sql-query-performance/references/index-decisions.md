@@ -3,11 +3,11 @@
 An index can serve one or more of these jobs. Identify the required combination before proposing
 one; competing key order, width and write costs can favor different designs.
 
-| Job           | What it needs                                             |
-| ------------- | --------------------------------------------------------- |
-| **Filtering** | Searchable predicates matching the index/access method    |
-| **Ordering**  | The sort columns, in order, after the equality columns    |
-| **Covering**  | Every column the statement reads, filtering ones included |
+| Job           | What it needs                                                         |
+| ------------- | --------------------------------------------------------------------- |
+| **Filtering** | Searchable predicates matching the index/access method                |
+| **Ordering**  | The sort columns, in order, after the equality columns                |
+| **Covering**  | Needed values available from the index after predicate simplification |
 
 ## Selectivity decides whether filtering is worth it
 
@@ -59,6 +59,14 @@ If the index contains all required values, it can cover the query. This does not
 eliminate table access: PostgreSQL MVCC visibility can require heap fetches unless the relevant
 pages are all-visible. Read actual heap fetches and the engine's rules, not just the node name.
 
+Check whether the planner can prove a filter from a partial index's predicate before adding that
+column as payload. PostgreSQL 17 can plan an index-only scan using `(subject, target) WHERE success` for
+`SELECT target FROM tests WHERE subject = $1 AND success` without storing `success`: every
+index entry already satisfies that filter. The planner must recognize the implication at planning
+time. A generic prepared plan for `subject = $1 AND success = $2` cannot assume `$2` is always
+true; a custom plan with a known value may prove it. Inspect the actual prepared plan and
+visibility work. Adding payload columns cannot make a partial index contain excluded rows.
+
 The costs are real:
 
 - The index gets wider, so fewer entries fit per page and more pages are read for the same range.
@@ -97,5 +105,8 @@ authorized engine-specific rollout and recovery plan: rebuilding may be expensiv
 
 Sources: [PostgreSQL 18 multicolumn B-trees](https://www.postgresql.org/docs/18/indexes-multicolumn.html),
 [PostgreSQL 17 covering and visibility](https://www.postgresql.org/docs/17/indexes-index-only-scans.html).
+For predicate proof and parameter visibility, see
+[PostgreSQL 17 partial indexes](https://www.postgresql.org/docs/17/indexes-partial.html) and
+[prepared plans](https://www.postgresql.org/docs/17/sql-prepare.html).
 For maintenance, see [PostgreSQL 17 HOT](https://www.postgresql.org/docs/17/storage-hot.html) and
 [PostgreSQL 18 HOT](https://www.postgresql.org/docs/18/storage-hot.html).

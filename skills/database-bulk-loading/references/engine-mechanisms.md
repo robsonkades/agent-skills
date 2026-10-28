@@ -16,6 +16,13 @@ statement, or atomicity. Inspect the effective driver version and settings:
 Generated-key requirements, mixed statement shapes, incompatible SQL, or driver limits can disable
 rewrite. Confirm by server/protocol evidence rather than configuration intent.
 
+Regrouping inserts can change trigger behavior even when triggers remain enabled. Inspect row-level
+versus statement-level execution and the rows visible to each invocation. For example,
+[PostgreSQL statement triggers](https://www.postgresql.org/docs/18/trigger-definition.html) run once
+per statement, so combining statements can change audit/event counts without changing loaded rows.
+Preserve required effects, not merely the enabled flag; retain the existing path if the proposed
+grouping cannot meet that contract.
+
 ## PostgreSQL COPY
 
 `COPY` is atomic by default and still enforces constraints and triggers. PostgreSQL 17/18
@@ -85,6 +92,13 @@ For direct `SQLServerBulkCopy`, default `FireTriggers` and `CheckConstraints` ar
 `KeepIdentity` and `KeepNulls` also change generated/default value behavior. Do not transfer
 direct-API defaults blindly to the driver's batch-insert optimization; verify that route's
 documented options for the installed driver.
+
+`FireTriggers=true` does not make single-row trigger logic safe for a bulk rowset. SQL Server
+bulk imports [fire insert triggers for completed batches](https://learn.microsoft.com/en-us/sql/t-sql/statements/bulk-insert-transact-sql?view=sql-server-ver17#fire_triggers),
+and `inserted` can contain multiple rows. A summary trigger that takes one arbitrary row's value
+can silently undercount when several rows share the same parent. Review all trigger paths for
+[multirow handling](https://learn.microsoft.com/en-us/sql/relational-databases/triggers/create-dml-triggers-to-handle-multiple-rows-of-data?view=sql-server-ver17),
+including grouped totals and audit effects; enabling triggers alone is not equivalence evidence.
 
 Without column mappings, `SQLServerBulkCopy` associates columns by ordinal. Validate both schemas
 or use explicit `addColumnMapping` entries, especially when reusing the object for another source

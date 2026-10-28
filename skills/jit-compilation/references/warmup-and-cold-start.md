@@ -77,7 +77,8 @@ incorrectly suggest that this JVM never compiled anything.
 
 A `compileCount` plateau means no additional successful compilations were counted during that
 sample window. Bailouts can still consume compiler time; inspect `bailoutCount` and
-`totalTimeSpent` deltas before concluding that compilation work stopped. Methods can also be
+`totalTimeSpent` deltas. These counters update at task completion, so flat deltas do not exclude
+in-flight work; inspect current compiles and live compiler activity too. Methods can also be
 below threshold, excluded, queued, or blocked by compiler/code-cache conditions. See the tiered
 model for counter meanings and timer resolution. Pair these observations with the service
 criterion; a service whose warm-up traffic never touched an

@@ -46,6 +46,21 @@ contract and verify that observation separately from successful-result processin
 Custom joiners also need a signature check: `onFork` and `onComplete` take
 `Subtask<? extends T>` on JDK 25 but `Subtask<T>` on JDK 26–27. Match the target's predicate
 types too; do not copy the JDK 25 custom-joiner override into another preview unchanged.
+
+Timeout handling is more than a callback rename. In JDK 26, the default `void onTimeout()`
+throws `StructuredTaskScope.TimeoutException`; if an override returns normally, `join()` then
+calls `result()`. In JDK 27, a custom joiner must implement `R timeout() throws R_X`, which
+produces the timeout outcome **instead of** `result()`. If both paths should return the same
+partial-results snapshot, have them deliberately use the same thread-safe snapshot logic;
+completion callbacks can still be in progress. Returning from `join()` still does not mean
+those threads have terminated: `close()` waits for them.
+
+With JDK 27's default policy or `…OrThrow()` factories without an exception mapper, a scope timeout produces
+`ExecutionException` with `StructuredTaskScope.CancelledByTimeoutException` as its cause.
+An exception mapper receives that timeout marker too. Preserve and classify the cause instead
+of carrying forward a catch for the old scope `TimeoutException`; `allUntil` retains its
+normal-return behavior described above.
+
 These differences follow the [JDK 25 Joiner](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/StructuredTaskScope.Joiner.html),
 [JDK 26 Joiner](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/concurrent/StructuredTaskScope.Joiner.html)
 and [JDK 27 Joiner](https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/util/concurrent/StructuredTaskScope.Joiner.html) contracts.

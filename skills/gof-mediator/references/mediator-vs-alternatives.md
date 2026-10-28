@@ -137,7 +137,7 @@ Cancellation and shutdown also need failure and resource ownership rules: return
 handler does not release resources still used by offloaded work. Close only owned resources after
 actual use ends, and define how late completions reach their recovery owner after the hub closes.
 CAS publication does not atomically deliver an effect; use claimed effect identities and a
-delivery/recovery policy (`littles-law-and-queueing`).
+delivery/recovery policy (`idempotency`, `distributed-transactions-and-sagas`).
 
 ## Orchestration versus choreography
 

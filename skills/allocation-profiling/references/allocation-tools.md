@@ -141,8 +141,8 @@ jcmd <pid> JFR.view allocation-by-site
 
 If events are absent, check settings, capture times, target identity, supported schema,
 workload activity and stack-trace settings. Do not interpret an empty legacy-event view as
-zero allocation. Use `jfr print --events jdk.ObjectAllocationSample alloc.jfr` or JMC if a
-view is unavailable. Restrict raw printing to a small capture rather than flooding output.
+zero allocation. Use JMC or the bounded `jfr print` fallback below if a view is unavailable.
+Restrict raw printing to a small capture rather than flooding output.
 
 Check recording completeness before comparing weights. A `jdk.DataLoss` event reports lost
 **recording-buffer data**, not bytes of application allocation. It does not identify the
@@ -153,6 +153,32 @@ Inspect the loss timestamps, recording bounds, settings and any recording errors
 DataLoss events alone cannot establish completeness. Reduce recording pressure within the
 capture budget when repeating, rather than automatically raising the sample rate.
 See the [JDK 25 DataLoss schema](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/jfr/metadata/metadata.xml).
+
+### Distinguish displayed depth from recorded coverage
+
+JDK 25 `jfr print` displays only five stack frames by default. A library-only stack in that
+output may hide an application caller that is already recorded. Reprint the same bounded
+capture with a larger display limit before requesting a new recording:
+
+```bash
+jfr print --events jdk.ObjectAllocationSample --stack-depth 128 alloc.jfr
+```
+
+This changes output, not capture settings, and 128 is not a guarantee of a complete stack.
+Inspect recorded frames and `RecordedStackTrace.isTruncated()` with a JFR consumer when
+coverage is unclear. A missing stack also requires checking whether stack traces were
+enabled; more printed frames cannot restore unrecorded data. See the
+[JDK 25 print options](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jfr.html)
+and [recorded-stack contract](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/consumer/RecordedStackTrace.html).
+
+If the recorded trace is truncated, retain attribution only to visible frames; do not infer
+the hidden caller from an allocation class or increase sample frequency to recover it.
+When that caller is essential, plan a bounded capture with sufficient recording depth.
+On OpenJDK 25, `stackdepth` defaults to 64 and cannot change after JFR initializes. A future
+launch can set `-XX:FlightRecorderOptions=stackdepth=128`; confirm target support and overhead
+before changing deployment settings. This does not repair an existing recording. See
+[JFR.configure](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jcmd.html)
+and [startup JFR options](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html).
 
 ### Event meaning
 
@@ -189,9 +215,9 @@ populations.
 
 ### Increasing detail
 
-If a repeat capture cannot resolve an important site, extend the representative window or
-increase the sample rate within the overhead budget. There is no universal sample count
-that guarantees visibility of a given percentage site.
+If sparse sampling prevents resolving an important site, after checking stack coverage,
+extend the representative window or increase the sample rate within the overhead budget.
+There is no universal sample count that guarantees visibility of a given percentage site.
 
 ```bash
 # JDK 17+ configuration tooling; shell example, JAVA_HOME must name the intended JDK

@@ -2,13 +2,14 @@
 
 ## The Comparable contract
 
-For all `x`, `y`, `z` of the type:
+For all non-null `x`, `y`, `z` of the type:
 
 - `sgn(x.compareTo(y)) == -sgn(y.compareTo(x))`, and `x.compareTo(y)` throws exactly when
   `y.compareTo(x)` throws.
 - Transitive: `x.compareTo(y) > 0` and `y.compareTo(z) > 0` implies `x.compareTo(z) > 0`.
 - Substitutable equals: `x.compareTo(y) == 0` implies `sgn(x.compareTo(z)) == sgn(y.compareTo(z))`
   for every `z`.
+- `x.compareTo(null)` throws `NullPointerException`, although `x.equals(null)` returns false.
 - **Strongly recommended, not required:** `x.compareTo(y) == 0` iff `x.equals(y)`.
 
 The last one is the one the JDK itself breaks, deliberately, and the break is worth knowing
@@ -75,8 +76,11 @@ that `Money.byAmount()` treats equal while `Money.equals` distinguishes scale/cu
   normalises or dereferences a lazy association, precompute the key or use a
   decorate-sort-undecorate (`Stream.map` to a pair, sort, map back).
 - **Define the null contract.** Reject nulls at the boundary when they are invalid, or use
-  `Comparator.nullsFirst` / `nullsLast` at the nullable element/key layer. A raw comparison may
-  throw on null when that comparison is reached; exception location is not a contract diagnosis.
+  `Comparator.nullsFirst` / `nullsLast` at the nullable element/key layer. Unlike `Comparable`,
+  an external comparator may order null elements. Do not delegate `compareTo` to an outer
+  null-friendly comparator without rejecting a null argument; keep that policy at the consumer.
+  Nullable component keys may still have their own null ordering. Check direct `compareTo(null)`
+  separately from sorting a collection containing nulls with the external comparator.
 
 ### Reverse the intended part of the order
 

@@ -63,6 +63,10 @@ Thread wall-time accumulates across overlapping threads: 100 waiting threads ove
 can contribute about 100 thread-seconds. It is neither one second of request latency nor proof
 of a critical-path delay; identify the active request cohort and its dependency timing.
 
+For duration events, a time filter need not clip weights to the selected interval. Verify the
+event-selection timestamp and duration-weight rule before claiming in-window cost; see
+`references/sources-and-orientations.md`.
+
 If only an image is available, report visible topology and labels as observations, keep event
 semantics and causal claims conditional, and request the missing recording/configuration needed
 for the next decision. Do not invent totals, infer event type from the palette, or withhold all

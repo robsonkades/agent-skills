@@ -18,6 +18,27 @@ input even if workload CPU is unchanged. CPU limits can add quota throttling; re
 scheduling and relative shares. QoS class concerns eviction and allocation policy, not a guarantee
 of latency or CPU headroom.
 
+Inspect the metric source, target type, effective requests and HPA status/conditions before
+calibrating a CPU target:
+
+- `Utilization` divides usage by requests; `AverageValue` averages raw CPU usage across
+  relevant pods without dividing by requests. For pod-level `Resource` utilization,
+  missing relevant container requests can make the metric undefined. Check defaulting
+  and metrics availability; missing is not zero.
+- `Resource` totals container usage, so a large idle sidecar request can conceal a busy
+  Java container. For a measured application bottleneck, consider `ContainerResource`
+  (stable since Kubernetes 1.30; check support on older clusters). Keep sidecar costs and
+  saturation guardrails, and retain a pod-wide or custom signal when it better represents
+  demand.
+- Container-scoped metrics omit pods lacking the named container. Coordinate old/new
+  metric coverage before renaming it during rollout.
+
+Example: for identical ready pods with complete metrics and two containers each requesting
+1 CPU, application usage of 900m and sidecar usage of 50m yield 47.5% pod utilization but
+90% application utilization. At a 60% target, this pod CPU metric alone does not request
+scale-out. This illustrates signal selection, not an SLO capacity proof. See the
+[Kubernetes HPA resource-metric contract](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#support-for-resource-metrics).
+
 Do not let VPA and HPA independently control the same CPU/memory resource metric without
 checking the installed versions' supported interaction. VPA request changes can move the
 HPA utilization denominator and create feedback unrelated to demand. Consider VPA

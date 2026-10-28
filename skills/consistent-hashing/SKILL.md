@@ -138,8 +138,9 @@ Prefer a directory (sharding-and-partitioning) instead when:
 - `String.hashCode()` **is** specified and deterministic, but it is only 32 bits and was not
   designed as a placement hash. Its distribution depends on the actual key set; do not infer
   pathological clustering from prefixes alone. Evaluate representative keys and prefer a
-  pinned 64-bit-or-wider hash with good avalanche. A cryptographic or keyed hash may be
-  justified for adversarial keys, at additional CPU cost.
+  pinned 64-bit-or-wider hash with good avalanche. For adversarial keys, cryptographic strength
+  alone does not prevent targeting an owner. Check secret distribution and key/point input domains
+  before choosing a keyed alternative; see `references/mapping-functions.md`. Measure its cost.
 - Consistent hashing distributes **keys**, never **traffic**. A perfectly even ring with one
   celebrity key still has one saturated node. That is not a hashing bug and no value of V
   fixes it — the diagnosis and the repairs are `hot-partitions-and-rebalancing`.

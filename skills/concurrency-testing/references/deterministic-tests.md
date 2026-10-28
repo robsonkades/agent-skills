@@ -9,6 +9,35 @@ Every blocking fixture needs independent release/abort in teardown, including as
 and `ExecutorService.close()` can still wait indefinitely. Use an external process deadline for
 deliberately uncooperative cases.
 
+## Choose a timeout without changing the thread contract
+
+JUnit Jupiter 5.11.4 distinguishes these mechanisms:
+
+| Mechanism                                                        | Execution and deadline behavior                                                                                                     |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `assertTimeout`                                                  | Runs the callback on the calling thread and checks elapsed time after it returns; does not interrupt it on expiry.                  |
+| `@Timeout` with `SAME_THREAD`                                    | Runs the annotated method on the test thread; another thread interrupts it when the deadline expires. The method must cooperate.    |
+| `assertTimeoutPreemptively` or `@Timeout` with `SEPARATE_THREAD` | Runs the body on another thread and attempts interruption on expiry; timed-out work can continue after the caller receives failure. |
+
+An unqualified `@Timeout` uses `INFERRED`, which consults
+`junit.jupiter.execution.timeout.thread.mode.default`; absence of a local mode does not
+establish same-thread execution. Inspect project/runner configuration and select `SAME_THREAD`
+explicitly when required and supported by the project's JUnit version (`threadMode` requires
+JUnit 5.9+). See the [JUnit thread-mode contract](https://docs.junit.org/5.11.4/user-guide/index.html#writing-tests-declarative-timeouts-thread-mode).
+
+For a synchronous operation that must use its setup thread's ordinary `ThreadLocal` state,
+keep that context when adding a timeout. A preemptive wrapper can invalidate the test even
+when it never expires: Spring's test-managed transaction, for example, does not cover work
+moved to that callback thread, so its side effects may escape test rollback. Do not turn a
+hang into unrelated persistent writes. If dispatch to another thread is the product's actual
+contract, preserve that boundary and test its specified context and resource ownership;
+switching to direct execution would test a different contract. See
+[JUnit's preemptive-timeout caveats](https://docs.junit.org/5.11.4/api/org.junit.jupiter.api/org/junit/jupiter/api/Assertions.html#preemptive-timeouts-heading).
+
+Neither preserving the caller thread nor reporting a timeout proves work terminated. Keep
+the independent release, bounded cleanup and process deadline described above; a plain
+`assertTimeout` cannot rescue a callback that never returns.
+
 ## Inject the executor, then most tests stop being concurrent
 
 ```java
@@ -346,8 +375,13 @@ void clientDoesNotHoldTheCarrier() throws Exception {
 Run in a separate JVM so scheduler properties take effect before scheduler initialization.
 Use a controlled dependency and a known unmounting positive control; account for CPU quota,
 client connection limits and service latency before attributing serialization to carrier capture.
-Elapsed time is a screening signal, not proof of pinning. Corroborate with JFR/stacks; JDK 24+
-removed monitor-induced pinning, while native/foreign behavior remains version-sensitive.
+Elapsed time is a screening signal, not proof of pinning. Corroborate with JFR/stacks and
+record the effective JVM locking mode. JDK 24 removed monitor-induced pinning with default
+HotSpot locking; supported legacy locking is an exception. On HotSpot 25.0.3+9,
+`-XX:LockingMode=1` retains monitor pinning, as shown by the pinned
+[continuation freeze implementation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/continuationFreezeThaw.cpp).
+Preserve the deployment's actual flags in the screening baseline; do not silently remove an
+override to make the test pass. Native/foreign behavior also remains version-sensitive.
 
 ## Anti-patterns
 

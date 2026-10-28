@@ -155,9 +155,32 @@ a fixed string here.
 
 **On a product C2 JVM, start with available compiler evidence.** With `LogCompilation`, a
 successful `eliminate_allocation` entry records the allocation type and method/BCI contexts.
-Match it to the installed C2 compilation ID; it is evidence for that compilation, not all
-executions of the source allocation. A missing entry does not prove survival. The
-`escape-analysis-internals` skill owns this correlation and its limitations.
+Match it to the installed C2 compilation ID **and the attempt that produced the installed
+code**; it is not evidence for all executions of the source allocation. A missing entry does
+not prove survival. The `escape-analysis-internals` skill owns this correlation and its limitations.
+
+**Check for retries inside the task before attributing a transformation to installed code.**
+On the pinned JDK 25 build, C2 can discard a graph and retry within the same compilation ID,
+for example with escape analysis or SuperWord disabled. Read the task in order: a
+`failure` with `phase='compile'` followed by a fresh top-level parse of the root method can
+separate attempts; an inlined callee's nested parse is not a retry. `task_done success='1'`
+does not validate every earlier transformation in that task. An elimination entry from a
+failed attempt is evidence about that discarded attempt only. Match the attempt that installed code
+to the `nmethod` record. If the capture cannot distinguish attempts, retain that uncertainty
+and inspect the installed code or make a complete capture.
+Conversely, a recovered compiler failure does not itself mean that no C2 code was installed.
+Global `DoEscapeAnalysis=true` or `UseSuperWord=true` is not proof that the successful retry
+ran that optimization. Diagnose the recorded fallback before changing escape semantics,
+inlining limits or process-wide flags.
+
+If diagnostic `RepeatCompilation` is enabled globally or per method, extra compilation
+passes deliberately do not install code. The last pass is then not necessarily the one
+that produced the installed `nmethod`; repeated root parses alone do not prove a bailout.
+Check effective options and installation evidence before selecting the relevant pass.
+
+Sources: [C2 retry loop and per-attempt options](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/c2compiler.cpp),
+[shared compilation identity/log and failure records](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/opto/compile.cpp),
+and [task log boundaries and uninstalled repetitions](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compileBroker.cpp).
 
 Compare allocated bytes/op (for example
 JMH GC profiler or controlled runtime counters), async-profiler allocation samples and JFR
@@ -189,7 +212,7 @@ requires it. The file option avoids the default connection to a running visualiz
 Compiler threads may create numbered files, so inspect all outputs and check that the
 target compilation and phases completed. Open the XML with OpenJDK's Ideal Graph Visualizer
 (IGV), checking that tool revision's own build/runtime requirements separately from the
-application JDK. Keep compile ID, root method, OSR BCI and phase attached to conclusions.
+application JDK. Keep compile ID, root method, OSR BCI, attempt and phase attached to conclusions.
 A helper inlined into another method belongs to the caller's graph.
 
 `-Xbatch` reduces incomplete dumps from background compilations at VM exit, but changes

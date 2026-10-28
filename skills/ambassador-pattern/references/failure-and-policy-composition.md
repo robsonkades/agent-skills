@@ -23,7 +23,8 @@ proxy-attributable errors rather than presenting the product as a prediction.
 | ------------------ | ------------------------------------------------------------------------------------------------- |
 | Retry              | Owner, retryable operations/failures, total attempt bound and replayability                       |
 | Deadline           | App deadline, proxy total/per-attempt ceilings, queue/backoff accounting and cancellation         |
-| Breaker            | Scope of the observed failures; a per-pod breaker sees only that pod's traffic                    |
+| Admission          | Active/pending work and retry limits, enforcement scope, overload rejection and recovery          |
+| Failure isolation  | Failure signals, observation scope, ejection/open conditions and recovery                         |
 | TLS                | Termination on each hop, trust roots, peer identity/SAN verification, SNI and credential rotation |
 | Load balancing     | Which layer selects the real upstream and which merely selects a local listener                   |
 | Operation identity | App supplies stable intent identity; server enforces deduplication atomically                     |
@@ -38,6 +39,34 @@ TLS may terminate in the app, proxy, or on both separate hops; two TLS hops are 
 a misconfiguration. TLS pass-through preserves encryption to the upstream but removes HTTP
 routing visibility. For proxy-originated TLS, encryption alone does not establish peer identity:
 configure certificate chain and name validation. Do not silently disable those checks for failover.
+
+### Resource limits and failure-based isolation
+
+Name the actual mechanism before moving a "circuit breaker". Envoy's cluster circuit breakers
+limit connections, pending/active requests, concurrent retries and pools. Outlier detection
+instead uses observed failures to eject hosts; an application breaker can scope failures to a
+logical operation. These contracts do not replace one another automatically. Preserve the
+signal, scope and recovery behavior, or document the intended change. A per-pod detector's
+local traffic samples need not represent the fleet.
+
+Scope an Envoy limit per proxy process, upstream cluster and routing priority; worker threads
+share the limits. It is not a fleet-wide allowance. Check the deployed version's permitted
+overshoot and connection exceptions before treating a threshold as a hard cap. Three attempts
+per request also do not bound simultaneous retries during an outage; choose aggregate retry
+controls as well as per-request attempt and deadline limits.
+
+Distinguish detected failures, enforced ejections and actual traffic exclusion. Check the
+selected detector's sample requirements, enforcement settings and ejection cap; a detection
+counter alone does not prove a host was removed. An ejected host may still receive traffic
+under the configured panic behavior when too few hosts remain healthy. Verify that behavior
+and recovery before promising that the replacement stops calls to a failing service.
+
+For a local 503, correlate proxy response details with configured limits, overflow statistics,
+active/pending work, host health and enforced ejections. A healthy upstream can coexist with
+local admission rejection. Raise a limit only with capacity and queue-delay evidence; adding
+retries or ejecting healthy hosts can worsen overload. Conversely, low concurrency does not
+stop requests to a consistently failing host; evaluate failure-based isolation when failure
+evidence warrants it. Test these faults separately before replacing an application's breaker.
 
 ### Address and identity
 
@@ -140,6 +169,12 @@ Use an isolated app → real proxy → counting stub path with the target image/
   as attempts. Include commit-then-disconnect to expose duplicate effects.
 - **Deadline:** delay both queueing and upstream response; check elapsed client time, cancellation
   and absence of later retries. An expired budget must not start a new upstream attempt.
+- **Admission versus host failure:** hold upstream requests open to exhaust the selected
+  resource limit, then separately inject upstream failures. Distinguish local rejection from
+  enforced host ejection using response details and counters. Check active/pending/retry counts,
+  bounded client failure and recovery after release, allowing only documented limit overshoot.
+  Exercise mostly unhealthy host sets too; confirm actual destinations under the configured
+  ejection and panic policy rather than inferring exclusion from detection counters.
 - **Faults:** stop the proxy under load, inject latency/503 and remove a route separately.
   Assert bounded failure, reconnection and the specified fallback for each; a synthetic 503
   alone does not test a process crash. Use open-loop load to expose the outage
@@ -179,6 +214,17 @@ these establish the option distinction, not compatibility with an unspecified de
   elapsed-time deduction, propagation and cancellation responsibilities.
 - [W3C Trace Context](https://www.w3.org/TR/trace-context/#processing-model):
   forwarding versus participating in a trace.
+
+Checked 2026-10-27 against moving Envoy 1.41 development documentation:
+[circuit breaking](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking)
+defines resource limits and their scope/overshoot;
+[outlier detection](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier)
+defines passive host failure detection and ejection;
+[panic thresholds](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/panic_threshold)
+explain when routing can disregard health status;
+[cluster statistics](https://www.envoyproxy.io/docs/envoy/latest/configuration/upstream/cluster_manager/cluster_stats.html)
+distinguishes overflow from ejection counters. Verify field and counter semantics against the
+deployed release; these sources do not establish equivalence with an application's breaker.
 
 The pool estimate, diagnostic hypotheses and test acceptance conditions above are engineering
 reasoning and proposed checks, not measurements from a running deployment.

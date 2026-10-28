@@ -87,7 +87,9 @@ missing consequential scope, and continue analysis that does not depend on a new
   `jmap -dump:live,...` forces one, `jmap -dump:format=b,...` does not. On JDK 25 the
   command also takes `-gz=<1-9>`, `-parallel=<n>` and `-overwrite`, and a relative
   `<file>` is opened by the target JVM in _its_ working directory. Confirm the installed
-  build with `jcmd <pid> help GC.heap_dump`.
+  build with `jcmd <pid> help GC.heap_dump`. Request `-parallel=1` when serial capture is
+  required: HotSpot 25.0.3 uses a CPU-derived count when the option is omitted despite the
+  help's displayed `1`. Check requested versus actual workers in heap-dump logs; see the capture reference.
 - HPROF size is related to captured objects but also encoding, identifiers, class metadata and
   unreachable inclusion; budget near the configured heap plus filesystem/container headroom
   rather than assuming equality with live bytes. Include temporary dump fragments and merging

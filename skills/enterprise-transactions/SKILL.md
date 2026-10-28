@@ -149,9 +149,10 @@ Nested use cases where the inner must survive the outer's rollback
   different databases, and `SERIALIZABLE` is implemented by locking in some and by
   optimistic conflict detection with retry in others. Test the behaviour, do not assume it.
 - A local transaction is not a distributed transaction. XA/two-phase commit can coordinate enlisted
-  resources but adds coordinator/recovery coupling and can block during failures. Sagas/outboxes
-  trade immediate atomicity for explicit intermediate states and idempotent recovery; select from
-  actual resource support and consistency requirements.
+  resources but adds coordinator/recovery coupling and can block during failures. For an XA choice
+  or an in-doubt outcome, read [distributed transaction recovery](references/isolation-and-recovery.md#distributed-transactions).
+  Sagas/outboxes trade immediate atomicity for explicit intermediate states and idempotent recovery;
+  select from actual resource support and consistency requirements.
 - `@Transactional` around one repository call can still document application semantics, configure
   isolation/read-only/timeout, or remain stable as orchestration grows. Remove it only when its
   behavior is truly identical to the repository boundary and the convention is clear.
@@ -173,5 +174,6 @@ Nested use cases where the inner must survive the outer's rollback
 - [Isolation, anomalies and recovery](references/isolation-and-recovery.md) — the anomaly
   ladder stated as what a client can observe, what each level costs in blocking or in retry,
   engine differences that break portable assumptions, deadlock and serialisation-failure
-  handling, and choosing between isolation and a targeted mechanism. Read when a race is
-  being fixed or an isolation level is being changed.
+  handling, XA recovery outcomes, and choosing between isolation and a targeted mechanism.
+  Read when a race is being fixed, isolation is being changed, or a distributed transaction's
+  outcome is unresolved.

@@ -54,54 +54,56 @@ already authorized mitigation to complete intake or a design checklist.
 
 ## The routing table
 
-| Question or symptom                                     | Owning skill                           |
-| ------------------------------------------------------- | -------------------------------------- |
-| Which faults do we tolerate? What does a timeout mean?  | `failure-models`                       |
-| Will duplicates arrive, and where do they come from?    | `delivery-semantics`                   |
-| Is this operation safe to apply twice?                  | `idempotency`                          |
-| What may a reader observe after a write?                | `consistency-models`                   |
-| How long may this call take, and who cancels it?        | `timeouts-and-deadlines`               |
-| Should this failure be retried, and how many times?     | `retries-and-backoff`                  |
-| What do we promise callers, and how does it change?     | `rpc-and-api-contracts`                |
-| Wire schemas for event/CDC rollout and replay?          | `schema-evolution-and-compatibility`   |
-| Probes, graceful shutdown, 502s during a deploy         | `kubernetes-service-lifecycle`         |
-| Add a capability to a container I cannot modify         | `sidecar-pattern`                      |
-| Mediate outbound calls, split traffic, route by shard   | `ambassador-pattern`                   |
-| Normalise the logs, metrics or health a service emits   | `adapter-sidecar-pattern`              |
-| Can this service be replicated at all?                  | `stateless-service-design`             |
-| How does a request reach a replica?                     | `load-balancing-and-routing`           |
-| Too much traffic, or more than we can serve             | `rate-limiting-and-load-shedding`      |
-| One dependency exhausts a JVM's shared capacity         | `concurrency-limiting-and-bulkheads`   |
-| Should this data be split across owners?                | `sharding-and-partitioning`            |
-| Which key belongs to which node?                        | `consistent-hashing`                   |
-| One shard is hot while the rest are idle                | `hot-partitions-and-rebalancing`       |
-| Sharding or replicating a cache                         | `cache-sharding-and-replication`       |
-| One request must fan out to many workers                | `scatter-gather`                       |
-| Publish facts, or call the service directly?            | `event-driven-architecture`            |
-| Is a process boundary justified at all?                 | `distribution-boundaries`              |
-| Should state be cached, and who owns freshness?         | `caching-strategies`                   |
-| Persist current state or an event history?              | `event-sourcing`                       |
-| Where should session state live?                        | `session-state-strategies`             |
-| Does order matter, and over what scope?                 | `message-ordering-and-partitioning`    |
-| Distribute work to a pool of interchangeable workers    | `task-queues-and-competing-consumers`  |
-| A message that can never succeed                        | `poison-messages-and-dlq`              |
-| Kafka consumers, offsets, rebalances, lag               | `kafka-consumers-in-java`              |
-| Compose pipeline stages — filter, split, shard, merge   | `streaming-pipeline-topologies`        |
-| Atomicity or recovery across transactional owners       | `distributed-transactions-and-sagas`   |
-| Combine results computed across many workers            | `distributed-aggregation-and-barriers` |
-| Agreement, quorum sizing, etcd or ZooKeeper             | `consensus-and-quorums`                |
-| Only one process may do this at a time                  | `distributed-locks-and-leases`         |
-| One instance must own a role — the job ran N times      | `leader-election`                      |
-| What should this service log?                           | `structured-logging`                   |
-| What should it measure, and what must not be a label?   | `metrics-and-cardinality`              |
-| What deserves a span, and how do async hops link?       | `distributed-tracing-design`           |
-| What should wake someone at 3am?                        | `slo-and-alerting`                     |
-| Authentication, authorization or tenant isolation       | `java-application-security-basics`     |
-| RPO/RTO, restore and correlated failure domains         | `failure-models`                       |
-| Error rate and latency climbing across several services | `cascading-failures`                   |
-| Stop calling a dependency that is failing               | `circuit-breakers`                     |
-| Name this symptom — is it a known pattern?              | `distributed-failure-catalogue`        |
-| Prove it still works when the network or a node fails   | `distributed-systems-testing`          |
+| Question or symptom                                     | Owning skill                            |
+| ------------------------------------------------------- | --------------------------------------- |
+| Which faults do we tolerate? What does a timeout mean?  | `failure-models`                        |
+| Will duplicates arrive, and where do they come from?    | `delivery-semantics`                    |
+| Is this operation safe to apply twice?                  | `idempotency`                           |
+| What may a reader observe after a write?                | `consistency-models`                    |
+| How long may this call take, and who cancels it?        | `timeouts-and-deadlines`                |
+| Should this failure be retried, and how many times?     | `retries-and-backoff`                   |
+| What do we promise callers, and how does it change?     | `rpc-and-api-contracts`                 |
+| Wire schemas for event/CDC rollout and replay?          | `schema-evolution-and-compatibility`    |
+| Probes, graceful shutdown, 502s during a deploy         | `kubernetes-service-lifecycle`          |
+| Add a capability to a container I cannot modify         | `sidecar-pattern`                       |
+| Mediate outbound calls, split traffic, route by shard   | `ambassador-pattern`                    |
+| Normalise the logs, metrics or health a service emits   | `adapter-sidecar-pattern`               |
+| Can this service be replicated at all?                  | `stateless-service-design`              |
+| How does a request reach a replica?                     | `load-balancing-and-routing`            |
+| Too much traffic, or more than we can serve             | `rate-limiting-and-load-shedding`       |
+| One dependency exhausts a JVM's shared capacity         | `concurrency-limiting-and-bulkheads`    |
+| Should this data be split across owners?                | `sharding-and-partitioning`             |
+| Which key belongs to which node?                        | `consistent-hashing`                    |
+| One shard is hot while the rest are idle                | `hot-partitions-and-rebalancing`        |
+| Sharding or replicating a cache                         | `cache-sharding-and-replication`        |
+| One request must fan out to many workers                | `scatter-gather`                        |
+| Publish facts, or call the service directly?            | `event-driven-architecture`             |
+| Is a process boundary justified at all?                 | `distribution-boundaries`               |
+| Should state be cached, and who owns freshness?         | `caching-strategies`                    |
+| Persist current state or an event history?              | `event-sourcing`                        |
+| Where should session state live?                        | `session-state-strategies`              |
+| Does order matter, and over what scope?                 | `message-ordering-and-partitioning`     |
+| Distribute work to a pool of interchangeable workers    | `task-queues-and-competing-consumers`   |
+| A message that can never succeed                        | `poison-messages-and-dlq`               |
+| CDC snapshots, source offsets, WAL/binlog retention     | `change-data-capture-operations`        |
+| Plain Kafka consumer offsets, rebalances, lag           | `kafka-consumers-in-java`               |
+| Kafka Streams/Flink checkpoints, state, backpressure    | `stream-processing-runtime-performance` |
+| Compose pipeline stages — filter, split, shard, merge   | `streaming-pipeline-topologies`         |
+| Atomicity or recovery across transactional owners       | `distributed-transactions-and-sagas`    |
+| Combine results computed across many workers            | `distributed-aggregation-and-barriers`  |
+| Agreement, quorum sizing, etcd or ZooKeeper             | `consensus-and-quorums`                 |
+| Only one process may do this at a time                  | `distributed-locks-and-leases`          |
+| One instance must own a role — the job ran N times      | `leader-election`                       |
+| What should this service log?                           | `structured-logging`                    |
+| What should it measure, and what must not be a label?   | `metrics-and-cardinality`               |
+| What deserves a span, and how do async hops link?       | `distributed-tracing-design`            |
+| What should wake someone at 3am?                        | `slo-and-alerting`                      |
+| Authentication, authorization or tenant isolation       | `java-application-security-basics`      |
+| RPO/RTO, restore and correlated failure domains         | `failure-models`                        |
+| Error rate and latency climbing across several services | `cascading-failures`                    |
+| Stop calling a dependency that is failing               | `circuit-breakers`                      |
+| Name this symptom — is it a known pattern?              | `distributed-failure-catalogue`         |
+| Prove it still works when the network or a node fails   | `distributed-systems-testing`           |
 
 For relational schema rollout, `database-performance` routes engine-specific DDL mechanics.
 Compatibility across application/rollback versions, backfill and cutover also needs the project's

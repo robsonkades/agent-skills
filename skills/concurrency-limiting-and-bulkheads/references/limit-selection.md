@@ -124,6 +124,33 @@ permits alone do not bound server execution; observe that late work or use serve
 For asynchronous clients, transfer ownership to their actual completion/cleanup callback, handle
 synchronous launch failures, and do not wrap future creation in this lexical try-with-resources.
 
+### Admission before executor submission
+
+An acquired lease needs an owner even before its task starts. A task-body `finally` cannot release
+it when submission is rejected, a queued Future is cancelled before execution, or `shutdownNow()`
+returns the task without running it. An executor that silently drops or evicts tasks can hide the
+same leak: `CallerRunsPolicy` discards after shutdown, and discard policies do not throw a rejection
+exception. Prefer observable rejection; any deliberate discard must also settle the task's result
+and its never-started resource ownership.
+
+Coordinate task start against withdrawal with one atomic ownership transition. If withdrawal wins
+and prevents execution, clean up any buffers/state already charged to the lease before returning
+its permits. If start wins, leave release with actual operation cleanup. Track the submitted
+wrapper's identity when draining/removing tasks; `submit`
+may queue a Future wrapper rather than the application Runnable. Handle submission failure and
+returned `shutdownNow()` tasks explicitly instead of assuming executor shutdown runs their cleanup.
+
+Do not replace this protocol with unconditional release in `FutureTask.done()`, `isDone()` polling
+or a cancellation callback. A running task can be marked cancelled while its operation continues;
+`done()` also runs for cancellation. Interruption requests termination but does not establish it.
+The lease's idempotent `close()` prevents over-release, not premature release. Test cancellation on
+both sides of start and keep the permit until running resource use ends.
+
+If the permit protects only active dependency use, acquisition inside the worker immediately before
+the operation may simplify ownership. This requires a separate bound on accepted backlog/retained
+bytes and must not block the workers needed for completion. Keep acquisition before any allocation
+or resource use that the permit is intended to bound.
+
 ### Keep observer completion separate from resource completion
 
 Java 11 `CompletableFuture.orTimeout` and `completeOnTimeout` mutate their receiver. Applying one
@@ -239,6 +266,11 @@ Test removal and reactivation while old work or an admission attempt still holds
   weights while each requests more; verify rejection/cleanup or a progress-preserving alternative;
 - executor workers and queue saturated: rejection must not run extra protected work on callers;
   submitted async launch tasks must not be mistaken for completed resource operations;
+- acquisition before submission followed by rejection, pre-start cancellation or `shutdownNow()`:
+  reclaim never-started leases and settle callers; a discarded task's body must not be required;
+- cancellation racing with start, including a running task that ignores interruption: never admit
+  replacement resource use before actual cleanup; releasing from `FutureTask.done()` is a negative
+  control, not a valid fix for pre-start leaks;
 - retry backoff versus ingress lifetime, parallel hedges/fan-out, and a late cancelled loser:
   reconcile resource-attempt occupancy separately from logical-request occupancy;
 - slow dependency and caller timeout with residual provider work;
@@ -257,6 +289,14 @@ Test removal and reactivation while old work or an admission attempt still holds
 
 ## References
 
+- [Java 11 `ExecutorService`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+  and [rejected-task policies](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html):
+  queued tasks returned by `shutdownNow()` never commenced; rejection/discard needs explicit ownership.
+- [Java 11 `CallerRunsPolicy`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.CallerRunsPolicy.html):
+  shutdown discards rather than running or throwing.
+- [Java 11 `Future`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/Future.html)
+  and [`FutureTask.done()`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/FutureTask.html):
+  cancellation can mark a running task done without establishing resource cleanup.
 - [Java 11 `CompletableFuture`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/CompletableFuture.html)
   — mutating timeout methods, cancellation semantics and defensive copying; a completion state alone
   does not identify the protected resource's lifetime.

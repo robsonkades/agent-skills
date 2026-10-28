@@ -45,10 +45,10 @@ Called on every `CodeBlob` and nmethod allocation (`ciEnv.cpp`, `codeBlob.cpp`,
 (`CodeCache::unallocated_capacity()` / `max_capacity()` sum over `FOR_ALL_ALLOCABLE_HEAPS`),
 which is why a single exhausted segment does not trigger anything on its own.
 
-| Trigger    | Condition                                                                                                                                                                                                   | GC cause                  | Log line (`-Xlog:codecache=info`)                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------- |
-| Aggressive | free ≤ `StartAggressiveSweepingAt` (10%) of the total                                                                                                                                                       | `CodeCache GC Aggressive` | `Triggering aggressive GC due to having only N% free memory`                                    |
-| Threshold  | bytes allocated since the last unloading > `SweeperThreshold` (15%) of the total; once `used` exceeds 15%, the threshold is multiplied by the free ratio, so it shrinks as the cache fills (5% at 66% used) | `CodeCache GC Threshold`  | `Triggering threshold (T%) GC due to allocating A% since last unloading (U1% used -> U2% used)` |
+| Trigger    | Condition                                                                                                                                                                                        | GC cause                  | Log line (`-Xlog:codecache=info`)                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------- |
+| Aggressive | free ≤ `StartAggressiveSweepingAt` (10%) of the total                                                                                                                                            | `CodeCache GC Aggressive` | `Triggering aggressive GC due to having only N% free memory`                                    |
+| Threshold  | net increase in `used` since the previous unloading measurement > `SweeperThreshold` (15%) of total capacity; once `used` exceeds 15%, multiply the threshold by the free ratio (5% at 66% used) | `CodeCache GC Threshold`  | `Triggering threshold (T%) GC due to allocating A% since last unloading (U1% used -> U2% used)` |
 
 Only one request is outstanding at a time (`_unloading_threshold_gc_requested`). With normal
 flushing/aging enabled, the GC's unloading step clears it in `update_cold_gc_count`; that
@@ -77,15 +77,16 @@ This is the decision this reference exists for. A service on Parallel GC with a 
 cache and a high compilation rate — warm-up, runtime class generation, a `MethodHandle`-heavy
 framework — will show periodic Full GCs that no heap metric explains. The fix is code cache
 capacity or unnecessary compilation/class-generation churn, rather than assuming heap tuning:
-the triggers depend on total code-cache capacity, allocation rate and free ratio, so test a
-larger cache against the observed workload instead of promising a fixed frequency reduction.
+the triggers depend on total code-cache capacity, net growth in used space and free ratio, so
+test a larger cache against the observed workload instead of promising a fixed frequency reduction.
 `gc-log-analysis` covers reading the cause
 column; this reference covers why it says what it says.
 
 ## The cold-code heuristic (`update_cold_gc_count`, `nmethod::is_cold`)
 
-Run at each unloading. It estimates the allocation rate since the last unloading, computes
-how long until the aggressive threshold would be hit at that rate, and divides by
+Run at each unloading. For a positive interval and increase in `used`, it samples
+`(used - last_used) / gc_interval`. It uses the smoothed rate and interval histories to estimate
+how long until the aggressive threshold would be hit, and divides by
 `NmethodSweepActivity` (4) to get a "cold timeout"; that timeout in GC intervals is
 `cold_gc_count` (never below 2). On 25.0.3+9, the age test is
 `previous_completed_gc_marking_cycle() > nmethod_gc_epoch + 2 * cold_gc_count`.
@@ -103,9 +104,15 @@ Allocation rate: 813.125 KB/s, time to aggressive unloading: 21.494 s, cold time
 cold gc count: 4, used: 4.533 MB (18.886%), last used: 3.601 MB (15.004%), gc interval: 1.173 s
 ```
 
-`No code cache pressure; don't age code` means no allocation since the last unloading —
-nothing is cold-flushed. `Code cache critically low; use aggressive aging` means free space is
-under `StartAggressiveSweepingAt` and `cold_gc_count` was forced to 2. Temporal aging needs
+The logged allocation rate measures **net occupancy growth**, not gross allocated bytes;
+allocations and frees between measurements can hide churn. The message
+`No code cache pressure; don't age code` means `used` did not increase since the previous
+unloading measurement, or the elapsed interval was nonpositive. It sets `cold_gc_count` to
+`INT_MAX` for that update; it proves neither zero allocation nor absence of retired-code
+reclamation. Check compilation and unloading evidence before ruling out churn.
+
+`Code cache critically low; use aggressive aging` means free space is under
+`StartAggressiveSweepingAt` and `cold_gc_count` was forced to 2. Temporal aging needs
 supported nmethod entry barriers. Independently, with `MethodFlushing` enabled, the predicate
 can accept a not-entrant, off-stack nmethod before its barrier-support check; absence of
 barriers does not establish that all retired code must remain allocated.
@@ -119,7 +126,7 @@ All `product`, all present in `-XX:+PrintFlagsFinal` on 25.0.3:
 | `UseCodeCacheFlushing`      | `true`  | Enables the cold heuristic and, on a full heap, _stopping_ compilation instead of _disabling it forever_. Off: `update_cold_gc_count` returns early, at most one threshold GC ever fires (the request flag is never cleared), and a full heap disables the compiler until restart |
 | `MethodFlushing`            | `true`  | Controls compiled-method reclamation in this HotSpot path. Disabling it prevents normal recovery of code-cache space and is a diagnostic experiment, not a production remedy                                                                                                      |
 | `NmethodSweepActivity`      | `4`     | Divisor on the time-to-aggressive estimate. Higher = shorter cold timeout and potential recompilation churn; `0` disables cold aging and prevents re-arming the code-cache GC request on the JDK 25 path above                                                                    |
-| `SweeperThreshold`          | `15.0`  | Percentage of the total allocated since the last unloading that requests a threshold GC. "Threshold when a code cache unloading GC is invoked" is the flag's own description                                                                                                      |
+| `SweeperThreshold`          | `15.0`  | Base threshold for net increase in `used`, as a percentage of total capacity; scaled by the free ratio once usage exceeds the base threshold                                                                                                                                      |
 | `StartAggressiveSweepingAt` | `10`    | Percentage free (aggregate) below which the request is an aggressive GC and `cold_gc_count` drops to 2                                                                                                                                                                            |
 
 None of these is a routine tuning target. Evaluate capacity and avoidable compilation churn

@@ -46,7 +46,10 @@ the diagnosis or permitted action. If the current behavior meets the relevant bu
    aligned object size is a useful hypothesis, not identity proof: boxing, lambda objects,
    arrays, harness/class-init work and different compiled paths contribute too. Correlate
    allocation profiles/types with compilation IDs within each run; IDs are not comparable
-   identities across JVM forks.
+   identities across JVM forks. Before attributing an inlining/elimination record to code
+   that ran, identify the attempt that installed its nmethod: discarded C2 retries and
+   uninstalled diagnostic repetitions can share that ID. See the capture checks in
+   `references/verifying-escape-analysis.md`.
 3. **Find the boundary before theorising:** non-inlined/unknown calls; returns or stores to
    heap/global/thread-visible state; identity-sensitive uses; merges, arrays and indices C2
    cannot scalarize; or profile-dependent paths excluded from the current graph. Use the

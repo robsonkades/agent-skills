@@ -1,7 +1,7 @@
 schemaVersion: 1
 
 name: gof-prototype
-version: 1.2.4
+version: 1.2.5
 description: >-
   Prototype in modern Java: producing a new object from an existing instance's state, when the
   configuration is expensive or the concrete type is unknown to the caller. Covers why
@@ -40,15 +40,14 @@ files:
   - skill.yaml
   - references/
 
-dependencies:
-  - name: gof-observer
-    version: ^1.0.0
+dependencies: []
 
 suggests:
   - allocation-profiling
   - gof-builder
   - gof-factory-method
   - gof-flyweight
+  - gof-observer
   - java-immutability
   - java-memory-model
   - offline-concurrency-control

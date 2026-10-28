@@ -77,10 +77,11 @@ style preferences.
 
 ## Structural search
 
-IntelliJ's SSR is the fastest way to answer "how many places match this shape?" during
-planning, and a reasonable way to apply a narrow change interactively. Its risk is that
-patterns are easy to write too broadly and the results scroll past. Use it to _count_ and
-to _find_; prefer a tested recipe to apply.
+IntelliJ's SSR can find and count candidate shapes in an indexed project. Set the search
+scope and relevant filters, then check a known match and a near-miss before interpreting
+the results as coverage. A previewed narrow replacement can be adequate for an interactive
+task. Prefer a versioned, tested transformation when repeated execution or rule complexity
+justifies its setup cost; compare the available tools' replay and testing support.
 
 ## Regex and sed on Java source
 
@@ -126,6 +127,7 @@ and external consumers: they may have no literal occurrence in this repository.
 
 Primary references: [Error Prone Refaster patch generation and application](https://errorprone.info/docs/refaster),
 [IntelliJ rename scope, options and preview](https://www.jetbrains.com/help/idea/rename-refactorings.html),
+[IntelliJ structural search scope, filters and replacement](https://www.jetbrains.com/help/idea/structural-search-and-replace.html),
 [google-java-format parser and language requirements](https://github.com/google/google-java-format),
 [Maven compiler annotation-processing output](https://maven.apache.org/plugins/maven-compiler-plugin/compile-mojo.html#generatedSourcesDirectory),
 [OpenAPI Generator configuration and template customization](https://openapi-generator.tech/docs/customization/).

@@ -125,9 +125,11 @@ a demonstrated contract defect from a representation preference.
   does not solve concurrent changes or cursor/snapshot semantics. For a reproducible export,
   distinguish different encoded values; byte-identical ties do not need invented identities.
 - Write `toString` for diagnosis, and treat what it exposes as a disclosure decision. A record
-  generates a `toString` containing every component — including tokens, passwords, PII and
-  card numbers — and that string reaches logs, exception messages and traces. Override it on
-  any type carrying a secret; structured-logging covers what belongs in a log at all.
+  generates a `toString` containing every component's string representation; raw strings can
+  disclose tokens, passwords, PII and card numbers through logs, exceptions and traces. Override
+  it when those representations expose sensitive data. An already-redacting component type can
+  make the generated representation safe; verify all components against the disclosure policy.
+  structured-logging covers what belongs in a log at all.
 - Do not newly parse an unspecified diagnostic `toString`. Prefer a named method and documented
   grammar for a textual API (`toIso8601`, `format`); preserve or deliberately migrate an existing
   specified `toString` contract and its callers.

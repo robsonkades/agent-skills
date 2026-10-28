@@ -35,6 +35,9 @@ the chain even though the request never calls it.
   issuer, audience, expired/future time beyond allowed skew, missing required claims and
   ID-token substitution. Test the real decoder, not a builder-created `Jwt` object. Include
   unknown `kid` and rotation with a local JWKS server when modifying key retrieval.
+  For a certificate-bound token contract, pair a matching-certificate control with missing
+  and mismatched certificate denials. Include a missing confirmation claim when the surface
+  requires binding; profile validation alone is insufficient.
 - **Authority/method changes:** agreed scopes and roles, missing or malformed claim types,
   prefixes, and calls through the real Spring bean. Inspect self-invocation and callers
   outside HTTP. Include the MVC path with global exception advice enabled: a denied method
@@ -46,6 +49,9 @@ the chain even though the request never calls it.
   Honor an explicit trusted account link where policy allows it. Include the original owner
   as a permitted control and a missing required identity claim. A converter-only test does
   not prove token validation or the application's account/query isolation.
+  If both user-delegated and client-credentials profiles are accepted, test subject-name
+  collisions within one issuer too: equal names must not give a client a user's ownership,
+  while permitted service-account operations continue to work.
 - **Instance-policy integration:** wrong owner/tenant and missing identity across detail,
   list/count, secondary lookup and write operations. Try a payload that assigns another
   tenant/owner or an elevated privilege. Assert unchanged protected state, no foreign records
@@ -157,10 +163,10 @@ reference baseline. The Boot example is partial configuration in the consuming p
 it does not establish a new Boot dependency baseline or certify that project's property
 binding. Inspect its resolved version and effective beans.
 
-The linked Security 7.1 guides may redirect to documentation for a later patch release;
-on this review they identified 7.1.1. Use the 7.1.0 source tags below for exact reference
-baseline behavior, and the consuming project's version for implementation. The 7.0
-migration guide is linked only for the change introduced in that major release.
+The linked Security 7.1 guides may redirect to documentation for a later patch release.
+Use the 7.1.0 source tags below for exact reference baseline behavior, and the consuming
+project's version for implementation. The 7.0 migration guide is linked only for the change
+introduced in that major release.
 
 The [7.1.0 validator source](https://github.com/spring-projects/spring-security/blob/7.1.0/oauth2/oauth2-jose/src/main/java/org/springframework/security/oauth2/jwt/JwtValidators.java),
 [decoder source](https://github.com/spring-projects/spring-security/blob/7.1.0/oauth2/oauth2-jose/src/main/java/org/springframework/security/oauth2/jwt/NimbusJwtDecoder.java),

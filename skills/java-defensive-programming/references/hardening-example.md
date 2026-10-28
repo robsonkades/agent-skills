@@ -221,5 +221,5 @@ For normalization order, see [String.strip](<https://docs.oracle.com/en/java/jav
 and [ISO control characters](<https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Character.html#isISOControl(int)>).
 For reconstruction semantics, see [Java SE 25 serialization input](https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/input.html).
 For the extensible decimal class and its methods, see [BigDecimal, Java SE 25](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/math/BigDecimal.html).
-For validator activation and groups, see [Jakarta Validation 3.1](https://jakarta.ee/specifications/bean-validation/3.1/jakarta-validation-spec-3.1);
+For validator activation and groups, see [Jakarta Validation 3.1](https://jakarta.ee/specifications/bean-validation/3.1/jakarta-validation-spec-3.1.html);
 use the project's actual framework and version when verifying the HTTP path.

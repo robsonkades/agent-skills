@@ -60,7 +60,9 @@ trap`, or at tier 4 with the hot path still slow — each suggests a different n
    tier; interpret C2 verdicts only when C2 is the relevant target and a profile implicates this call.
 5. **Read the verdict for the relevant compiler and compilation.** When investigating C2,
    use its tier-4 tree rather than a nearby C1 tree; deliberate C1-only modes need C1 diagnosis.
-   An inlining decision in a task that later fails does not describe installed code.
+   Establish which attempt produced installed code: one C2 task/compile ID can contain
+   discarded retries or uninstalled diagnostic repetitions. Task success alone does not
+   validate every recorded inlining decision.
    C2 names the limit it applied — `too big`, `hot method too big`, `inlining too deep`, `virtual call`,
    `already compiled into a big method` — and `callee is too large` is C1's verdict, which
    says nothing about C2. See `references/inlining-diagnosis.md`.
@@ -76,7 +78,7 @@ trap`, or at tier 4 with the hot path still slow — each suggests a different n
    narrowing them. On the examined HotSpot implementation, tasks capture directives when initialized,
    so already queued tasks can retain old policy. See `references/directives-and-production-logging.md`.
 8. **Confirm the intended compiler outcome in a controlled comparison.** For an inlining
-   change, verify that its enclosing task succeeded and installed code. Check workload-level
+   change, verify the decision belongs to the attempt that installed code. Check workload-level
    latency/throughput for regressions. Remove
    session-only flags; retain bounded production logging only when its operational value and
    cost are established.

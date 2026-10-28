@@ -54,8 +54,9 @@ for compiler-exception and crash evidence. The
 defines the bailout, retry and exit branches; check the target version before choosing a
 diagnostic action. The operations manual's legacy examples do not establish current defaults.
 See [diagnostic options](enabling-and-comparing.md#graal-side-diagnostic-and-tuning-options)
-for the interaction between `Dump`, `MethodFilter` and failure retries. Prepare a minimal
-report with the supported facts; external submission is a separate user decision.
+for the interaction between `Dump`, `MethodFilter`, failure retries and conditional `ExitVM`
+termination. Prepare a minimal report with the supported facts; external submission is a
+separate user decision.
 
 ## Production and scale behaviour
 

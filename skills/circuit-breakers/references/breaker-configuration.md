@@ -61,6 +61,16 @@ Behaviours that affect diagnosis:
   This still does not eliminate ignored replacements or late completions from earlier states.
   See the tagged [metrics implementation](https://github.com/resilience4j/resilience4j/blob/v2.3.0/resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/internal/CircuitBreakerMetrics.java)
   and [half-open transitions](https://github.com/resilience4j/resilience4j/blob/v2.3.0/resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/internal/CircuitBreakerStateMachine.java).
+- Read `getMinimumNumberOfCalls()` on the **built configuration**, not just the requested
+  arguments. In 2.3.0 the compound builder method
+  `slidingWindow(4, 10, COUNT_BASED, SYNCHRONIZED)` stores a minimum of 4; setting the count
+  window size to 4 and minimum to 10 with individual setters retains 10 in the configuration.
+  Both evaluate CLOSED after 4 recorded calls, but with 8 half-open permits their recovery
+  minima are 4 and 8 respectively. A later `minimumNumberOfCalls(10)` overrides the compound
+  method's cap; reversing that order reinstates it. A fluent refactor can therefore change
+  recovery while leaving closed-state tests green. Verify the built values and both state
+  boundaries before treating configurations as equivalent. See the tagged
+  [builder normalization](https://github.com/resilience4j/resilience4j/blob/v2.3.0/resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/CircuitBreakerConfig.java#L573-L637).
 - Without `automaticTransitionFromOpenToHalfOpenEnabled`, the open→half-open move happens on
   the **next call after the wait duration**, not on a timer. On a low-traffic path the breaker
   therefore reports open long after it would have closed, and the first caller after the quiet

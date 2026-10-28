@@ -132,6 +132,18 @@ Validation questions:
 `jfr summary` proves what is in the file, not what the workload should have emitted. Empty events
 require the opportunity and positive-control analysis in `choosing-a-profile.md`.
 
+For short stacks, separate display limits from recording limits. JDK 25 `jfr print` displays
+five frames by default; `--stack-depth` changes that view. Inspect stored frames and
+[`RecordedStackTrace.isTruncated()`](<https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/consumer/RecordedStackTrace.html#isTruncated()>)
+before collecting again. If the needed frames are present, render the existing artifact with a
+larger display depth. If they were not captured, a larger display limit cannot recover them.
+HotSpot JDK 25's [`JFR.configure` implementation](https://github.com/openjdk/jdk/blob/jdk-25%2B36/src/hotspot/share/jfr/dcmd/jfrDcmds.cpp)
+skips `stackdepth` updates after initialization; check the reported value even when `jcmd`
+succeeds. Starting another recording does not reset that limit. If deeper capture would change
+the decision, plan supported configuration before initialization and assess its JVM-wide
+stack-capture cost with `jfr-advanced`. Stay within the incident/restart budget rather than
+forcing a new capture.
+
 ## Acquire and discover async-profiler
 
 Use an approved release or internally built artifact pinned by version and digest. Verify its

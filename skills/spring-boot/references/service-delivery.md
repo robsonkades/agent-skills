@@ -120,9 +120,11 @@ illustrate why the invariant must be explicit. Test with independent transaction
 service instances sharing that store. A JVM lock or concurrent collection cannot enforce
 uniqueness across processes. Keep legitimate local synchronization when needed:
 [JEP 491](https://openjdk.org/jeps/491), delivered in JDK 24, removes monitor-related
-virtual-thread pinning on the Java 25 baseline; it does not remove lock contention or
-create distributed consistency. Changing `synchronized` to `ReentrantLock` does not fix
-the storage contract.
+virtual-thread pinning under HotSpot's default locking on the Java 25 baseline.
+[Legacy locking](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/runtime/continuationFreezeThaw.cpp)
+(`-XX:LockingMode=1`) can retain it; inspect effective JVM flags before excluding monitors
+as a pinning cause. Neither behavior removes lock contention or creates distributed
+consistency. Changing `synchronized` to `ReentrantLock` does not fix the storage contract.
 
 **HTTP and access.** Pass requested operations, invariants and caller expectations to
 `spring-boot-web` and `spring-security-for-apis`. Integrate validation, stable success/error

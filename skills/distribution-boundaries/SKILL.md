@@ -80,7 +80,10 @@ The gains require design and operational evidence; a separate process alone guar
    idempotency or reconciliation of an unknown outcome (`timeouts-and-deadlines`,
    `retries-and-backoff`, `idempotency`).
 7. **Verify the intended gain.** Persistent lockstep releases undermine independent
-   deployment; they do not disprove scaling or isolation benefits. For a proposed extraction,
+   deployment; they do not disprove scaling or isolation benefits. For fault isolation,
+   match the claimed failure to actual placement and shared resources; see
+   [isolation scope](references/local-vs-remote.md#match-isolation-to-the-failure).
+   For a proposed extraction,
    define relevant mixed-version, dependency-outage and migration/rollback checks. When
    completion semantics change, delay the consumer and check the caller's next visible
    action, not just publication success. Include unauthorised-caller and cross-tenant cases

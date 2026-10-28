@@ -167,6 +167,15 @@ Use the project's provider, transaction setup and real database dialect to test:
   fresh reads see the intended subtype/state and an old pending write cannot silently restore
   stale state. Exercise the declared version/conflict handling and cache cutover on every node.
 
+For Hibernate 6.6 proxy-based references, `Hibernate.getClass(reference)` resolves the underlying
+entity class and initializes the proxy. For a known `CardPayment` fixture requiring subtype access,
+use the returned value of `Hibernate.unproxy(reference, CardPayment.class)`. Calling
+`Hibernate.initialize(reference)` alone does not change the original reference's Java type;
+an initialized base proxy can still fail a direct subtype cast. Keep its session open when
+initialization is needed; an uninitialized detached proxy can raise `LazyInitializationException`.
+Keep that unit of work explicit in the test. See the
+[Hibernate 6.6 proxy API](https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/Hibernate.html).
+
 These are proposed integration cases, not executed tests. Include any hand-written UNION
 views when adding a subtype; providers normally derive hierarchy queries from their mappings.
 

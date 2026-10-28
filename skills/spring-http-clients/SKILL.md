@@ -87,7 +87,9 @@ consumer with no such boundary can use its configured typed client directly. Ret
 When constructing clients programmatically, use **injected Boot builders** at the
 application composition boundary. Builders are mutable; clone before diverging configurations when reusing
 one instance. Keep per-user credentials out of singleton default headers and define
-the destination to which they may be sent. Do not create a transport or pool per call.
+the destination to which they may be sent. Account for transport cookie stores too:
+separate authorization headers do not isolate a shared session cookie. Do not create
+a transport or pool per call.
 
 ## Bound work and retain its outcome
 

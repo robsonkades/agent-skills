@@ -81,7 +81,7 @@ compiler's decision.
 | `try { return 1; } finally { c.close(); }`        | In this javac 25 shape, the `finally` body is duplicated on normal and exceptional paths                                                                                                                              | Duplication varies with exits/control flow; nested cleanup can expand sharply                |
 | `try (c) { return 1; }`                           | Null check, `close()` on the normal path, a `Throwable` handler that calls `close()` again inside its own handler feeding `Throwable.addSuppressed`; no `$closeResource` helper on 25                                 | 38 bytes here; above one tested cold threshold, not proof that it cannot inline              |
 | `switch (enumInSameNest)`                         | `invokevirtual ordinal()` then `lookupswitch`/`tableswitch` on the ordinal directly                                                                                                                                   |                                                                                              |
-| `switch (enumFromAnotherClass)`                   | `getstatic Sw$1.$SwitchMap$Top:[I`, `ordinal()`, `iaload`, then the switch — a synthetic `Sw$1` class maps ordinals so a recompiled enum does not break the caller                                                    | One extra class per switching class; an `iaload` per dispatch                                |
+| `switch (enumFromAnotherClass)`                   | `getstatic Sw$1.$SwitchMap$Top:[I`, `ordinal()`, `iaload`, then the switch — a synthetic `Sw$1` map preserves known case labels when retained enum constants change ordinal                                           | One extra class per switching class; an `iaload` per dispatch                                |
 | `switch (string)`                                 | `hashCode()`, `lookupswitch` on the hash, `equals()` per candidate to guard collisions, then a second `lookupswitch`/`tableswitch` on a synthetic index                                                               | 94 bytes for two cases                                                                       |
 | `switch (sealed)` with type patterns              | `Objects.requireNonNull`, `invokedynamic typeSwitch(LShape;I)I` (`SwitchBootstraps`), `lookupswitch` over the returned index, `checkcast` per arm — and a synthetic `default` that throws `MatchException` (JDK 21+)  | 93 bytes for two arms; the `MatchException` arm exists even when the switch is exhaustive    |
 | `case Circle(double r)` record pattern            | Same `typeSwitch`, then `checkcast` and accessor `invokevirtual r()` per component                                                                                                                                    | 143 bytes for two arms                                                                       |
@@ -95,6 +95,16 @@ compiler's decision.
 The last row corrects a widespread claim: on javac 25 both forms are 19 bytes with one
 `instanceof` and one `checkcast`, and C2 folds the `checkcast` after the `instanceof` in either
 case. The reason to prefer the pattern is the flow-scoped binding, not the instruction count.
+
+The enum map does not supply handling for new constants. In a Temurin 25.0.3 fixture,
+reordering `RED` and `GREEN` preserved both results in the unchanged caller; adding `BLUE`
+made its exhaustive enum switch expression reach a synthetic `default` and throw
+`MatchException`. Adding a constant is still
+[binary compatible](https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.4.26);
+that does not guarantee successful execution of an old exhaustive switch. Inspect the caller's
+actual default branch and test its preserved bytes against the replacement enum. Choose
+unknown-value handling or a coordinated caller rollout from the application contract;
+recompiling both sides before the test hides this compatibility case.
 
 ## invokedynamic and lambdas
 

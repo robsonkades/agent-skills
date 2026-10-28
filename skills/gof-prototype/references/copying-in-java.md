@@ -131,9 +131,12 @@ Four problems:
 
 1. **Cost.** Encoding, decoding and buffers can dominate a selective copy; measure representative
    graphs before claiming a multiplier.
-2. **Graph policy.** Java serialization preserves references/cycles for serialized objects by
-   handles, but transient/static fields, custom hooks, readResolve and non-serializable references
-   alter the result or fail. It does not blindly copy every reachable object.
+2. **Graph policy.** Java serialization uses handles to preserve shared references and ordinary
+   object cycles. Record cycles need care: a back-reference encountered while the record's components
+   are being read resolves to `null` for that record; its canonical construction happens afterward.
+   Test the actual topology even when every type implements `Serializable`. Transient/static fields,
+   custom hooks, readResolve and non-serializable references can also alter the result or fail;
+   serialization does not blindly copy every reachable object.
 3. **Transient state.** Default serialization omits transient fields; custom hooks can handle them
    differently. Wire representation and copy policy are separate concerns.
 4. **Security.** Native deserialization invokes class-defined behavior; untrusted or tampered

@@ -159,6 +159,17 @@ the same tracked bytes again under NMT. Use `off-heap-memory` for buffer ownersh
 See the pinned [capacity check and counters](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/java.base/share/classes/java/nio/Bits.java)
 and [direct-buffer allocation](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/java.base/share/classes/java/nio/Direct-X-Buffer.java.template).
 
+On HotSpot 25, native allocations through `Arena.ofAuto()` share the `Bits` reservation
+limit and direct-pool counters with `ByteBuffer.allocateDirect`. Native allocations through
+confined, shared and global arenas do not use that reservation path; creating an
+`asByteBuffer()` view does not add a reservation. Include automatic-arena demand in the same
+direct-memory capacity budget, without counting it again as separate FFM memory; budget
+other native paths separately. A direct-memory reservation failure therefore does not prove
+that a `ByteBuffer` caller caused it. Choose arena kind from ownership and lifetime needs,
+not to evade a limit. These are implementation-specific accounting rules: inspect the target
+build and allocation path. See the pinned [arena selection](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/java.base/share/classes/jdk/internal/foreign/ArenaImpl.java)
+and [native-segment reservation and cleanup](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/java.base/share/classes/jdk/internal/foreign/SegmentFactories.java).
+
 ## When RSS is bigger than NMT
 
 NMT covers instrumented HotSpot allocation paths, not every native allocation made by the
@@ -208,7 +219,8 @@ ps -o pid,rss,vsz,comm -p <verified-pid>
 - [ ] `MaxMetaspaceSize` either justified as a fail-fast budget or deliberately omitted, with loader/class-space alerts
 - [ ] Effective segmented code-cache sizes and peak/compiler events reviewed on the target build
 - [ ] Platform-thread stack reservation and observed committed/resident peak budgeted; `-Xss × count` is an approximation, not a bound on all native stacks
-- [ ] Direct-buffer limit/pools measured; recognize that FFM arenas, JNI and some Netty/no-cleaner paths are not bounded by `MaxDirectMemorySize`
+- [ ] Direct-memory limit/pools measured, including automatic-arena allocations on HotSpot 25;
+      confined/shared/global arena allocations, JNI and some Netty/no-cleaner paths need separate budgets
 - [ ] Container run with an explicit memory limit, so JVM ergonomics sees the right value
 
 ## In Kubernetes

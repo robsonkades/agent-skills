@@ -148,6 +148,13 @@ public final class TrialExpiryPolicy {
 }
 ```
 
+The shell below uses one **batch cutoff**. The original loop sampled time for each account;
+a trial ending during execution may be expired there but excluded here. Keep a fixed cutoff
+only when that matches the job's contract. For processing-time eligibility, preserve the intended
+time sampling for candidate selection and the authoritative check, passing sampled values into
+the pure policy. Rechecking only the effect-time clock cannot recover a candidate already excluded
+by the earlier query or plan. Test exact-cutoff equality and expiry between planning and processing.
+
 ```java
 @Scheduled(cron = "0 0 3 * * *")
 void expireTrials() {
@@ -325,5 +332,6 @@ direct tests, while a forwarding method may gain nothing from another abstractio
 ## Sources
 
 - [Java 21 expression evaluation](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.7.4) — argument evaluation (§15.7.4) and conditional `&&` evaluation (§15.23).
+- [Java 21 Instant comparison](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html) — `isBefore` is strict; the sampled comparison instant determines the cutoff.
 - [HTTP semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) — idempotency (§9.2.2), Retry-After (§10.2.3), and conflict status (§15.5.10).
 - [Spring transaction annotation semantics](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) — proxy interception versus self-invocation; inspect the target framework version and advice mode.

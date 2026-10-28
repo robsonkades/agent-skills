@@ -196,8 +196,11 @@ written without the old field; old readers need tested meaningful defaults/adapt
   Check the intended registry policy as well as actual runtime obligations; neither substitutes for
   the other when their comparison sets differ.
 - **`mvn io.confluent:kafka-schema-registry-maven-plugin:8.3.1:test-compatibility`** against the intended
-  registry checks registered history, as can the compatibility REST API (`verbose` defaults to
-  `true`); `test-local-compatibility` is the offline goal to start CI with.
+  registry checks registered history; this plugin's `verbose` logging defaults to `true`.
+  The [compatibility REST API](https://docs.confluent.io/platform/current/schema-registry/develop/api.html)
+  instead defaults `verbose` to `false`: request `?verbose=true` for incompatibility messages.
+  Missing messages do not change an `is_compatible: false` result into a pass.
+  `test-local-compatibility` is the offline goal to start CI with.
 - **`buf breaking --against '.git#branch=main,subdir=proto'`** (buf CLI v1.72.0) on the PR.
   `WIRE_JSON` is the floor if anything speaks ProtoJSON — it catches the rename that is free on the
   wire; `FILE` if you publish generated Java as a library. It knows nothing of the registry or the

@@ -1,10 +1,9 @@
 ---
 name: gof-strategy
 description: >
-  Strategy in modern Java, separated into three things that are usually conflated: the design
-  concept (an algorithm varies), the classical class hierarchy, and the lambda or functional
-  interface that expresses it today. Covers when a function value is enough and when a named type earns its
-  keep, selecting a strategy by key instead of an if-else chain, the trap of strategies that
+  Strategy in Java: distinguish the design concept (an algorithm varies), a class hierarchy,
+  and a lambda or functional interface. Covers when a function value is enough and when a named
+  type earns its keep, selecting a strategy by key instead of an if-else chain, the trap of strategies that
   differ only in constants and may be configuration, how shared state changes concurrency
   obligations, and the contract test implementations can share. Use when an algorithm must vary
   at runtime, when a switch over a type code keeps growing, when a class hierarchy exists whose

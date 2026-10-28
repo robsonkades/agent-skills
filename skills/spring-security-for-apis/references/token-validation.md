@@ -98,7 +98,9 @@ profile. Do not replace issuer/time validation with an audience-only predicate.
 For an issuer explicitly issuing RFC 9068 access tokens, this **partial configuration
 snippet** uses `org.springframework.security.oauth2.jwt.JwtValidators` from Security 7.1.0.
 Here `decoder` is an existing `NimbusJwtDecoder` configured with the trusted key source;
-`issuer` and `audience` are trusted application configuration, not incoming claims:
+`issuer` and `audience` are trusted application configuration, not incoming claims.
+This profile-only replacement needs additional binding validation for certificate-bound
+tokens, as described below:
 
 ```java
 decoder.setJwtValidator(JwtValidators.createAtJwtValidator()
@@ -114,6 +116,18 @@ Security 7 moved type validation into its validator model. This snippet relies o
 release. Verify any type-validation change against the resolved version.
 [7.1.0 validator implementation](https://github.com/spring-projects/spring-security/blob/7.1.0/oauth2/oauth2-jose/src/main/java/org/springframework/security/oauth2/jwt/JwtValidators.java),
 [7.0 migration](https://docs.spring.io/spring-security/reference/7.0/migration/servlet/oauth2.html).
+
+The standalone RFC 9068 validator does not retain the generic defaults' X.509 thumbprint
+check in 7.1.0. If the issuer uses certificate-bound tokens, compose the required binding
+validation too. `createDefaultWithValidators` can retain that check with an explicit
+`JwtTypeValidator` for `at+jwt`/`application/at+jwt` alongside the profile validator; an
+unchanged generic `JWT` type check would reject that profile. If the surface requires binding
+for every token, also require a well-formed `x5t#S256` value inside `cnf`; the default check
+permits tokens without it. Verify missing, mismatched and matching request certificates
+through the effective chain and trusted certificate delivery path. An accepted TLS
+certificate alone does not establish that it matches the token's binding.
+[7.1.0 certificate validator](https://github.com/spring-projects/spring-security/blob/7.1.0/oauth2/oauth2-jose/src/main/java/org/springframework/security/oauth2/jwt/X509CertificateThumbprintValidator.java),
+[RFC 8705 resource-server binding](https://www.rfc-editor.org/rfc/rfc8705.html#section-3).
 
 Use issuer-managed rotating public keys in production when that is the issuer's contract.
 For key retrieval changes, use the [remote-validation cases](verification.md#remote-validation-cases)
@@ -133,7 +147,7 @@ different retrieval lifecycles; inspect the effective decoder. A test that trigg
 via an unknown key does not measure cache TTL expiry or establish a startup guarantee.
 [7.1.0 decoder key-source wiring](https://github.com/spring-projects/spring-security/blob/7.1.0/oauth2/oauth2-jose/src/main/java/org/springframework/security/oauth2/jwt/NimbusJwtDecoder.java).
 
-## Preserve principal identity when adding issuers
+## Preserve principal identity across issuers and caller types
 
 Trace the authenticated principal into the application's caller context, account lookup,
 ownership checks and authorization caches. In Security 7.1.0 the default
@@ -149,6 +163,17 @@ consistently wherever callers share an account/permission namespace. Do not sile
 accounts because `sub`, an email address or a display name happens to match. Only use claims
 after the configured authentication checks; a pair built from an unverified JWT establishes
 no identity. Required identity claims must not fall back to a shared empty/default account.
+
+When both user-delegated and client-credentials tokens are accepted, verify whether the
+issuer keeps user and client identities distinguishable. If their subject namespaces
+overlap, even `(iss, sub)` can confuse a client with a user. Require an issuer-guaranteed
+distinction or a trusted canonical mapping before authorizing user-owned effects; do not
+invent a claim or infer the actor type from `sub == client_id`. RFC 9068 requires `client_id`
+for user-delegated access tokens too, so its presence is not a client-only discriminator.
+Preserve legitimate service-account operations under their own permission contract, and
+test both caller types through the real account and ownership boundary.
+[Client impersonating a resource owner](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.15),
+[RFC 9068 subject and client claims](https://www.rfc-editor.org/rfc/rfc9068.html#section-2.2).
 
 Keep an adequate single-issuer mapping or a documented globally unique identity contract.
 Apply a needed change at the existing caller/account boundary; it need not replace the JWT

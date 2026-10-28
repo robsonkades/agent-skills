@@ -36,11 +36,11 @@ skills:
       - profiling
       - jfr
       - async-profiler
-    latest: 2.1.5
+    latest: 2.1.6
     versions:
-      - version: 2.1.5
+      - version: 2.1.6
         path: skills/allocation-profiling
-        integrity: sha256-l2++gkm2351dXyb3qdxr4214peSFlGPKwXMTh7Hfw8w=
+        integrity: sha256-1Ck9PAOeURQRGIEKLdGj9NQISYSLYNmNqxwmjcpXCNk=
   - name: ambassador-pattern
     description: Choose or review a local outbound proxy when discovery or routing changes require client releases, a canary
       or shadow needs routing outside the app, or retries overlap across app, proxy and mesh. Define the listener,
@@ -54,11 +54,11 @@ skills:
       - sharding
       - canary
       - service-mesh
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/ambassador-pattern
-        integrity: sha256-dSkufnLAyewTE0VMbL/J7il6b3LGI3hTVdrHTHotHcw=
+        integrity: sha256-+ZDUpV3K1LYxVSoIt44/3TNTs25l/VtDevFiQM7EViU=
   - name: api-gateway-and-bff
     description: Design or review an API gateway or backend for frontend when client journeys need different
       representations, too many round trips, an entry policy, or explicit degradation. Decide whether a BFF is
@@ -72,11 +72,11 @@ skills:
       - bff
       - java
       - spring
-    latest: 1.0.1
+    latest: 1.0.2
     versions:
-      - version: 1.0.1
+      - version: 1.0.2
         path: skills/api-gateway-and-bff
-        integrity: sha256-wSFK5bqo2EfpzMiOdlK5wCra12pUIWpmVsVp/IVnykU=
+        integrity: sha256-YVArQpBTe6TtmhXrbYiwh40ix3jVzARuV9jZlMiHbqA=
   - name: architecture-and-performance
     description: Attribute endpoint latency and throughput limits to architectural choices when query counts grow with
       result size, remote calls are chatty, connections are held across other work, or a cache, layer removal or service
@@ -147,11 +147,11 @@ skills:
       - decision-record
       - reversibility
       - supersession
-    latest: 2.1.4
+    latest: 2.1.5
     versions:
-      - version: 2.1.4
+      - version: 2.1.5
         path: skills/architecture-decision-making
-        integrity: sha256-LzlXcs3e/M++BzO5tP70HwqVdQV4Njn2j5QeOw55QjE=
+        integrity: sha256-staANljNBvmX1KP0XH3Q0q5/3eIxpfjblC6lFNRQpek=
   - name: architecture-fitness-functions
     description: Define or review checks that preserve architectural qualities when a green pipeline misses incidents,
       inherited rules are skipped or unexplained, a characteristic lacks evidence, or a metric is being promoted to a
@@ -185,11 +185,11 @@ skills:
       - incremental
       - architecture
       - enterprise
-    latest: 1.4.3
+    latest: 1.4.4
     versions:
-      - version: 1.4.3
+      - version: 1.4.4
         path: skills/architecture-refactoring-paths
-        integrity: sha256-GS1zaRd98ZYHTng4OSMRC6iBq1GR5wcyoi00LKmlKno=
+        integrity: sha256-fUTcYW/ciQjO35e4R5f/wbDHLeoNt5X5yPM5F2gubuQ=
   - name: architecture-testing
     description: "Write or review tests for architectural promises: dependency boundaries, transaction atomicity,
       persistence mappings, stale-write detection, query budgets and API/event compatibility. Use when green tests
@@ -203,11 +203,11 @@ skills:
       - query-budget
       - concurrency-tests
       - contract-tests
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/architecture-testing
-        integrity: sha256-ASxxJ8ejeiX18OOqiPvX3Srmj7hQ4aFbGthNzxJHH5s=
+        integrity: sha256-W2NwiBqlx0AcswIpQxWbLHLdWxf7io0syRaAO1N9y94=
   - name: architecture-trade-off-analysis
     description: Compare architectural alternatives when quality goals conflict, a scorecard or case study is being used as
       a verdict, options mix abstraction levels, advocates disagree, or a benchmark needs a decision rule. Build
@@ -221,11 +221,11 @@ skills:
       - mece
       - coupling
       - bias
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/architecture-trade-off-analysis
-        integrity: sha256-POf5NsRkx4melV0GZjXMMWgihtfF4wf4eg1f6MVlGiY=
+        integrity: sha256-eaO7Ek1vDE/zS2/I76cSjhGigCWb9KD0zy6iicY7ejU=
   - name: async-profiler-advanced
     description: Configure and validate async-profiler when recordings are empty, idle-heavy, truncated, permission-blocked,
       containerized, multi-event, or version-sensitive. Choose event weights and engines, bound collection overhead,
@@ -239,11 +239,11 @@ skills:
       - perf-events
       - ctimer
       - flame-graph
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/async-profiler-advanced
-        integrity: sha256-gxQellPI9ET6MZ/viQVL27swYA16Fy4DCQT6gOgY/CU=
+        integrity: sha256-gIssQqKz3vF+dGaCj7IP5mozXzyK5+YdSu/d9mGmZH0=
   - name: blocking-and-nonblocking-io
     description: "Four things routinely conflated into one: a blocking API, a blocked OS thread, non-blocking I/O at the
       syscall, and an asynchronous programming model. Covers which JDK operations unmount a virtual thread and which
@@ -263,11 +263,11 @@ skills:
       - event-loop
       - netty
       - pinning
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/blocking-and-nonblocking-io
-        integrity: sha256-AzQt3fZYgY2aqpEoUa4Kvjno2MoPjH7YfwIYNM2P1lo=
+        integrity: sha256-ZqkPPY18m8jsvBRW9uCmTFcrEqfBGQpO8VtpezytygM=
   - name: bounded-context-design
     description: Design or review bounded contexts when the same business term has conflicting meanings, rules change under
       different owners, or a shared domain model couples unrelated workflows. Establish language, invariants, context
@@ -303,11 +303,11 @@ skills:
       - sea-of-nodes
       - escape-analysis
       - inlining
-    latest: 1.4.6
+    latest: 1.4.7
     versions:
-      - version: 1.4.6
+      - version: 1.4.7
         path: skills/c2-sea-of-nodes
-        integrity: sha256-1aYXfzNzEAdcomnRXJo5KeO+3VWezfGdhGCyExmV4CQ=
+        integrity: sha256-SNTyNaJzPP7R/kGVuUX7as+lQSxpTOzR4V4p8mw6LnA=
   - name: cache-sharding-and-replication
     description: "Topology for a cache that no longer fits one node: client-side sharded, proxy-fronted, clustered, and
       fully replicated, compared on failure behaviour, cost and client complexity; and why replication alone does not
@@ -325,11 +325,11 @@ skills:
       - topology
       - distributed-systems
       - availability
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/cache-sharding-and-replication
-        integrity: sha256-44OCog/8Tpokqy1LEbLtQOFPsZjQunMfZNw4IoTMulY=
+        integrity: sha256-MB6U94IvozktvYlGlfq1+PnShhr1N2i3V1jF1xB9elk=
   - name: caching-strategies
     description: "Deciding whether to cache, then doing it safely: saved origin work and latency, bounded size or weight,
       TTL and jitter, stampede and its four distinct scopes, cache-aside versus refreshAfterWrite, immutable DTOs rather
@@ -347,11 +347,11 @@ skills:
       - stampede
       - invalidation
       - spring-cache
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/caching-strategies
-        integrity: sha256-svvvOiK6HWKq8Jjr95IJu/PrsA9kCYUJ2N5ROd1wXYU=
+        integrity: sha256-SgVOpBgCzFIUfS4MjpUAjXinF49aYsWnEivOL/PY2Dk=
   - name: cancellation-and-interruption
     description: Designing cooperative cancellation in Java across interruption, Future/CompletableFuture, executor/scope
       shutdown, deadlines, resource close/abort, CPU loops, blocking APIs, native calls, partial side effects and
@@ -367,11 +367,11 @@ skills:
       - interruptedexception
       - future
       - timeout
-    latest: 1.1.5
+    latest: 1.1.6
     versions:
-      - version: 1.1.5
+      - version: 1.1.6
         path: skills/cancellation-and-interruption
-        integrity: sha256-VzVbNrgy9WaWAj1eEaNARXqQ8IwRTHi7U0GiojXuN58=
+        integrity: sha256-ZrqGEFTUujHYqC5QgPOC/+YqZ2mtPzupdRa5SpshryI=
   - name: capacity-planning
     description: "Evidence-based capacity decisions for Java services: defining demand and failure scenarios, measuring
       feasible capacity envelopes, selecting replica and resource configurations, forecasting exhaustion with
@@ -388,11 +388,11 @@ skills:
       - slo
       - forecasting
       - cost
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/capacity-planning
-        integrity: sha256-UdIE/tVx4B+u9HaLBApgt4BMzpDNxvsmFYPO4rLCTbY=
+        integrity: sha256-+ZjU4pT0zM9vEglTCtXeiL2y6Biq+CTGwPMIKCg+XyI=
   - name: cascading-failures
     description: "How one slow dependency becomes a total outage: the amplification loop and the four points that close it —
       retry storms, unbounded queues, thread and connection exhaustion, an inner timeout longer than the outer one.
@@ -410,11 +410,11 @@ skills:
       - metastable
       - overload
       - resilience
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/cascading-failures
-        integrity: sha256-gyhAixw3VR0eL7mv/Gxfi9YMZthgMxp0toTH3Q47HGw=
+        integrity: sha256-0JFYzwDNx5g2mcf+yOZr2cDaH8v5FEx7M5q8C7yh6dg=
   - name: change-data-capture-operations
     description: Operating Debezium source CDC through snapshots, lag, restarts, log retention and failover. Use when
       PostgreSQL WAL or MySQL binlogs accumulate, a connector cannot resume, a snapshot is interrupted, schema history
@@ -429,11 +429,11 @@ skills:
       - mysql
       - replication
       - recovery
-    latest: 1.0.2
+    latest: 1.0.3
     versions:
-      - version: 1.0.2
+      - version: 1.0.3
         path: skills/change-data-capture-operations
-        integrity: sha256-VOPkGCu3CtHBRfU9pXcGesTzolN3ahbIJCG2OiIfjE0=
+        integrity: sha256-af/qztdvaLikjE9AuCzEm769Ci0aWNFWChYUXYmWWqs=
   - name: circuit-breakers
     description: "The breaker as a state machine that stops calling a failing dependency: closed, open and half-open;
       choosing rate windows versus consecutive failures; recovery probe limits and in-flight work across state
@@ -452,11 +452,11 @@ skills:
       - fallback
       - resilience4j
       - java
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/circuit-breakers
-        integrity: sha256-EQkzMOzdj6tyWejYDKYYR4diJzWxcCN0Jl5XgniHbbE=
+        integrity: sha256-6nnsa15KwA5Apzv7k1mVgHB/53kawrGfLIMxnEBqiRc=
   - name: clean-delivery-workflow
     description: "The order of work for a change, and how much of that order a given change actually warrants: understanding
       before editing, clarifying what is ambiguous, deciding the test approach, implementing in reversible steps,
@@ -496,11 +496,11 @@ skills:
       - codeheap
       - fragmentation
       - sizing
-    latest: 2.1.5
+    latest: 2.1.6
     versions:
-      - version: 2.1.5
+      - version: 2.1.6
         path: skills/code-cache-segments
-        integrity: sha256-rc6iGMfEnCPtXzt4/9x/SntWPP5DDyKFUqSDRcpDLEk=
+        integrity: sha256-osLlIh75S4to6mK8RY/lXmLJZ1GPwDZW+k9ZDDc5f/Y=
   - name: code-review
     description: "Reviewing a change as an engineering activity: setting review depth from the change's risk rather than its
       size, looking in the order that finds the expensive defects first, refusing to spend human attention on what a
@@ -558,11 +558,11 @@ skills:
       - collaboration
       - requirements
       - acceptance-criteria
-    latest: 1.1.5
+    latest: 1.1.6
     versions:
-      - version: 1.1.5
+      - version: 1.1.6
         path: skills/collaborative-feature-definition
-        integrity: sha256-p/DrFoPW/Seyeh4rUdl+M5GYDXsuE+8HbiLpb4Km8Jk=
+        integrity: sha256-ye4DQnPjV9xXwCM0phJ1WnTemAThnfZTlEnp1lh9cSY=
   - name: compilation-and-inlining-logs
     description: "Reading what the JIT actually did: the columns of -XX:+PrintCompilation and its flag characters,
       -XX:+PrintInlining and its verdict strings, -XX:+LogCompilation with JITWatch, the -Xlog:jit+compilation and JFR
@@ -583,11 +583,11 @@ skills:
       - jitwatch
       - c2
       - compiler-directives
-    latest: 2.0.5
+    latest: 2.0.6
     versions:
-      - version: 2.0.5
+      - version: 2.0.6
         path: skills/compilation-and-inlining-logs
-        integrity: sha256-jCcEyIUlAJOfPkFWgRQAmcXWUxRq4pIpZkDaXzoSjH0=
+        integrity: sha256-hYqsoKUya5mNByJ7bX216PIeK484o4yz5pj8BHgfOek=
   - name: completablefuture-composition
     description: Design and diagnose CompletionStage graphs with explicit execution, ownership, failure, timeout,
       cancellation, context and admission semantics. Use when a continuation runs on an I/O thread, a branch failure
@@ -601,11 +601,11 @@ skills:
       - composition
       - forkjoinpool
       - error-handling
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/completablefuture-composition
-        integrity: sha256-Ytovq/fMadb7EsC79Pz8ll2vEzMF29W1Rd5HHVAuReA=
+        integrity: sha256-aFTccoGXPHEwQbEB0lTOOE1c1UluH2Sj78xDafbOqiw=
   - name: component-and-release-boundaries
     description: "Deciding what becomes an independently releasable component — a Maven module, a JPMS module, a published
       library — and what that costs: the tension between reusing code and being able to release it, why a shared jar
@@ -625,11 +625,11 @@ skills:
       - versioning
       - dependency-management
       - monorepo
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/component-and-release-boundaries
-        integrity: sha256-406EeDGQhdnnT0cktIUkWjr4T1UmIuYNG+X9REs3St0=
+        integrity: sha256-vjp8R+2Sew6AyeyXl6yYBMy91+ouOe9ttxrIacVqMrU=
   - name: concurrency-diagnostics
     description: Evidence-led diagnosis of deadlock, starvation, livelock, saturation, leaks and virtual-thread scheduler
       problems. Compares traditional platform-thread dumps, jcmd all-thread dumps, ThreadMXBean,
@@ -644,11 +644,11 @@ skills:
       - jfr
       - deadlock
       - diagnostics
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/concurrency-diagnostics
-        integrity: sha256-vWiviSvQOLWdaJkqZQq1K6wHCxAy2kG3BJzC7ZF9oEw=
+        integrity: sha256-L39tIzNaWq+66odlIb3/3+UScf1Zzum1n7jEa+fjdeU=
   - name: concurrency-limiting-and-bulkheads
     description: Engineer process-local concurrency limits and bulkheads around scarce resources, with explicit admission
       deadlines, permit ownership, weighted work, partitioning, fairness, observability and overload validation.
@@ -663,11 +663,11 @@ skills:
       - rate-limiting
       - backpressure
       - resilience
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/concurrency-limiting-and-bulkheads
-        integrity: sha256-A1OwDnepQjP2YMZ1pPcQwHyKf301+6S/OwXJ1w1AUcA=
+        integrity: sha256-Wf/FsPc0G7ijXscTtKBoSFdBaVIvgwsXUSHfU+3wvus=
   - name: concurrency-testing
     description: "Testing concurrent Java so failures appear in CI rather than in an incident: what a passing concurrency
       test does and does not prove, replacing sleeps with latches and deterministic executors, explicitly exercising
@@ -687,11 +687,11 @@ skills:
       - stress-test
       - soak
       - fault-injection
-    latest: 1.1.5
+    latest: 1.1.6
     versions:
-      - version: 1.1.5
+      - version: 1.1.6
         path: skills/concurrency-testing
-        integrity: sha256-c9cMtTmWcIp1EiUWDT9DsYiZPcUKrt4pKKonz/5fPuQ=
+        integrity: sha256-1Izq+TrzYAPu60ZIpc5dSOvZOB37bARxekAHYubi6+Q=
   - name: concurrent-collections-and-synchronizers
     description: "Choosing between the members of java.util.concurrent once the family is settled, and the parameter that
       makes it correct: which BlockingQueue and which of its four insert and remove forms, which ConcurrentHashMap
@@ -711,11 +711,11 @@ skills:
       - semaphore
       - locks
       - synchronizers
-    latest: 1.2.6
+    latest: 1.2.7
     versions:
-      - version: 1.2.6
+      - version: 1.2.7
         path: skills/concurrent-collections-and-synchronizers
-        integrity: sha256-Fac3f4FBI84pEOuvkvE3kcrgYUmVr5F5qc9LdcZoNxM=
+        integrity: sha256-XqDvzYNwrMGPg4n3vOu2d0V376L2J5sRaG4V4Wef/rI=
   - name: connection-pool-sizing
     description: "Sizing and diagnosing a JDBC connection pool: L = λ × W where W is connection hold time rather than query
       latency, the database-side ceiling, HikariCP timeouts and lifetimes, transaction boundaries and
@@ -733,11 +733,11 @@ skills:
       - transaction
       - n-plus-one
       - sizing
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/connection-pool-sizing
-        integrity: sha256-CjI3vgR9guThfM6ZdcVCKflZl5UPp2rluFDXc2aq7hk=
+        integrity: sha256-/D+yUIOvBB7vQx0b71ruSNCuLKaPnqEfY7D8LQTK+ig=
   - name: consensus-and-quorums
     description: "Crash-fault consensus and quorum reasoning: FLP, safety versus liveness, majority 2f+1, R + W > N
       intersection and its limits, voter/failure-domain placement, Raft terms and why external fencing still requires
@@ -778,11 +778,11 @@ skills:
       - pacelc
       - replication
       - read-your-writes
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/consistency-models
-        integrity: sha256-by0IUXY+gAlSsjuL72ZskkD/uI2v0Fk4QowbP3Nt9r0=
+        integrity: sha256-B6rkmrxNXF3h9kOkEFBvnnybdyz18LygwQEWsXMvC7Y=
   - name: consistent-hashing
     description: "Stable key-to-node placement across membership changes: modulo remapping, consistent-hash rings, virtual
       points, rendezvous and jump hashing, collision-safe Java implementations, hash contracts, replica selection,
@@ -797,11 +797,11 @@ skills:
       - partitioning
       - distributed-systems
       - java
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/consistent-hashing
-        integrity: sha256-6NBw9wxLEAYp6O2QoziXOAyo/m9Rd22pq0Ekm4UOyOY=
+        integrity: sha256-Lv8ELmSpP7xp1mq5yR/MGXmtib9KoZVtvGpnMsTelB0=
   - name: container-awareness
     description: "What the JVM actually detects inside a container: cgroup v1 versus v2 detection, ActiveProcessorCount and
       how a CPU quota becomes a processor count, MaxRAMPercentage and every ergonomic derived from it, GC and JIT thread
@@ -841,11 +841,11 @@ skills:
       - jfr
       - observability
       - production
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/continuous-profiling
-        integrity: sha256-rFQ1PcNWmCR6DRSU6DLqaVgxCjhY92J6nrxRY6jo3BA=
+        integrity: sha256-8tHQFZ5S4++7ScY5TUC3YS3vjc+p+SAb8ywQ9uU9U2M=
   - name: coordinated-omission
     description: "Coordinated omission in depth: response-coupled sampling, open/closed/semi-open workload models,
       scheduled-versus-actual clocks, generator saturation, correction at recording time versus at generation time,
@@ -863,11 +863,11 @@ skills:
       - percentiles
       - open-loop
       - benchmarking
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/coordinated-omission
-        integrity: sha256-/fR2jEGdp9z1gnZ6MvfoAg4Ep/oBDJXRwQyI1ePRUPg=
+        integrity: sha256-s5+ujiczcMWiveu9MQHAEdgFqTKakjc6TeDYwIfwddo=
   - name: cpu-cache-and-numa
     description: "Hardware-aware Java: cache-line coherence and locality, false sharing and how it differs from lock
       contention, object layout measured with JOL, LongAdder versus AtomicLong, data locality in arrays and collections,
@@ -885,11 +885,11 @@ skills:
       - jol
       - longadder
       - scalability
-    latest: 1.3.4
+    latest: 1.3.5
     versions:
-      - version: 1.3.4
+      - version: 1.3.5
         path: skills/cpu-cache-and-numa
-        integrity: sha256-qbVWxuWAeYjlk6SaEwzBUqGCCSBYthUWOq4jQ54aMRM=
+        integrity: sha256-NITndKTmaYdwsO4nlCkSJAYjZWOvegZAJb/I+erBauo=
   - name: cross-service-query-design
     description: Choose API composition or a read model when a query joins data owned by multiple services, a list needs
       cross-service filtering or ordering, or projection lag changes what a consumer may conclude. Define freshness,
@@ -903,11 +903,11 @@ skills:
       - read-model
       - java
       - spring
-    latest: 1.0.0
+    latest: 1.0.1
     versions:
-      - version: 1.0.0
+      - version: 1.0.1
         path: skills/cross-service-query-design
-        integrity: sha256-SNV+P4one3pej8lvQ+q42EUbfOnny2XeLtgwNonYGFE=
+        integrity: sha256-VYUdWzH+sphACHLiEtalZHcnPUh0xXQBHbGl71UrXU4=
   - name: data-source-patterns
     description: Choosing how code reaches the database — Table Data Gateway, Row Data Gateway, Active Record or Data Mapper
       — from the shape of the domain logic rather than from framework habit, and knowing what each one couples together.
@@ -925,11 +925,11 @@ skills:
       - jdbc
       - jpa
       - persistence
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/data-source-patterns
-        integrity: sha256-trWwBHp1rE/K4lTk5Sy4do8Cf3QXKCOCx8XmK2Kfv9Y=
+        integrity: sha256-NZCia3myCkKRwq41i9AHcO84XYM5vsDJfbvMiNKH074=
   - name: database-bulk-loading
     description: "Designing and diagnosing high-volume database ingestion from the JVM across PostgreSQL, MySQL, and SQL
       Server: JDBC batching and statement rewrite, native COPY/LOAD DATA/Bulk Copy, staging, transaction and
@@ -944,11 +944,11 @@ skills:
       - load-data
       - sql-server-bulk-copy
       - java
-    latest: 1.0.6
+    latest: 1.0.7
     versions:
-      - version: 1.0.6
+      - version: 1.0.7
         path: skills/database-bulk-loading
-        integrity: sha256-Nx2ahebuDNnTnZ2vBLaMbEsk63GC2XimMds+fBxdm4E=
+        integrity: sha256-P1Mzsa9E7Pps1SQpu37zZCztSMW+7RUbTe8h8WKtH/Q=
   - name: database-engine-selection-and-migration
     description: Choosing among SQL Server, MySQL/InnoDB, and PostgreSQL for a greenfield system, or planning a migration
       between them, from explicit semantic, workload, operational, JVM-driver, DDL, cost, and team constraints. Use when
@@ -962,11 +962,11 @@ skills:
       - mysql
       - postgresql
       - adr
-    latest: 1.0.5
+    latest: 1.0.6
     versions:
-      - version: 1.0.5
+      - version: 1.0.6
         path: skills/database-engine-selection-and-migration
-        integrity: sha256-kM21bZVk7gZPVf2R1de9reY1rWjRpomkL4WMBEMJfec=
+        integrity: sha256-mRaNqlXWXSguHRHuRkIYDll3dWgfH7KXe0i25YKfnXk=
   - name: database-index-design
     description: "Designing and governing an index portfolio across SQL Server, MySQL/InnoDB, and PostgreSQL: deriving
       composite keys from a workload, equality/range/order trade-offs, covering and partial indexes, write
@@ -1021,11 +1021,11 @@ skills:
       - bisect
       - thread-dump
       - reproduction
-    latest: 1.1.4
+    latest: 1.1.5
     versions:
-      - version: 1.1.4
+      - version: 1.1.5
         path: skills/debugging
-        integrity: sha256-hXN2dAWdISrjtveHDVH1dsaAYP1xkSsexwbS5znRtSw=
+        integrity: sha256-STIkhFA5vsz2aE/A5Keh8K6pauLqhmu4qGPM3QDdKhU=
   - name: delivery-semantics
     description: "Precise end-to-end delivery and processing semantics: acknowledgement placement, loss and duplicate
       windows, Kafka transactions, visibility leases, ambiguous outcomes and external side effects. Use when reviewing
@@ -1040,11 +1040,11 @@ skills:
       - exactly-once
       - acknowledgement
       - duplicates
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/delivery-semantics
-        integrity: sha256-IB3aYoh2arQHi3LOB4LgekpFzk4G0pku+kF7Pgpy1GM=
+        integrity: sha256-/je3geyQEDKQvtHOXnxLauoiSpWjWAaR/HGG3K+/6TY=
   - name: deoptimization
     description: "Deoptimisation and recompilation on HotSpot: uncommon traps and their reason codes, the none /
       maybe_recompile / reinterpret / make_not_entrant / make_not_compilable actions, jdk.Deoptimization in JFR,
@@ -1064,11 +1064,11 @@ skills:
       - uncommon-trap
       - c2
       - jfr
-    latest: 2.1.5
+    latest: 2.1.6
     versions:
-      - version: 2.1.5
+      - version: 2.1.6
         path: skills/deoptimization
-        integrity: sha256-tEwNMwSlyyV9W2YTJ/vpBc5BnRv0lzzGEoCWMiAxZIc=
+        integrity: sha256-sJLqqNw7PpfSyQWqTbqhBTBsdp4yIlDtiYHuXwmRUUo=
   - name: distributed-aggregation-and-barriers
     description: "Correct and recoverable aggregation across workers: algebraic laws, duplicate attempts, numeric
       reproducibility, mergeable summaries, barriers, joins, skew, checkpointing and partial results. Use when totals
@@ -1083,11 +1083,11 @@ skills:
       - hyperloglog
       - distributed-join
       - java
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/distributed-aggregation-and-barriers
-        integrity: sha256-ngaJ7trSMQkUfgMC3JvDN2VdChkSspR6oagqkMOw2TA=
+        integrity: sha256-p54i/+tJNN/YH4prUn1XrJ8tlny1HZLoUC2j7Kws+nc=
   - name: distributed-failure-catalogue
     description: "Evidence-oriented recognition index for recurring distributed failure shapes: overload amplification, gray
       and asymmetric failure, split ownership, stale work, mixed versions, correlated faults, silent stagnation, missing
@@ -1118,11 +1118,11 @@ skills:
       - redis
       - redlock
       - concurrency
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/distributed-locks-and-leases
-        integrity: sha256-5okCWZkOBXcLX2uSshpfn4m56+sPODFP4OhjRlkk+oA=
+        integrity: sha256-i11owWPnNp3DZlGPCC24vgFxDNlDn3IqCNccZUgLQR0=
   - name: distributed-systems
     description: Triage and routing entry point for cross-process Java systems. Classifies design questions and production
       symptoms, establishes boundary and fault assumptions, then selects the specialist skill for delivery, consistency,
@@ -1135,11 +1135,11 @@ skills:
       - architecture
       - reliability
       - java
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/distributed-systems
-        integrity: sha256-yCBU9aqV2mdVTUCuJ7Fjo4m3c4vhlRquqzG0IEJeSOU=
+        integrity: sha256-EZn5LII4QlEdfHU+V6Jp+q8PdIFlNGDI0CrMv+6Lt+g=
   - name: distributed-systems-testing
     description: "Testing the failure behaviour a distributed system claims: injecting latency, errors, partitions and
       process death; verifying that timeouts, retries, breakers and fallbacks do what their configuration says; checking
@@ -1158,11 +1158,11 @@ skills:
       - resilience
       - reliability
       - idempotency
-    latest: 1.1.5
+    latest: 1.1.6
     versions:
-      - version: 1.1.5
+      - version: 1.1.6
         path: skills/distributed-systems-testing
-        integrity: sha256-fW5+g3OWdy4vZngye1/4Hzq9Fh5z7H32JNufU3sfoQA=
+        integrity: sha256-+YeFJRhr+JQzUHzFKS1R257cuO2WOxdHbHiSI4TmAMw=
   - name: distributed-tracing-design
     description: "Designing trace topology and semantics: selecting actionable span boundaries, stable operation names,
       kinds, status and attributes; modelling synchronous, asynchronous, messaging, batch, retry and long-running
@@ -1195,11 +1195,11 @@ skills:
       - distributed-transactions
       - orchestration
       - java
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/distributed-transactions-and-sagas
-        integrity: sha256-xisaLe4FPdT82C2TwQoK04wC/4XE82oQcJXCnARsaAk=
+        integrity: sha256-JnpqgI2SM6i6MwA9wRsC7wOlhVwuonhLib6Ks9hjjTc=
   - name: distribution-boundaries
     description: "Deciding whether a boundary should be a process boundary, and designing it when it must be: what
       distribution actually costs (latency, serialisation, partial failure, lost atomicity, independent deployment),
@@ -1218,11 +1218,11 @@ skills:
       - saga
       - outbox
       - boundaries
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/distribution-boundaries
-        integrity: sha256-B4X84qSG7/2Az8SsqeuhbaX3kz/TNKVgYgga6QTv9BM=
+        integrity: sha256-mxnZVez0SVI1YkXCkr3XwHCsJU0qdfACO4aEgA1oR6k=
   - name: domain-logic-organization
     description: Choosing where business rules live — Transaction Script, Domain Model or Table Module — from the shape of
       the logic rather than from convention, and recognising when the choice made no longer fits. Use when starting a
@@ -1327,11 +1327,11 @@ skills:
       - god-service
       - review
       - architecture
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/enterprise-architecture-smells
-        integrity: sha256-9DG6mlIVehL4PtUu5BcGIeqdnRMuzeYlj8ncCSiNwes=
+        integrity: sha256-gjYo/IH0U8rjO2dwniP8bI0YA1buSdB5U47NoKEPeUw=
   - name: enterprise-base-patterns
     description: The small structural patterns that hold an enterprise application together — Gateway, Mapper, Layer
       Supertype, Separated Interface, Registry, Special Case, Plugin and Service Stub — with the judgement about when
@@ -1350,11 +1350,11 @@ skills:
       - registry
       - special-case
       - service-stub
-    latest: 1.2.6
+    latest: 1.2.7
     versions:
-      - version: 1.2.6
+      - version: 1.2.7
         path: skills/enterprise-base-patterns
-        integrity: sha256-imbQjJ273TJ9LVlxXNgHvzwKBRomuBbiG5dnxtOnkQA=
+        integrity: sha256-bxoptNoYO3hz5oR+6+HFdnJRppS42EfpPs9bRhXizi4=
   - name: enterprise-transactions
     description: "Transaction boundaries as an architectural decision: where a transaction starts and ends, what isolation
       level actually buys, how propagation and rollback rules behave in practice, the costs of spanning a network call
@@ -1374,11 +1374,11 @@ skills:
       - jpa
       - spring
       - enterprise
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/enterprise-transactions
-        integrity: sha256-e/AX0q+tZadnwNX43CBwHDkoNjsWJA2zwyfIasa+sDQ=
+        integrity: sha256-DPwjsMXsEcHv7nEz98mpawFYKVkAvSR0I0F8K7veoJc=
   - name: epsilon-and-shenandoah-internals
     description: Epsilon as a measurement instrument (isolating allocation cost, failing fast against an allocation budget,
       sizing from time-to-OOM) and Shenandoah internals (the load reference barrier, the concurrent phase sequence,
@@ -1419,11 +1419,11 @@ skills:
       - connection-graph
       - allocation
       - c2
-    latest: 2.0.5
+    latest: 2.0.6
     versions:
-      - version: 2.0.5
+      - version: 2.0.6
         path: skills/escape-analysis-internals
-        integrity: sha256-FtQ6AsJqD8AArrBjoFlV4learE8fwWAfbGRtYyagGTA=
+        integrity: sha256-AzQuMzbMPQ4m6ZdSyV/m3Tr3QVwVUnqk+ddjQ1DX3bM=
   - name: estimation-under-uncertainty
     description: "Producing a software estimate that carries its own uncertainty instead of hiding it: a range with explicit
       probability assumptions when supported, decomposition, PERT and the limits of summing task estimates, calibrating
@@ -1497,11 +1497,11 @@ skills:
       - scheduled
       - shutdown
       - rejection
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/executors-and-task-lifecycle
-        integrity: sha256-EZuT2bOEWk7AwFBhr67tnPFmgGkeErR1uaGuSvZyOCs=
+        integrity: sha256-ZCT6w8QxWDHno7c8gKzYHLhLCXVahPrWFimG+eFPgkc=
   - name: failure-models
     description: "Stating a system's fault model before designing against it: crash-stop, crash-recovery, omission, timing
       and Byzantine faults; partial failure and the third outcome of every remote call (unknown); gray failure and the
@@ -1886,11 +1886,11 @@ skills:
       - differential
       - async-profiler
       - analysis
-    latest: 1.4.4
+    latest: 1.4.5
     versions:
-      - version: 1.4.4
+      - version: 1.4.5
         path: skills/flame-graph-analysis
-        integrity: sha256-uPzJx91aJ5ITupTB6dq1xq6/9Ur7oMqAmGMnqihtMGI=
+        integrity: sha256-+dC3FzYaOyQu55iSRZFMcgz/1qdjAQtQEC4rA4TAL44=
   - name: forkjoinpool-and-work-stealing
     description: Design and diagnose ForkJoinPool workloads using work-stealing topology, task graphs, granularity,
       common-pool interference, managed blocking, compensation limits and approximate pool telemetry. Use when parallel
@@ -1952,11 +1952,11 @@ skills:
       - concurrent-marking
       - ihop
       - humongous
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/g1-concurrent-marking
-        integrity: sha256-JhliPgwZfbxrShRRt0D8FjpFomaFUZW7JnoNfUlZTAQ=
+        integrity: sha256-eNytf0/aPvHOGRqlQ+MpMWjAFHo7QYrNbZ2GT2yTR+4=
   - name: g1-internals
     description: "How G1 actually works: uniform regions and the ergonomic sizing formula, remembered sets and the card
       table with its write barrier, SATB and the pre-write barrier, the phases of an evacuation pause, humongous
@@ -1975,11 +1975,11 @@ skills:
       - remembered-set
       - humongous
       - satb
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/g1-internals
-        integrity: sha256-3WY6E4WyPXZYTASL4YZToldIDS5QK9oW0ru4qXk+ZJY=
+        integrity: sha256-20HXcYSl1p8xVNqWdp9IfoOWRYutMAhebj2e4m2Z5Mo=
   - name: g1-tuning-for-slo
     description: "Deriving G1 flag values from a latency SLO and proving they helped: what `MaxGCPauseMillis` actually
       controls, the young size bounds, IHOP and adaptive IHOP with an explicit safety margin, region size as the basis
@@ -1999,11 +1999,11 @@ skills:
       - slo
       - latency
       - ihop
-    latest: 2.1.5
+    latest: 2.1.6
     versions:
-      - version: 2.1.5
+      - version: 2.1.6
         path: skills/g1-tuning-for-slo
-        integrity: sha256-PyM6/lnLScsolOw74ubRtEqrFy01cjhRchxCEw3WVzM=
+        integrity: sha256-+MXKCkqDIjLWbsKzPuiKzM5rnA7NZxjLlAzbrODjsLg=
   - name: gc-fundamentals
     description: "How JVM garbage collectors work, as the mental model behind every GC diagnosis: the generational
       hypothesis and where it fails, mark-sweep versus mark-compact versus copying, how survivors, allocation and roots
@@ -2022,11 +2022,11 @@ skills:
       - safepoint
       - generational
       - barriers
-    latest: 1.4.4
+    latest: 1.4.5
     versions:
-      - version: 1.4.4
+      - version: 1.4.5
         path: skills/gc-fundamentals
-        integrity: sha256-PHO/rIL5MFDbgawrmYTVXx76hpJ1yuobK5we2Ffb+6g=
+        integrity: sha256-ud1Rgcs/op7IYIObklYbREifeRR8g5mf+iarDK+R9aA=
   - name: gc-log-analysis
     description: "Configuring and reading JVM unified GC logs: the -Xlog:gc* baseline with decorators and rotation, the
       cause field, the before->after->capacity triple and headroom, pause distribution, Eden-refill and
@@ -2114,11 +2114,11 @@ skills:
       - bridge
       - composition
       - backends
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/gof-bridge
-        integrity: sha256-vaLr1qQAGxo1KB4c+IPIULys/HoRHmjKtAOP0NxaMok=
+        integrity: sha256-Cbn+TAZzilTO0MIU8vl+ZdFjNlcSbwjh2doXp/E/Yuk=
   - name: gof-builder
     description: "Builder in modern Java: distinguish the original GoF separation of construction process from
       representation from the Effective Java fluent value builder. Covers selection signals rather than parameter-count
@@ -2156,11 +2156,11 @@ skills:
       - chain
       - pipeline
       - filters
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/gof-chain-of-responsibility
-        integrity: sha256-D/5L6OkFVCpOEHh37PuaAKxZtZHHOhIDxRUeDXSnoxI=
+        integrity: sha256-HWPPWxaMJAgppZzXxNQSahwA27fmSFpe/fq+ZbFFHu0=
   - name: gof-command
     description: "Command in modern Java: turning an invocation into an object so it can be queued, logged, scheduled,
       retried or undone — and the distinction from an event, which is a fact rather than a request. Covers when reifying
@@ -2202,11 +2202,11 @@ skills:
       - composite
       - trees
       - recursion
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/gof-composite
-        integrity: sha256-fya4A1a/5m9u0mY1FNufRWsgBXeCnmndgL70GvSmqc4=
+        integrity: sha256-GgFWNl6UX4VlCmxVrAbFnOw8vuxrH7sYP+2WqGcUl0g=
   - name: gof-decorator
     description: "Decorator in modern Java: wrapping an object in something of its own interface to add behaviour,
       stackably, at runtime — and the fact that the stacking order changes the semantics. Covers the ordering of retry,
@@ -2269,11 +2269,11 @@ skills:
       - factory-method
       - supplier
       - java
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/gof-factory-method
-        integrity: sha256-LkRTp7r2n7wZEPUX9czgpn0tBORurhyHLLaurPrPyW0=
+        integrity: sha256-NgvBycPJHzSc8U8qu0+hU4Urs7Wu9lYvXqGIE4kv4o8=
   - name: gof-flyweight
     description: "Flyweight in modern Java: sharing one immutable instance across many logical occurrences to reduce
       retained memory, with benefits dependent on duplicate lifetimes and lookup cost. Covers the intrinsic/extrinsic
@@ -2357,11 +2357,11 @@ skills:
       - mediator
       - orchestration
       - coordination
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/gof-mediator
-        integrity: sha256-h6h4FCr6NxgzxFiwhSyFuW1+vlJ9fGsm9BwHTJcEZKc=
+        integrity: sha256-tYjjVBntQlOMI6G1BUgXf4VQS5DTRc7UMlUJRLfSd2k=
   - name: gof-memento
     description: "Memento in modern Java: capturing an object's state so it can be restored later, without exposing that
       state to whoever holds the capture. Covers the encapsulation techniques Java offers, why immutable state can be
@@ -2397,11 +2397,11 @@ skills:
       - observer
       - events
       - listeners
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/gof-observer
-        integrity: sha256-b+EXEcEnVdRzM1IekdcTpb7Q32fhTcaK6FiRpLJ8KYc=
+        integrity: sha256-bptXaaS1AG9zjOxpKPK8gg9EyNX+iHanPAk4C4f93Ek=
   - name: gof-pattern-antipatterns
     description: "Detecting and removing design-pattern misuse: abstractions that trace to no requirement, patterns chosen
       because a name sounded right, and the specific failure each overused pattern produces. Covers the detectable
@@ -2488,11 +2488,11 @@ skills:
       - trade-offs
       - java
       - abstraction
-    latest: 1.3.4
+    latest: 1.3.5
     versions:
-      - version: 1.3.4
+      - version: 1.3.5
         path: skills/gof-pattern-thinking
-        integrity: sha256-lN/6dHcseweB+RAIiTiyjqZVWJxct0U9Es1llVnNcoY=
+        integrity: sha256-VWzQz4fuXlBODDP1abe9d4nZl7SZtOgkn6m4O8qk3XU=
   - name: gof-patterns-and-distribution
     description: What happens to a Gang-of-Four pattern when the collaboration crosses a process boundary, and which
       additional architectural contracts it may require. Covers process-local, boundary, interaction and algorithm
@@ -2556,11 +2556,11 @@ skills:
       - clone
       - copying
       - immutability
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/gof-prototype
-        integrity: sha256-JytOKThZfCR2DXOIS9lGifsN3eN2OW//yj9sWiSnXLc=
+        integrity: sha256-wTa4dJecfc5zU6/JWI7cWaG0GDHDD5xdWpxrJMu1Sxc=
   - name: gof-proxy
     description: "Proxy in modern Java: a stand-in that controls access to another object behind that object's own interface
       — virtual (lazy), remote, protection and caching variants. Covers the central danger of making a network call look
@@ -2579,11 +2579,11 @@ skills:
       - proxy
       - lazy-loading
       - aop
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/gof-proxy
-        integrity: sha256-QVqtPn/QjZ/NFiM5nZZdooxcrrbjFYsiF7/yr1KKFUE=
+        integrity: sha256-CsyUasVmJ6f2bqmGXSrfF8IyW+u6ZGCdhDaXQZyB9Xw=
   - name: gof-singleton
     description: "Singleton in modern Java, treated as a high-risk pattern: it conflates \"one instance\" with \"reachable
       from anywhere\", which must be justified separately. Covers why dependency injection gives uniqueness as a
@@ -2602,11 +2602,11 @@ skills:
       - singleton
       - global-state
       - concurrency
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/gof-singleton
-        integrity: sha256-H7yXgrdrn66c6al/upAjg/wSD7B82Q/IfptL0XZNpOU=
+        integrity: sha256-jmcdL4djXpxkHitUgqrty+EAetFjciSDdV9ElIGWkGs=
   - name: gof-state
     description: "State in modern Java: making an object's behaviour depend on an explicit state, with the transitions
       themselves modelled rather than implied by scattered flags. Covers the intent difference from Strategy, where
@@ -2631,16 +2631,15 @@ skills:
         path: skills/gof-state
         integrity: sha256-qGuo8BYWsF2ywBbPh9D4CQTW5xuse0q3ni8Oa11KmEk=
   - name: gof-strategy
-    description: "Strategy in modern Java, separated into three things that are usually conflated: the design concept (an
-      algorithm varies), the classical class hierarchy, and the lambda or functional interface that expresses it today.
-      Covers when a function value is enough and when a named type earns its keep, selecting a strategy by key instead
-      of an if-else chain, the trap of strategies that differ only in constants and may be configuration, how shared
-      state changes concurrency obligations, and the contract test implementations can share. Use when an algorithm must
-      vary at runtime, when a switch over a type code keeps growing, when a class hierarchy exists whose members are
-      one-line methods, or when strategy classes differ only in a rate or a threshold. Does not cover lifecycle-governed
-      legal operations and transitions (gof-state), separating an abstraction from independently evolving
-      implementations (gof-bridge), an algorithm skeleton with varying steps (gof-template-method), or
-      subclass-controlled creation hooks (gof-factory-method)."
+    description: "Strategy in Java: distinguish the design concept (an algorithm varies), a class hierarchy, and a lambda or
+      functional interface. Covers when a function value is enough and when a named type earns its keep, selecting a
+      strategy by key instead of an if-else chain, the trap of strategies that differ only in constants and may be
+      configuration, how shared state changes concurrency obligations, and the contract test implementations can share.
+      Use when an algorithm must vary at runtime, when a switch over a type code keeps growing, when a class hierarchy
+      exists whose members are one-line methods, or when strategy classes differ only in a rate or a threshold. Does not
+      cover lifecycle-governed legal operations and transitions (gof-state), separating an abstraction from
+      independently evolving implementations (gof-bridge), an algorithm skeleton with varying steps
+      (gof-template-method), or subclass-controlled creation hooks (gof-factory-method)."
     keywords:
       - design-patterns
       - gof
@@ -2648,11 +2647,11 @@ skills:
       - strategy
       - lambda
       - selection
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/gof-strategy
-        integrity: sha256-Ps+q+eTG+iSTGwHIVUIsjrVXeXRLfMsBZgtDly+ygJI=
+        integrity: sha256-dpOX9P7zaK3Z4QKlzd470G40Tb86e2N9yRF4S0v6P/E=
   - name: gof-template-method
     description: "Template Method in modern Java: fixing an algorithm's skeleton while named steps vary, and the inheritance
       coupling that often makes composition preferable. Covers when final protects the sequence, controlled overriding,
@@ -2717,11 +2716,11 @@ skills:
       - jvmci
       - libgraal
       - escape-analysis
-    latest: 2.1.5
+    latest: 2.1.6
     versions:
-      - version: 2.1.5
+      - version: 2.1.6
         path: skills/graalvm-jit
-        integrity: sha256-OLt4TWGvnialEdifJ/hmaSzkvGaMv7eutuGV3lvtFi0=
+        integrity: sha256-Hw+Cm5r2eY2RIz6a55gRxY2ZiX9BrrLaEOTMbWv+SDQ=
   - name: graalvm-native-image
     description: "GraalVM Native Image: closed-world reachability, dynamic-feature metadata, class initialization and
       image-heap state, CPU targeting, GC and PGO choices, observability, and fair comparison with HotSpot. Use when
@@ -2737,11 +2736,11 @@ skills:
       - startup
       - reflection
       - pgo
-    latest: 2.0.5
+    latest: 2.0.6
     versions:
-      - version: 2.0.5
+      - version: 2.0.6
         path: skills/graalvm-native-image
-        integrity: sha256-KAe8xeWrw8SnA7cEI0h1A+f8aO+BrphZtmnDosPNg+Q=
+        integrity: sha256-M2pZ9yWMw4h8bZ1YL5Qjd9sAjPfE5Lo9twKmyRFGyME=
   - name: grpc-http2-service-mesh-performance
     description: Diagnosing and designing the performance of gRPC and HTTP/2 communication paths, including channel,
       connection and stream topology, flow control, serialization, Netty event loops, TLS connection churn and
@@ -2756,11 +2755,11 @@ skills:
       - netty
       - tls
       - performance
-    latest: 1.0.5
+    latest: 1.0.6
     versions:
-      - version: 1.0.5
+      - version: 1.0.6
         path: skills/grpc-http2-service-mesh-performance
-        integrity: sha256-dwuVcFxoXpErSRVbcxkS0oSeSPrnlBJ8plyapWazK5w=
+        integrity: sha256-NgCff5YRo7orw6HOvbAwesSMuobGC07dtjC/Kc+DZLM=
   - name: heap-dump-analysis
     description: "Taking and analysing a JVM heap dump: capturing without making the incident worse, dominator tree versus
       shallow and retained size, path to GC roots excluding weak references, Eclipse MAT and OQL, comparing two dumps,
@@ -2779,11 +2778,11 @@ skills:
       - oql
       - retained-heap
       - jvm
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/heap-dump-analysis
-        integrity: sha256-rT9SU7JqCZCSs1KrS82dWPlRQbUfy8Yht1lLOmD3pXg=
+        integrity: sha256-33XO0pSbuxQVsmr/LOvH5WYLZ3igicXeESv181x+I4M=
   - name: hot-partitions-and-rebalancing
     description: "Repairing a partitioned system whose distribution has failed in production: balanced key placement does
       not imply balanced traffic, so one celebrity key or one large tenant saturates a shard while the map is correct.
@@ -2825,11 +2824,11 @@ skills:
       - java
       - sealed-types
       - design
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/humble-objects-and-functional-core
-        integrity: sha256-DjHeZzfVB6AV3x2t4n9llIbSHLuWoa3ecOJzFXBFejE=
+        integrity: sha256-m7DrmOTjOR42a38vhVN7WxQpbqyTJHR2T6Se1Fq7enU=
   - name: idempotency
     description: "Making an operation safe to apply more than once: natural idempotency versus an idempotency key plus
       durable operation state; choosing and scoping the key, distinguishing stable message identity from delivery tags;
@@ -2846,11 +2845,11 @@ skills:
       - retries
       - messaging
       - reliability
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/idempotency
-        integrity: sha256-Up4oD7CHDAJIyezfdR4BrZXkkl+ZLvTRKG6uR6u1Hv8=
+        integrity: sha256-OhbOsm1S19CPMDRgbvLrkajFZZ0CfMt7QYLjE2Ow7NU=
   - name: incident-evidence-capture
     description: "Preserving decision-grade JVM incident evidence before remediation destroys it: setting an explicit
       recovery/evidence budget, selecting representative and control instances, copying existing telemetry first,
@@ -2889,11 +2888,11 @@ skills:
       - discriminator
       - jpa
       - schema-evolution
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/inheritance-mapping-strategies
-        integrity: sha256-xA5ELa2DmEKLGRee5YnCfdIzfUFjsB8xpf6ulexVxT4=
+        integrity: sha256-9vzhbBB0+QQoZ1vuGFGiW5xy9jBfOKahQRtRpGUEqqE=
   - name: io-uring-and-zero-copy
     description: "Reducing the cost of moving bytes through a JVM process: sendfile and FileChannel.transferTo, mmap and
       MappedByteBuffer, direct versus heap buffers at the syscall boundary, io_uring's submission and completion model
@@ -2911,11 +2910,11 @@ skills:
       - netty
       - nio
       - syscalls
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/io-uring-and-zero-copy
-        integrity: sha256-tNv1nJwP+bbc+IbmnjM6wfSzWDzf57b+IfvyeuKItFE=
+        integrity: sha256-5KoJSF+B7MRK6I2UeCSRmH/3JUQDDZQ/ydZ0GYCUNa0=
   - name: java-annotations
     description: "Annotations as metadata that only means something if code reads it: retention policies and what each one
       costs, targets and where an annotation on a record component actually lands, @Inherited and its limits, marker
@@ -2979,11 +2978,11 @@ skills:
       - secrets
       - cryptography
       - owasp
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/java-application-security-basics
-        integrity: sha256-VdB3ESTXbg8HpZ8LBQrrAnvTwFOZ55EjXtMVPI4y89o=
+        integrity: sha256-5LCCH2z3lCp/A1etzKry6UWqEFVQhkB6k41cLmTLUBg=
   - name: java-build-and-dependencies
     description: Diagnose and repair Maven or Gradle builds when a managed dependency is missing, a transitive version wins
       unexpectedly, compilation and runtime classpaths differ, or the launcher JDK, toolchain and release target
@@ -3118,11 +3117,11 @@ skills:
       - daylight-saving
       - clock
       - jdbc
-    latest: 1.0.1
+    latest: 1.0.2
     versions:
-      - version: 1.0.1
+      - version: 1.0.2
         path: skills/java-date-and-time
-        integrity: sha256-Q0p/2zUCk1SwPLBmAHrB7RCMLkrnXp/4oTv6emURc04=
+        integrity: sha256-oyVdyNep4XEfDnqwXly4p1kzlm5qS9mWDRj38ozy6BE=
   - name: java-ddd
     description: Implement or review a Java DDD domain layer using the ddd-example domain module as the sole technical
       reference. Use when a capability spans aggregate organization, Entity, AggregateRoot, ValueObject, Identifier,
@@ -3286,11 +3285,11 @@ skills:
       - fail-fast
       - trust-boundaries
       - assertions
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/java-defensive-programming
-        integrity: sha256-/GHEnxmADDELfHIybdkNJj18SNXET9BXo0YChGsrmRA=
+        integrity: sha256-PA8Z82slmXNDM9DbpXsAawD+6FLKqoVgbbyegMM7iFw=
   - name: java-dependency-inversion
     description: "Dependency direction in Java: policy versus mechanism, ports and adapters, constructor injection as plain
       Java, factories, composition roots, and JPMS module edges as physical enforcement. Use when deciding whether to
@@ -3306,11 +3305,11 @@ skills:
       - jpms
       - architecture
       - testability
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/java-dependency-inversion
-        integrity: sha256-TCXTsn+DYIcBU++kkt8ZVFekemkLi20aaW/lCzz3Veg=
+        integrity: sha256-evnEVhG+vxu3HVIg7HJ6XpH8NjeiXr5cZZpm8feF40s=
   - name: java-design-by-contract
     description: "Contracts as the semantics of a Java API, without a contract framework: preconditions, postconditions and
       invariants defined precisely and mapped to Java 25 mechanisms — constructor and compact-constructor validation,
@@ -3328,11 +3327,11 @@ skills:
       - liskov
       - behavioural-subtyping
       - javadoc
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/java-design-by-contract
-        integrity: sha256-28VLoa8mjjhEboK1Fmubcmk60mRQtHCXWfqhqUgUZm0=
+        integrity: sha256-sblZboZqaRTvRghf1GSzYMJwpW92OPLhA96nCHlskAw=
   - name: java-dry-kiss-yagni
     description: "The economics of duplication and abstraction in Java: knowledge duplication versus incidental (textual)
       duplication, what a shared abstraction costs, the wrong-abstraction failure mode, premature abstraction and
@@ -3392,11 +3391,11 @@ skills:
       - checked-exceptions
       - result-types
       - retry
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/java-exception-design
-        integrity: sha256-xX+LihdInlnNwJ28x511hbu0Krlxgn5tXQsoFmSWyv4=
+        integrity: sha256-eYLEsNh2YwLbC3TFHYV/rodbE5wn5FtgfO29xlRnJRs=
   - name: java-fluent-apis
     description: "Fluent interfaces and builders as API decisions: when a builder pays for itself versus a record,
       constructor or static factory; staged builders and their compatibility cost; immutable wither-style APIs; and the
@@ -3520,11 +3519,11 @@ skills:
       - dependency-breaking
       - feathers
       - testability
-    latest: 1.1.5
+    latest: 1.1.6
     versions:
-      - version: 1.1.5
+      - version: 1.1.6
         path: skills/java-legacy-code-testing
-        integrity: sha256-08opmkfI/UMCSuzyCbxiefYk92nCnFnIBPPhDlquRM4=
+        integrity: sha256-6ujfxqt7cTrlUSqIPxq+tZOobrSA7/nCDmEU6jJYU3I=
   - name: java-memory-model
     description: Proving inter-thread visibility, ordering and atomicity under the Java Memory Model. Covers
       actions/executions, synchronization order, synchronizes-with and happens-before, data races, sequential
@@ -3629,11 +3628,11 @@ skills:
       - comparator
       - tostring
       - clone
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/java-object-contracts
-        integrity: sha256-t9yDpk1Uy9L0SRjLCevS03npMJ/Z4+28tFK1CsdgHXs=
+        integrity: sha256-qhrXQn8SP0/srhq/Oesh7AAGD9EoDvmqsiZ+gPQlBu8=
   - name: java-optional
     description: "Optional as designed: a return type for \"no result is a normal outcome\". Covers orElse versus orElseGet
       (eager versus lazy), orElseThrow over get, map/flatMap/filter chains versus a plain conditional, or(),
@@ -3696,11 +3695,11 @@ skills:
       - binary-compatibility
       - sealed-types
       - records
-    latest: 1.4.5
+    latest: 1.4.6
     versions:
-      - version: 1.4.5
+      - version: 1.4.6
         path: skills/java-refactoring
-        integrity: sha256-mu+OS+dbmUyRauyCo+zXDkxZQo9c/nR3c29v2rR8oYs=
+        integrity: sha256-6bhE5oOwcezVf5KkiNVtakLtlBGQuzYtkD4wZNyGpG0=
   - name: java-reference-types-and-leaks
     description: "Reachability-driven memory in Java: strong/soft/weak/phantom contracts and notification limits,
       WeakHashMap and its value-holds-key trap, explicit Cleaner cleanup versus automatic fallback, finalization
@@ -3985,11 +3984,11 @@ skills:
       - compatibility
       - encapsulation
       - lts
-    latest: 1.2.6
+    latest: 1.2.7
     versions:
-      - version: 1.2.6
+      - version: 1.2.7
         path: skills/jdk-upgrade-impact
-        integrity: sha256-6+cZ5SXBAgr3+cwVDZOxwm4BWHllV45WW4Bh4+zJigY=
+        integrity: sha256-QNsTNZXoahNrt/Q0c0y9NqVnBQR7z16dubWsnYDcnDo=
   - name: jfr-advanced
     description: "Engineering JDK Flight Recorder evidence beyond stock settings: discovering event schemas and settings on
       the target build, designing threshold/period/throttle/stack trade-offs, composing and validating JFC
@@ -4006,11 +4005,11 @@ skills:
       - recordingstream
       - profiling
       - jvm
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/jfr-advanced
-        integrity: sha256-eGMoTcNf2h8InvfLmjfELZZhEbso/ri2D9NINCmumxQ=
+        integrity: sha256-mfAE73BoI1xU0I3/Ct6eT8QwCGRUE22XYGmS6/fnsxg=
   - name: jfr-and-async-profiler
     description: "Selecting the least-perturbing JVM evidence source that matches the question: JFR events and timeline
       versus async-profiler sampling, CPU versus elapsed/off-CPU, allocation versus retention, lock versus queue/I/O,
@@ -4026,11 +4025,11 @@ skills:
       - async-profiler
       - sampling
       - observability
-    latest: 1.4.4
+    latest: 1.4.5
     versions:
-      - version: 1.4.4
+      - version: 1.4.5
         path: skills/jfr-and-async-profiler
-        integrity: sha256-rHNBsIz3YrjQS1cjOdFqbFJM+5jAXBV1KISpTlTBCsA=
+        integrity: sha256-qyS6Sq8Pfk30h5NItkL7ktPKRTTPme5dh3cL0+GHfhU=
   - name: jhsdb-and-core-dumps
     description: "Post-mortem inspection of a dead or hung JVM: reading hs_err, producing a usable core dump, the jhsdb
       modes (jstack, jmap, jinfo, clhsdb, hsdb) against a core or a live process, and the build and symbol requirements
@@ -4071,11 +4070,11 @@ skills:
       - c2
       - warmup
       - code-cache
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/jit-compilation
-        integrity: sha256-nlbZ2VUsqqgf0rku+PdOwDDW1bOp9sHCf+au/vl6xu4=
+        integrity: sha256-rZU+Pn+PWwR6MMiHlLmiS2kiQLYyqMjY50bvf7DvuG4=
   - name: jit-inlining-and-escape-analysis
     description: "Inlining and escape analysis in C2: inlining as the multiplier, scalar replacement versus \"stack
       allocation\", flow-insensitivity, turning a PrintInlining verdict into a code change, and measuring with
@@ -4095,11 +4094,11 @@ skills:
       - escape-analysis
       - allocation
       - c2
-    latest: 2.1.4
+    latest: 2.1.5
     versions:
-      - version: 2.1.4
+      - version: 2.1.5
         path: skills/jit-inlining-and-escape-analysis
-        integrity: sha256-i1+SuGV49J30OhjnZa5KYVev71LPXsi2jujh77Jccj8=
+        integrity: sha256-oUEc/lFs+9IjuRMoKrd8AZXSLTxifZGaSXFzYJpfnso=
   - name: jmh-advanced
     description: "Designing advanced JMH experiments: shared and asymmetric state topologies, groups, parameter matrices,
       auxiliary counters, fixture arbitration, fork/JVM controls, profilers, hardware counters, annotated assembly,
@@ -4115,11 +4114,11 @@ skills:
       - benchmark-variance
       - jvm
       - performance
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/jmh-advanced
-        integrity: sha256-8oWkC4EOYn1BIa5M0ILeydrn4EOrm+OSXZiz27NWiGU=
+        integrity: sha256-zU4q/HwAZkYyIxLXbYKq1Ewy6pyppy5wOEXN1a8F/04=
   - name: jmh-microbenchmarks
     description: Designing and auditing JVM microbenchmarks whose workload, observation boundary, compiler context, state
       topology, lifecycle, units, and statistical comparison match the engineering question. Covers dead-code
@@ -4159,11 +4158,11 @@ skills:
       - ffm
       - downcall
       - pinning
-    latest: 1.3.4
+    latest: 1.3.5
     versions:
-      - version: 1.3.4
+      - version: 1.3.5
         path: skills/jni-and-ffm
-        integrity: sha256-+0LF2oUozkhyPvyHQuEhqNeSglZqT07YASeUwhZFauQ=
+        integrity: sha256-smzUuH69/mOpC6/Sw0qkOcvMRZlhzR3bsaxfMc7yKgA=
   - name: jvm-bytecode
     description: "Reading and reasoning about JVM bytecode: javap -c -p -v, operand stack and local slots, the constant pool
       and resolution timing, descriptors versus Signature, the invoke* family with invokedynamic and inline caching,
@@ -4183,11 +4182,11 @@ skills:
       - invokedynamic
       - verifier
       - class-file
-    latest: 2.1.6
+    latest: 2.1.7
     versions:
-      - version: 2.1.6
+      - version: 2.1.7
         path: skills/jvm-bytecode
-        integrity: sha256-IR9I8rCNeSTcsMZLPOgdVOEYUdkEy8ug2cMD+7smqG8=
+        integrity: sha256-MiqM4WvFNPankTXhSEKx93uVzq6RtFuR7BlYJNV/NZQ=
   - name: jvm-class-loading
     description: "Class loading, class identity and classloader leaks: parent-first delegation, {defining loader, binary
       name} identity, loading versus linking versus initialisation, Metaspace retention, and CDS/AOT cache for startup.
@@ -4206,11 +4205,11 @@ skills:
       - class-loading
       - cds
       - aot
-    latest: 1.4.4
+    latest: 1.4.5
     versions:
-      - version: 1.4.4
+      - version: 1.4.5
         path: skills/jvm-class-loading
-        integrity: sha256-/E8hqW/DE98Zq/QFMyVbm6AxTfj/JzQC1yR0EQFCVvY=
+        integrity: sha256-Ng6rl3Ekk+PNXxbuLnXcqRhW3ueMq4b+E4dMVuA6dro=
   - name: jvm-gc-tuning
     description: Deciding whether GC is the actual bottleneck, then choosing a collector and sizing the heap. Use when GC
       pauses appear on the critical path of a latency profile, when full collections show up, when the heap grows toward
@@ -4227,11 +4226,11 @@ skills:
       - garbage-collection
       - tuning
       - heap-sizing
-    latest: 2.5.4
+    latest: 2.5.5
     versions:
-      - version: 2.5.4
+      - version: 2.5.5
         path: skills/jvm-gc-tuning
-        integrity: sha256-HVA0PS98CtztUbgnCdCLiZrbqoCutXlS5Fc/3RpgdQg=
+        integrity: sha256-C1OVEbo+yeuXhhfkhZLSAGyznEKCn2965RJAXdavOlc=
   - name: jvm-memory-regions
     description: The major memory-accounting domains of a JVM process — heap, Metaspace/class space, code cache, thread
       stacks, direct/native/JVM-internal memory and mapped/file-backed pages — and how to budget them against a
@@ -4249,11 +4248,11 @@ skills:
       - code-cache
       - container
       - nmt
-    latest: 1.6.6
+    latest: 1.6.7
     versions:
-      - version: 1.6.6
+      - version: 1.6.7
         path: skills/jvm-memory-regions
-        integrity: sha256-Q3hwV4RXmLDAYwY5x5wG7ZiXti29bazI9iM8PzXQoNI=
+        integrity: sha256-08Je4SbcplS+kHHyjYzyJRExXN3/2vjT+jO5WXjsy38=
   - name: jvm-ml-inference
     description: "Engineering CPU and accelerator-backed ML inference from JVM applications: choosing in-process versus
       remote serving, bounding native sessions and predictors, coordinating engine and request parallelism, batching
@@ -4335,11 +4334,11 @@ skills:
       - rolling-update
       - spring-boot
       - availability
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/kubernetes-service-lifecycle
-        integrity: sha256-hMAhaSip+qFgg5j7UGLqyPvOyuOF457vHg9JsMwhWgc=
+        integrity: sha256-gKvO8LWkGyivTZTBZmZNIG5JD2eKSa0Ld+LJXGHoXD0=
   - name: latency-statistics
     description: "The statistics of latency measurement: estimands, means and quantiles, histogram aggregation, uncertainty,
       censoring, dependence, and coordinated omission. Use when an SLO or dashboard reports mean latency, when p99
@@ -4356,11 +4355,11 @@ skills:
       - histogram
       - hdrhistogram
       - statistics
-    latest: 1.4.6
+    latest: 1.4.7
     versions:
-      - version: 1.4.6
+      - version: 1.4.7
         path: skills/latency-statistics
-        integrity: sha256-rc4vzvGhYobiRp5ygTb2reKsFTdkMTFP+prOF+YdXr4=
+        integrity: sha256-3dklay5hkhcWabScZWBe5hNNN0iBlb3wPyfeFee9Io0=
   - name: layering-and-boundaries
     description: "Deciding where an enterprise application's boundaries go and which direction dependencies cross them: the
       classical presentation / domain / data-source split, the styles that reorganise it (hexagonal, clean, modular
@@ -4551,11 +4550,11 @@ skills:
       - aba
       - longadder
       - disruptor
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/lock-free-patterns
-        integrity: sha256-6tJwbltUlooujLpXpExhQBr2FiWTca1cBmNR0QVdcxo=
+        integrity: sha256-FcMT0ALr5uq0YBHoUEsHdKV3r2OcEX4MsqTof8o8jv0=
   - name: lock-inflation
     description: Diagnosing and engineering Java intrinsic-monitor contention across fast and inflated monitor states
       without freezing one HotSpot release's internals. Covers ownership, recursion, wait sets, entry queues,
@@ -4570,11 +4569,11 @@ skills:
       - contention
       - jfr
       - locking
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/lock-inflation
-        integrity: sha256-DZRDZlukkCBfWv8FmqtVXRn27h6tRxUfQI1AlQ04zTc=
+        integrity: sha256-3vXHB6k74T3nxP/AP1sgf9T/zEOT2s/jYaa6VoHgs1s=
   - name: low-latency-jvm
     description: "Designing and validating JVM systems whose primary objective is bounded jitter rather than low average
       latency: latency-distribution budgets, allocation strategy, GC choice, warm-up and deoptimization, CPU/NUMA
@@ -4635,11 +4634,11 @@ skills:
       - code-generation
       - schema-drift
       - jpa
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/metadata-mapping
-        integrity: sha256-yjgWHKnkVag2qrL8LVut8VxgFMjFTPJej0Lwqj4sBYk=
+        integrity: sha256-/5tpAdj4A3WOUek2JTkIlyqAKCPISvwOfjqaCnHloFI=
   - name: metaspace-internals
     description: "Metaspace internals on JDK 16+: chunk and arena allocation per ClassLoaderData, the compressed class space
       and its separately configured reservation/limit, chunk waste and fragmentation, when memory is actually returned
@@ -4679,11 +4678,11 @@ skills:
       - prometheus
       - red
       - use
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/metrics-and-cardinality
-        integrity: sha256-QK681tWvOVF8RFwzBpifK0JaQwwkswl5qj+PpszdGKo=
+        integrity: sha256-eCus5/X1E0nHc+W0mBfFUFntP/pavl7bbQdlWjBTcLs=
   - name: microservices-architecture
     description: Coordinate interdependent architecture decisions when a microservices initiative spans domain, data,
       interaction and operation, or specialist proposals conflict. Build an evidence-backed decision map with owners,
@@ -4783,11 +4782,11 @@ skills:
       - jol
       - compact-object-headers
       - data-structures
-    latest: 1.4.5
+    latest: 1.4.6
     versions:
-      - version: 1.4.5
+      - version: 1.4.6
         path: skills/object-layout-and-footprint
-        integrity: sha256-5gqLmLKA9DY6x2e1iiiCtHP2AI1OqLf4ooZZShcZaQs=
+        integrity: sha256-MUWAC8LrUxlamNjmMFZ1ZNoM2BkIAnEtjwyqLGxPkDk=
   - name: off-heap-memory
     description: "Memory outside the Java heap: direct `ByteBuffer` and its Cleaner-driven release, `MemorySegment` and
       `Arena` in the FFM API, lifetime and thread confinement, when off-heap actually pays, and diagnosing native growth
@@ -4806,11 +4805,11 @@ skills:
       - arena
       - directbytebuffer
       - native-memory
-    latest: 1.3.4
+    latest: 1.3.5
     versions:
-      - version: 1.3.4
+      - version: 1.3.5
         path: skills/off-heap-memory
-        integrity: sha256-ENoUzNXDAa2b3Aq3fI1hDTI1zoCF/14m2oBqMJcuXRc=
+        integrity: sha256-kSGG8vTHqgbEL3uEkjmxvi+YZIYtHrt/HRZpLcq10nA=
   - name: offline-concurrency-control
     description: "Protecting data from concurrent edits that span more than one transaction: optimistic offline lock,
       pessimistic offline lock, coarse-grained locking at the aggregate, and implicit locking applied by the framework.
@@ -4886,11 +4885,11 @@ skills:
       - hibernate
       - jpa
       - n-plus-one
-    latest: 1.3.5
+    latest: 1.3.6
     versions:
-      - version: 1.3.5
+      - version: 1.3.6
         path: skills/orm-behavioral-patterns
-        integrity: sha256-pnUz+tKjVW8YhmVNqLA+tXW5m+glarEcVVZPKGr0UVo=
+        integrity: sha256-n9oEY+aNu9pzjTHjGGUlYMUMqXTr1tg8tkswi9g65VQ=
   - name: orm-fetch-and-batching-performance
     description: "Making JPA and Hibernate stop issuing the statements you did not ask for, and making the ones they do
       issue cheap: statement amplification, N+1 from an association and from a collection, join fetch versus entity
@@ -4910,11 +4909,11 @@ skills:
       - batching
       - performance
       - java
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/orm-fetch-and-batching-performance
-        integrity: sha256-LyXOosquru5F+phMwkC9xUWHdy0k1eXQne1tXjrUK6s=
+        integrity: sha256-s1pXsm+h9wfkH+T0OD88rSnKC/pzIx7OR5Igft8p2lE=
   - name: orm-structural-mapping
     description: "Mapping the structure of an object model onto tables: Identity Field, Foreign Key Mapping, Association
       Table Mapping, Dependent Mapping, Embedded Value and Serialized LOB. Use when choosing an identifier strategy or
@@ -4973,11 +4972,11 @@ skills:
       - sealed-types
       - virtual-threads
       - patterns
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/patterns-and-modern-frameworks
-        integrity: sha256-03+veGqp1JIx4K/t2cibRXr9njhCjtduhAocX5TmlTc=
+        integrity: sha256-yYrYRtdoRp5SIWiIgtbhDAXHM5Y8zuEIgXA2BQvX+DA=
   - name: pause-attribution
     description: "Attributing an observed production pause to a layer: decomposing it across time-to-safepoint, safepoint
       operation, cleanup and host effects, correlating the GC log, the safepoint log, JFR and OS signals by timestamp,
@@ -4995,11 +4994,11 @@ skills:
       - latency
       - jfr
       - pause
-    latest: 1.4.5
+    latest: 1.4.6
     versions:
-      - version: 1.4.5
+      - version: 1.4.6
         path: skills/pause-attribution
-        integrity: sha256-8HAayqR+rzbvcRDXieseWXtrTcD53XszXnOfOUEUyt8=
+        integrity: sha256-gOxEjRXWnNw/8HNR1zDW5zUFVENTTKK+nMK7hMFsUl8=
   - name: performance-engineering-program
     description: Establishing an organization-wide performance engineering program through measurable maturity evidence,
       service ownership, SLO and baseline adoption, regression gates, incident learning and a rotating champion model.
@@ -5053,11 +5052,11 @@ skills:
       - amdahl
       - slo
       - diagnosis
-    latest: 1.4.6
+    latest: 1.4.7
     versions:
-      - version: 1.4.6
+      - version: 1.4.7
         path: skills/performance-methodology
-        integrity: sha256-IRCvUfX9a7+j+1x4+TSaqbqc1Pvq5btJveWOOkJWU7A=
+        integrity: sha256-NqUpUjWOv7/efJ1ZLqFda4EtCk8/6H7I+FGDwBLmh5M=
   - name: performance-regression-ci
     description: "Designing trustworthy performance-regression gates: defining the decision and smallest important
       regression, preserving independent experimental units, calibrating noise and power, comparing compatible JMH
@@ -5075,11 +5074,11 @@ skills:
       - jmh
       - benchmark
       - baseline
-    latest: 1.1.5
+    latest: 1.1.6
     versions:
-      - version: 1.1.5
+      - version: 1.1.6
         path: skills/performance-regression-ci
-        integrity: sha256-6RSshiyW6F9fUjy1cW1J2aasBa1U0DuvewZjwDby+LU=
+        integrity: sha256-h/j+Nojxf6wxigej6GNLpr20YSamAlr6Ny7a6IS+kU4=
   - name: poison-messages-and-dlq
     description: "What happens to a message that cannot succeed: separating the permanently poison message that fails on its
       own content from the transiently blocked one whose dependency is down, and why an attempt counter cannot tell them
@@ -5174,11 +5173,11 @@ skills:
       - build
       - java
       - pipeline
-    latest: 1.0.7
+    latest: 1.0.8
     versions:
-      - version: 1.0.7
+      - version: 1.0.8
         path: skills/quality-gates
-        integrity: sha256-Zz6aPeneOOrsf12r6fOqm8gGR8yrSNiKV/hL95S75nI=
+        integrity: sha256-x/TvjIwuxCK4P8fyb24eLLVsY+1HQ/vaWrPRKjvjFuA=
   - name: query-objects-and-specifications
     description: Expressing queries as objects that can be composed, named and tested — Query Object, Specification,
       criteria builders, derived repository methods and explicit SQL — and choosing between them per query rather than
@@ -5240,11 +5239,11 @@ skills:
       - overload
       - admission-control
       - resilience
-    latest: 1.3.4
+    latest: 1.3.5
     versions:
-      - version: 1.3.4
+      - version: 1.3.5
         path: skills/rate-limiting-and-load-shedding
-        integrity: sha256-614gclpp6Lb3KP0FDla8SMq4uJ/EjK9601MvX0t9cj8=
+        integrity: sha256-QGYmuP4fWH3pY42nQjvAFZT+O5qfauA4GY9cSIEA6SA=
   - name: reactive-and-virtual-thread-selection
     description: "Choosing between a reactive pipeline and thread-per-request on virtual threads, and deciding where they
       legitimately coexist: what each model actually gives you, where backpressure comes from in each, memory per
@@ -5263,11 +5262,11 @@ skills:
       - webflux
       - quarkus
       - architecture
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/reactive-and-virtual-thread-selection
-        integrity: sha256-Lve57/6JduBeRR6QH9UT4y63ZXeCNMb/+Xj/XVxsmQw=
+        integrity: sha256-KHQ0IdGz2Wm+kKizHCsPDnRYEcbOFwZVxgwIHLn+1Yw=
   - name: reactive-backpressure
     description: "Backpressure in reactive and asynchronous pipelines: Reactive Streams request semantics, operators that
       reshape demand, bounded buffers and overflow strategies, blocking inside a non-blocking pipeline, and measuring
@@ -5286,11 +5285,11 @@ skills:
       - reactive-streams
       - flow-control
       - blockhound
-    latest: 1.1.5
+    latest: 1.1.6
     versions:
-      - version: 1.1.5
+      - version: 1.1.6
         path: skills/reactive-backpressure
-        integrity: sha256-+HwiwWxjC7hVKugrli4JD0SvR8V1PqvOApktLjgNHtA=
+        integrity: sha256-l+T61GXLmQVLQSnlSPU+NQX4XSXNdemuFtd5r5soWR4=
   - name: reading-jit-assembly
     description: "Reading the machine code HotSpot actually emitted: installing hsdis, driving -XX:+PrintAssembly and JMH
       perfasm, telling the verified entry point and prologue from the method body, and confirming or refuting a
@@ -5310,11 +5309,11 @@ skills:
       - assembly
       - perfasm
       - hotspot
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/reading-jit-assembly
-        integrity: sha256-fM5JOAL+/cGki2y/a10cVUxRAIN33Tpiu+Hg8CFmoQs=
+        integrity: sha256-KRZkU9HsMsFFsDx6XCcMf9WMFeAxi6/GtFnNwEa4z24=
   - name: refactoring-automation
     description: Applying repeatable Java changes with IDE refactoring, OpenRewrite, structural search, compiler tooling or
       hand edits; checking tool coverage and making large diffs reviewable, reproducible and reversible. Use when one
@@ -5330,11 +5329,11 @@ skills:
       - migration
       - error-prone
       - reproducibility
-    latest: 1.1.6
+    latest: 1.1.7
     versions:
-      - version: 1.1.6
+      - version: 1.1.7
         path: skills/refactoring-automation
-        integrity: sha256-LnBwCinMwVdc56mCntCNthChzvh+W7BHL3l+yCVMgyY=
+        integrity: sha256-NcYyxknsj+JyyvP/cnuqoL6pRhVFucXjlPzipUvwkVc=
   - name: remote-facade-and-dto
     description: "Designing what crosses a remote boundary: a Remote Facade providing coarse, business-shaped operations,
       and DTOs carrying the data in one round trip — plus when a DTO earns its mapping cost. Use when an API mirrors the
@@ -5462,11 +5461,11 @@ skills:
       - latency
       - hotspot
       - jni
-    latest: 1.3.4
+    latest: 1.3.5
     versions:
-      - version: 1.3.4
+      - version: 1.3.5
         path: skills/safepoints
-        integrity: sha256-leeIRL0bUXHO2YP1Ydf+opaPAvGnk35dXJOGwvIpSRk=
+        integrity: sha256-xuMY6PnhuTftniAFiW3KFVHHE6uXXYxVjF9AhOU8fQQ=
   - name: scatter-gather
     description: "Fanning one request out to N workers and combining answers: order-statistic latency, choosing N against
       tail exposure, all-of-N/first-of-N/k-of-N completion, safe hedging, partial-result completeness and watermarks,
@@ -5509,11 +5508,11 @@ skills:
       - compatibility
       - kafka
       - versioning
-    latest: 1.2.6
+    latest: 1.2.7
     versions:
-      - version: 1.2.6
+      - version: 1.2.7
         path: skills/schema-evolution-and-compatibility
-        integrity: sha256-D1y7rp0VBBDbie5FkIjYH3cN0WJWiBu+5yXmlOyoY38=
+        integrity: sha256-foDq3nblMEg5+ZkQj+TF1e+suwtHuZkfO8N0T09EQqs=
   - name: scoped-values
     description: "ScopedValue as one-way, immutable, lexically bounded context: where/run/call, rebinding in a nested scope,
       inheritance by StructuredTaskScope subtasks and by nothing else, and the cases where ThreadLocal is still the
@@ -5569,11 +5568,11 @@ skills:
       - data-ownership
       - database-permissions
       - access-contracts
-    latest: 1.0.1
+    latest: 1.0.2
     versions:
-      - version: 1.0.1
+      - version: 1.0.2
         path: skills/service-data-ownership
-        integrity: sha256-mJhXEoVjO6yJ/ncWltWAlvob8n1SpUeOFY7ERjmtKao=
+        integrity: sha256-4A4D1BiPzFnNc+MSb1wjjFobXtOWI6vPjlD6kG8GrMo=
   - name: service-discovery
     description: Design and diagnose endpoint discovery when membership changes, clients cache stale information or
       bootstrap depends on an unavailable source. Define authority, update, expiry and failure contracts separately from
@@ -5690,11 +5689,11 @@ skills:
       - composition
       - containers
       - daemonset
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/sidecar-pattern
-        integrity: sha256-LmwC5P/94NgOAoYc/0TfzvDrH7HpHloHKnXrSxkNte0=
+        integrity: sha256-3yvs9jkPGWKG4I2SmJz/UafJMmBcFuu43snIB/WHrLM=
   - name: simd-and-vector-api
     description: "Vectorisation on the JVM: C2 SuperWord auto-vectorisation and the loop shapes that defeat it, the
       incubating Vector API (species, lanes, masks, loop bound and tail handling), proving that vector instructions were
@@ -5713,11 +5712,11 @@ skills:
       - vectorisation
       - avx
       - performance
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/simd-and-vector-api
-        integrity: sha256-PUbFEHhn++INvfi3bj5V6Y724XB2s8IZDdEKpyZo78c=
+        integrity: sha256-SnuQd84jzfeYBO00JmPZ9eraaYHnFTDcg6egbmeAXvI=
   - name: skill-engineering
     description: "Designing and reviewing agent skills: scope boundaries, the SKILL.md frontmatter contract, progressive
       disclosure across references and scripts, explicit decision rules, and quality gates. Use when creating a new
@@ -5729,11 +5728,11 @@ skills:
       - prompt-engineering
       - agent-design
       - meta
-    latest: 1.0.4
+    latest: 1.0.5
     versions:
-      - version: 1.0.4
+      - version: 1.0.5
         path: skills/skill-engineering
-        integrity: sha256-B0x53/6QzoyozRv+VhX1s/NLGm0RUok4Y1EM3et/A8w=
+        integrity: sha256-Df4/hFUiGqBoUG1xc7kWKWfvRexDBsyEVNbzsFfcSso=
   - name: slo-and-alerting
     description: "Engineering service-level contracts and actionable alerting: defining user-centered SLIs and SLOs with
       explicit populations and windows, negotiating error-budget policy, separating request- and time-based semantics,
@@ -5765,11 +5764,11 @@ skills:
       - spring-boot
       - dependency-injection
       - configuration
-    latest: 1.2.2
+    latest: 1.2.3
     versions:
-      - version: 1.2.2
+      - version: 1.2.3
         path: skills/spring-boot
-        integrity: sha256-S3hi/GkHIyN4V0bgRsO2NrHbiS/T722AZL+3dzMWL4E=
+        integrity: sha256-HHEcnzhDwfkZxYhiZIsZ6rfihbww2tjkesYZTFfjdjs=
   - name: spring-boot-clean-architecture
     description: Implement or repair Clean Architecture boundaries in Java/Spring Boot when domain policies, use-case
       orchestration and framework mechanisms are mixed. Allocate rules, distinguish source dependencies from execution
@@ -5859,11 +5858,11 @@ skills:
       - spring-mvc
       - openapi
       - springdoc
-    latest: 1.4.0
+    latest: 1.4.1
     versions:
-      - version: 1.4.0
+      - version: 1.4.1
         path: skills/spring-boot-web
-        integrity: sha256-VWPFF2ZWKo2hRPOmLNkjJzYHBhbgYUis/ShLyRn5fU4=
+        integrity: sha256-Ih94qgw9QXHcGaswExxbhDwTS862FrseZDbe5FhSNRs=
   - name: spring-http-clients
     description: Implement outbound Spring integrations or diagnose RestClient, WebClient and HttpExchange proxies that lose
       Boot configuration, stall, buffer oversized responses or retry uncertain mutations. Covers transport wiring and
@@ -5875,11 +5874,11 @@ skills:
       - http-client
       - restclient
       - webclient
-    latest: 1.1.1
+    latest: 1.1.2
     versions:
-      - version: 1.1.1
+      - version: 1.1.2
         path: skills/spring-http-clients
-        integrity: sha256-MNhKCYwakeQfMvVq3URj5rQRaa7qA+2PJyCiZMGaHMI=
+        integrity: sha256-MjTPKK7cwAPuM4pVA28C1L2P6FfpEEzNLdp21N8ZWl0=
   - name: spring-security-for-apis
     description: Configure and review Spring Security Servlet APIs when adding protected operations, changing credential
       delivery, fixing uncovered routes, validating JWT or opaque tokens, mapping authorities, or diagnosing bypassed
@@ -5895,11 +5894,11 @@ skills:
       - authorization
       - csrf
       - cors
-    latest: 1.2.1
+    latest: 1.2.2
     versions:
-      - version: 1.2.1
+      - version: 1.2.2
         path: skills/spring-security-for-apis
-        integrity: sha256-hKvkew/nq/64hWvPQpO6u9JdRIb2b/Buu+XcZPtQYCA=
+        integrity: sha256-ZaKmR3ZE6dIrknnZO1MnwOdPWh+PDHtXIcMCs8sEI6w=
   - name: spring-transactions-and-events
     description: Implement use-case transaction boundaries and diagnose Spring interception and transaction-bound listeners
       when rollback differs from intent, after-commit work disappears, or persisted event publications need recovery.
@@ -5911,11 +5910,11 @@ skills:
       - transactions
       - events
       - spring-modulith
-    latest: 1.1.0
+    latest: 1.1.1
     versions:
-      - version: 1.1.0
+      - version: 1.1.1
         path: skills/spring-transactions-and-events
-        integrity: sha256-FgjGzioMqSP38i2LkgiJLCsH9OfivWFeOVQVhY3vSRE=
+        integrity: sha256-fX3AUHJnJaNGGa6EhO1aMmew/dnod+MSYfJL4YH84mg=
   - name: sql-query-performance
     description: "Making one SQL statement fast, from its execution plan rather than a guess: reading estimated against
       actual rows, finding the operation that actually costs, whether a scan is wrong at all, index selectivity and
@@ -5935,11 +5934,11 @@ skills:
       - query-tuning
       - performance
       - jdbc
-    latest: 1.2.3
+    latest: 1.2.4
     versions:
-      - version: 1.2.3
+      - version: 1.2.4
         path: skills/sql-query-performance
-        integrity: sha256-G27STvfzhbs+wNBIyKlekOZSv92Gfe8B8YahvpY3NjY=
+        integrity: sha256-TSxuy/JZZX2BWnembmx4amhZ0ji0sn0rH9RMkTcqbVg=
   - name: sql-server-performance
     description: "Diagnosing and tuning SQL Server 2022+ from engine evidence: waits, blocking/deadlocks, RCSI and version
       store, cardinality and parameter-sensitive plans, memory grants and parallelism, clustered/columnstore storage,
@@ -5977,11 +5976,11 @@ skills:
       - crac
       - leyden
       - cold-start
-    latest: 2.1.5
+    latest: 2.1.6
     versions:
-      - version: 2.1.5
+      - version: 2.1.6
         path: skills/startup-cds-crac-leyden
-        integrity: sha256-Yj35TyvGT3S1WcXOjjiGqjxcZhUDn2nw0mY0GzveLsQ=
+        integrity: sha256-aN8B+oX+Yfn10FTbH1YK3G6JC+il42DvXoyJbG6kdmg=
   - name: stateless-service-design
     description: "Making a service instance disposable so replicas are interchangeable: what stateless actually means — no
       correctness/routing dependency on one instance's volatile history; the in-process state inventory; and session
@@ -6000,11 +5999,11 @@ skills:
       - replicas
       - spring-session
       - distributed-systems
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/stateless-service-design
-        integrity: sha256-0s9hN8UBDoiEIYj3UoAwHKBICYGjvheCegndGl2fOLA=
+        integrity: sha256-bm+YRvNjgjTAaZyfoeRDBFMVVN4757k9fENY6TvgQaU=
   - name: stream-processing-runtime-performance
     description: "Operating Kafka Streams and Apache Flink for predictable throughput, state and recovery: separating their
       execution models, sizing partitions or operator parallelism, diagnosing backpressure, bounding native state, and
@@ -6019,11 +6018,11 @@ skills:
       - rocksdb
       - checkpoints
       - backpressure
-    latest: 1.0.5
+    latest: 1.0.6
     versions:
-      - version: 1.0.5
+      - version: 1.0.6
         path: skills/stream-processing-runtime-performance
-        integrity: sha256-OIKPiKYdXbZxdTmnOhNa774Cj0NwGx4n7ftifLPMbmA=
+        integrity: sha256-XROX65xiisDeiesTDqzLwfYf0L8+lTSWkkHcx9giyzA=
   - name: streaming-pipeline-topologies
     description: Composable stage shapes for event-driven pipelines — copier, filter, splitter, sharder, merger — with
       ordering, semantic parallelism, state, shuffle and recovery boundaries; exactly-once scope across source, state
@@ -6064,11 +6063,11 @@ skills:
       - virtual-threads
       - preview
       - jep-505
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/structured-concurrency
-        integrity: sha256-3q9fzbPPcapJR08OrZ5NyC6BUNWb7gfXxMPsKnkPRZE=
+        integrity: sha256-noLlUVNEhV9ZYG6C1EzxsoBD2EakDCl5n/3NdfGx72A=
   - name: structured-logging
     description: "Designing application logs as governed event schemas: choosing events and fields, correlation and context
       lifecycle, exception and severity semantics, synchronous versus buffered delivery, overload/drop behavior,
@@ -6128,11 +6127,11 @@ skills:
       - visibility-timeout
       - backpressure
       - messaging
-    latest: 1.3.6
+    latest: 1.3.7
     versions:
-      - version: 1.3.6
+      - version: 1.3.7
         path: skills/task-queues-and-competing-consumers
-        integrity: sha256-EIfqmS6YheoPIWatSHWzbiIm3TDFa7aLEhD5FkkyoZw=
+        integrity: sha256-DrxfJLFrucDH4r5FdWlyqv68bDKbQrgOcqlywDSF0Qw=
   - name: tcp-tuning
     description: "The network stack under a JVM service: listen backlog and accept queues, Nagle and delayed ACK, socket
       buffer sizing against bandwidth-delay product, congestion control choice, keepalive and timeout alignment along
@@ -6151,11 +6150,11 @@ skills:
       - latency
       - sockets
       - linux
-    latest: 1.2.5
+    latest: 1.2.6
     versions:
-      - version: 1.2.5
+      - version: 1.2.6
         path: skills/tcp-tuning
-        integrity: sha256-4JjcGfP9PoQZLTkYLoAKsLxigjN+RQqZdlf0iW6sUjU=
+        integrity: sha256-dRKXprw86nCKyvxk5gElrIcySdLLh3CprTG2mSp9ibY=
   - name: tdd
     description: "Test-driven development as a judgement call rather than a doctrine: the red-green-refactor loop and what
       each step is actually for, the discipline of watching a test fail for the stated reason, step size, and an
@@ -6298,11 +6297,11 @@ skills:
       - acquire-release
       - jcstress
       - aarch64
-    latest: 1.2.4
+    latest: 1.2.5
     versions:
-      - version: 1.2.4
+      - version: 1.2.5
         path: skills/varhandles-and-memory-ordering
-        integrity: sha256-DJ1prKZiHfpzRY6g8QDuhA092b5gPL3+NSeG7jt0lPc=
+        integrity: sha256-lpdMopvAhYin8X/Hh3JrYR8zgOT2z1rKvIlfrcqP0Ag=
   - name: view-and-representation-patterns
     description: "Producing the response: Template View, Transform View and Two Step View as three ways to turn a model into
       output, and what each becomes in a JSON API, a server-rendered page or a hypermedia fragment. Use when logic is

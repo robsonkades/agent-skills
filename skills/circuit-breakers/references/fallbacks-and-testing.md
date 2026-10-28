@@ -99,6 +99,15 @@ half-open until the third recorded outcome. Clean up all stages even if an asser
 A breaker tested only in the open direction has an untested recovery path — the half that
 keeps an outage going after the dependency is back.
 
+When refactoring a builder or configuration binding, compare the built minimum and recovery
+boundary too. For the compound-versus-individual setter contrast in `breaker-configuration.md`,
+assert that both count-based configurations open after 4 recorded failures. In fresh isolated
+half-open rounds with 8 pending probes, complete 4 fast successes: the compound configuration
+closes, while the individual-setter configuration remains half-open until success 8. Also test
+any explicit minimum override after the compound setter. Keep earlier-state completions out of
+this comparison and clean up pending probes. Equal closed-state behavior does not establish
+configuration equivalence.
+
 Also run the half-open failure direction and an incomplete sample with a configured maximum
 half-open wait. Verify reopening, and separately whether outstanding client work terminated.
 Include ignored outcomes and calls admitted before a state transition. Check stub invocations,

@@ -148,6 +148,12 @@ from owner-initiated cancellation; use `completablefuture-composition` for graph
 The `Future.cancel` return value alone does not necessarily report the current cancelled state.
 Inspect the public outcome separately from the underlying operation's termination and release.
 
+If a resource or admission permit is acquired before submission, a task-body `finally` cannot
+release it when cancellation prevents the body from starting. Cover rejection and queue draining
+too. Conversely, cancellation can invoke `FutureTask.done()` while the body still uses that
+resource; it is not an unconditional release hook. Read the interrupt-protocol reference for
+atomic start/abandon ownership and the distinction between execution resources and admission limits.
+
 ## Structured ownership
 
 Executors/scopes can track tasks and signal unfinished work during shutdown/failure, but cannot make
@@ -192,6 +198,8 @@ provide an independent teardown path. Isolate deliberately uncooperative work in
 process so a failing termination assertion cannot hang the test suite.
 
 - cancel before start, during CPU work, at each blocking point and after semantic commit;
+- pre-submission acquisition followed by rejection, queue draining or cancellation before entry;
+  race task entry against cancellation and assert one release with no use after release;
 - multiple sources racing with normal completion/failure;
 - late cancellation after worker reuse, and token visibility separately from blocking wakeup;
 - one caller abandoning shared work while another still needs it;
@@ -238,7 +246,8 @@ measured termination latency from a configured deadline or an untested estimate.
 ## References
 
 - [Interrupt handling by boundary](references/interrupt-protocol.md) — read when reviewing
-  a catch/finally boundary, task-specific signalling, deferred interruption or executor shutdown.
+  a catch/finally boundary, pre-submission resource ownership, task-specific signalling, deferred
+  interruption or executor shutdown.
 - [Blocking operations and cancellation adapters](references/uninterruptible-operations.md) —
   read when selecting an interruptible wait, or when a blocking provider, external cancel handle
   or resource abort must stop work.

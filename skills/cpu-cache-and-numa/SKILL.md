@@ -121,7 +121,8 @@ unavailable, state the gap and keep the diagnosis provisional.
   poor or when adding fields to a shared class.
 - [NUMA](references/numa.md) — verifying topology, reading `numastat`, and choosing between
   distributing and pinning. Read when checking `UseNUMA` or a placement proposal, including
-  why a requested flag is disabled on a single available node.
+  why a requested flag is disabled on a single available node and why binding requests do not
+  prove current page residence or an administrative memory-node boundary.
 - [OpenJDK JOL](https://github.com/openjdk/jol) — supported VM layouts and measurement caveats.
 - [JEP 519](https://openjdk.org/jeps/519) and [JEP 534](https://openjdk.org/jeps/534) — compact-header release/default boundaries.
 - [JDK 27 release notes](https://www.oracle.com/java/technologies/javase/27-relnote-issues.html) — the September 15, 2026 release and compact headers enabled by default.

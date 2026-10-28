@@ -1,7 +1,18 @@
 # Profilers and annotated assembly
 
-JMH profiler names and availability are version/environment facts. Discover them from the pinned
-benchmark artifact:
+JMH profiler names and availability are version/environment facts.
+
+## Discovery can run platform probes
+
+Inspect initialization effects before discovering profilers from the pinned benchmark artifact.
+`-lprof` is not passive inventory: JMH 1.37's Windows `xperfasm` constructor attempts to start and
+stop an ETW kernel session, while other constructors can invoke platform tools or load native
+libraries. Use a host authorized for those probes; changing the working or temporary directory
+does not isolate host tracing. When those effects are unsuitable, inspect pinned source and
+artifact metadata and report runtime support as unverified. Do not stop another session or elevate
+merely because an initialization error suggests it.
+
+In a suitable environment:
 
 ```bash
 java -jar benchmarks.jar -lprof
@@ -10,6 +21,13 @@ java -jar benchmarks.jar -h
 ```
 
 Do not use `-prof list`; `-lprof` is the profiler-list option in current JMH.
+
+JMH 1.37 separates supported and unsupported entries after attempting initialization with empty
+profiler options. Read the unsupported entry's error: missing prerequisites or default configuration
+can fail even though the integration is present. Check the intended explicit options before changing
+dependencies. A supported entry establishes initialization, not successful collection or coverage.
+A custom profiler absent from discovery may still load by its fully qualified class name if its
+class and dependencies are on the harness classpath.
 
 ## Question-to-profiler map
 
@@ -119,7 +137,9 @@ capture, calibrate combined cost and preserve each instrument's population and t
 
 ```text
 profiler absent from -lprof
-  -> JMH artifact/version lacks integration or prerequisite initialization failed
+  -> inspect artifact/version, registered integrations and custom-profiler classpath/name
+profiler listed under Unsupported profilers
+  -> inspect its initialization error and intended options, native library/tool and access
 profiler listed but run fails
   -> target access, platform tool, native library, policy, output path, incompatible option
 numeric score but no assembly
@@ -150,6 +170,8 @@ unprofiled_comparison: ''
 
 ## Authoritative references
 
+- [JMH 1.37 profiler discovery and initialization](https://github.com/openjdk/jmh/blob/1.37/jmh-core/src/main/java/org/openjdk/jmh/profile/ProfilerFactory.java)
+- [JMH 1.37 Windows profiler initialization probes](https://github.com/openjdk/jmh/blob/1.37/jmh-core/src/main/java/org/openjdk/jmh/profile/WinPerfAsmProfiler.java)
 - [JMH profiler sample and `-lprof`](https://github.com/openjdk/jmh/blob/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_35_Profilers.java)
 - [JMH profiler implementations](https://github.com/openjdk/jmh/tree/master/jmh-core/src/main/java/org/openjdk/jmh/profile)
 - [OpenJDK hsdis source and instructions](https://github.com/openjdk/jdk/tree/master/src/utils/hsdis)

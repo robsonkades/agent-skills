@@ -131,19 +131,24 @@ unit of work before treating a syntactic match as a defect or a refactoring as a
 ## JPA lazy proxies
 
 Hibernate 6.6 can use proxies or bytecode enhancement; inspect mapping and runtime settings.
-For an uninitialized polymorphic proxy, these operations need particular care:
+For a polymorphic proxy, loading its delegate does not change the proxy object's Java runtime type:
 
 ```java
 Customer c = order.getCustomer();          // may be a Customer-compatible proxy
 c.getClass();                              // may report generated proxy class
-boolean premium = c instanceof PremiumCustomer; // may be false before underlying subtype is resolved
+boolean proxyIsPremium = c instanceof PremiumCustomer; // may remain false after initialization
 c.equals(realCustomer);                    // depends on the entity equality contract
-Hibernate.unproxy(c);                       // may initialize; uninitialized detached proxy can fail
+Customer entity = Hibernate.unproxy(c, Customer.class); // may initialize; detached proxy can fail
+boolean premium = entity instanceof PremiumCustomer;
 ```
 
-- **Concrete subtype checks can fail.** Inheritance hierarchies plus lazy loading can produce
-  different behavior between a freshly persisted object and one loaded
-  from the database (`inheritance-mapping-strategies`).
+- **Concrete subtype checks can fail even after initialization.** A base-type proxy does not
+  become an instance of its delegate's subtype when loaded. Use the value returned by `unproxy`
+  for a required subtype check; discarding it leaves the original reference unchanged.
+  `Hibernate.isInstance` can answer the type question without returning the entity, but also
+  initializes a proxy. Keep such loading within the intended persistence scope, and compare the
+  original proxy before/after initialization with the returned entity in tests
+  (`inheritance-mapping-strategies`).
 - **Equality needs an explicit entity contract.** Stable natural keys or carefully handled generated
   identifiers can work. Test transient/persisted/detached/proxied objects, symmetry and hash stability;
   id-based equality alone is not sufficient (`orm-structural-mapping`).

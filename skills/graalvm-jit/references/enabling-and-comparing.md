@@ -225,10 +225,16 @@ Names and defaults from `-XX:+JVMCIPrintProperties -Djdk.graal.PrintPropertiesAl
 
 These are separate diagnostic choices, not one recommended launch command. `Diagnose` adds
 retry compilation and dump work; `ExitVM` requests process termination after the diagnostic
-retry. On CE 25.0.2, setting `Dump` explicitly bypasses the automatic retry path, and retry
-options clear `MethodFilter` by default. A method filter therefore does not bound all failure
-diagnostics. Inspect the target implementation, use an owned output directory and a bounded
-reproduction, and keep these runs separate from timing evidence. See
+retry. On CE 25.0.2, setting `Dump` explicitly bypasses both the automatic retry and the
+`ExitVM` termination path. An empty `-Djdk.graal.Dump=` still counts as explicitly set;
+it is not equivalent to omitting the property. In a bounded libgraal check with the same
+forced compiler exception, `ExitVM` terminated the process with `Dump` absent, while adding
+the empty property let the application finish with exit code 0. Verify the actual exit
+outcome before relying on these options to enforce a compiler-failure policy.
+
+Retry options also clear `MethodFilter` by default. A method filter therefore does not bound
+all failure diagnostics. Inspect the target implementation, use an owned output directory and
+a bounded reproduction, and keep these runs separate from timing evidence. See
 [failure triage](troubleshooting-and-timeline.md#compilation-failure-or-incorrect-results).
 
 ```bash

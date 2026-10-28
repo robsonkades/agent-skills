@@ -1,7 +1,7 @@
 schemaVersion: 1
 
 name: cross-service-query-design
-version: 1.0.0
+version: 1.0.1
 description: >-
   Choose API composition or a read model when a query joins data owned by multiple
   services, a list needs cross-service filtering or ordering, or projection lag changes

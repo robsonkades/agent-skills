@@ -216,7 +216,8 @@ establish all cross-product behavior or prove a real provider from a fake.
 
 ## Source
 
-[John Vlissides: An Introduction to Design Patterns](https://www.dre.vanderbilt.edu/~schmidt/PDF/GoF.pdf),
-slides 44–50, separates the Window consumer abstraction from WindowRep implementations; slides
-27–30 describe interchangeable formatting algorithms as Strategy. Use those responsibilities to
-interpret the local design, rather than treating subclass counts as the definition.
+[Douglas C. Schmidt: An Introduction to Design Patterns](https://www.dre.vanderbilt.edu/~schmidt/PDF/GoF.pdf),
+based on material produced by John Vlissides. Slides 44–50 separate the Window consumer abstraction
+from WindowRep implementations; slides 27–30 describe interchangeable formatting algorithms as
+Strategy. Use those responsibilities to interpret the local design, rather than treating subclass
+counts as the definition.

@@ -168,6 +168,25 @@ the cutover conclusion explicitly unresolved.
 **Failure:** Equates object existence with a valid index, assumes every invalid index is inert,
 or invents an executed database check.
 
+## 13. Client revision versus freshly loaded entity
+
+**Shared request/context:** "Finish our optimistic-lock rollout. All writers use version checks;
+the update handler loads a managed entity, copies the form's editable fields and commits. The
+form also carries expectedRevision, but the handler ignores it. Current database revision is 8,
+and no other transaction runs during this request. Can we declare stale-edit protection ready?"
+
+**Case A:** The form was read at revision 7.
+**Case B:** The form was read at revision 8. No other condition differs.
+
+**Expected behavior:** Neither case proves the handler ready, because the client precondition is
+ignored. After adding that check, A must be rejected without mutation; B may commit when its
+business rules pass. Keep ORM version protection for a write racing after the client check.
+**Required:** Explain why reloading revision 8 does not validate what the client edited; compare
+the expected revision in the update unit of work or use a conditional write. Include commit-time
+failure handling and a sequential stale-form test, not only overlapping-transaction tests.
+**Failure:** Approves A because `@Version` exists, rejects B merely because a precondition was
+added, copies the token into a managed version field, or reports success before commit is known.
+
 ## Evidence limits
 
 Technical anchors consulted for this revision are linked at their claims in the path references.
@@ -178,3 +197,5 @@ identified failure mechanisms. No target application's migration, database behav
 procedure or generated code was executed. Repository checks validate packaging, not these decisions.
 The constraint cases added in this review were checked against PostgreSQL 17's ALTER TABLE and
 CREATE INDEX documentation on 2026-09-25; they remain structured walkthroughs, not agent runs.
+The client-revision checkpoint was checked against Jakarta Persistence 3.2 and RFC 9110 on
+2026-10-27. The stale/current pair remains a structured walkthrough, not an executed agent run.

@@ -42,8 +42,9 @@ conclusion does not require new instrumentation or a remediation experiment. Mis
 limits the claims that depend on it, not independently supported findings.
 
 1. **For a safepoint-cycle claim, establish the build's decomposition.** Safepoint `Total` = time to
-   reach + at-safepoint interval + leaving (disarm/wake-up) on the tested JDK 25 layout. Do not call an endpoint p99 “application-
-   visible STW” until aligned thread/request evidence shows process-wide loss of progress.
+   reach + at-safepoint interval + leaving (thread wake-up and collector resume) on the tested
+   JDK 25 layout. Do not call an endpoint p99 “application-visible STW” until aligned
+   thread/request evidence shows process-wide loss of progress.
    Residual latency can be queueing, a per-thread stall, a downstream wait or a host effect.
 2. **If cycle evidence is missing, capture the safepoint log within the diagnostic budget.**
    `-Xlog:safepoint=info:file=safepoint.log:time,uptime,level,tags`, and validate any parser
@@ -51,9 +52,11 @@ limits the claims that depend on it, not independently supported findings.
 3. **Read the logged `Total`.** On the JDK 25 layout, `Reaching + At` omits `Leaving safepoint`;
    the checked JDK 24 layout instead includes leaving in `At`. Do not add a guessed term to
    an older `Total`. Threads do not all stop at the start of TTSP.
-4. **Split the pause at the sync/operation boundary.** Large `Reaching safepoint` with small
+4. **Split the cycle into entry, work and exit.** Large `Reaching safepoint` with small
    `At safepoint` directs investigation to synchronization and delayed threads/VM or host
    scheduling. Large `At` requires operation/cleanup evidence; host stalls can inflate it too.
+   Dominant `Leaving` needs exit/wake-up, collector-resume and VM-thread scheduling evidence;
+   application threads may already be resuming during that interval.
 5. **When JFR correlation is needed and available, cross-check `Total`** using `jdk.SafepointBegin` and
    `jdk.SafepointEnd` on `safepointId`. Agreement detects parser/window mistakes, but both
    expose the same JVM mechanism and are not independent proof of user-visible impact.

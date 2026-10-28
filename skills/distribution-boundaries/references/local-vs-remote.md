@@ -144,6 +144,31 @@ process may serve the workload adequately. Identify whether CPU, memory, queuein
 storage is limiting it; service extraction alone does not remove a shared database bottleneck
 (`architecture-and-performance`).
 
+## Match isolation to the failure
+
+Name the failure to contain and the operation that must remain available: a crashed JVM,
+memory/CPU exhaustion, a failed host, or an unavailable shared database are different tests.
+Map shared placement, CPU/memory/disk budgets, caller pools/queues and downstream capacity.
+A process split can contain a process failure while retaining other shared failure paths.
+Retain co-location when demonstrated isolation meets the stated scope; wider placement and
+replication have costs and need a corresponding availability requirement.
+
+For example, Kubernetes containers in one Pod are co-located on one node. Separate Pod names
+also do not prove separate node placement or spare capacity after a node failure. Inspect the
+actual placement, replicas, restart/readiness behavior and effective resource controls for
+the target platform. Separate JVM heaps alone do not partition every resource or remove
+a shared backend bottleneck. See the [Pod placement model](https://kubernetes.io/docs/concepts/workloads/pods/)
+and [resource-management contract](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
+
+In an isolated rehearsal, exercise the claimed failure under representative concurrent load
+and check the protected operation's errors, latency and available capacity. Killing only the
+callee JVM tests a narrower claim than losing its node. A successful fallback response also
+does not prove unrelated calls retain capacity if they share exhausted pools or queues.
+Use the [bulkhead guidance](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead)
+to identify that resource path; `concurrency-limiting-and-bulkheads` owns detailed admission
+controls. With only a topology diagram or a narrower test, limit the isolation claim and
+name the missing check rather than declaring the extraction's goal achieved.
+
 ## Running an extraction so it can be abandoned
 
 Use this sequence when an in-process rehearsal is feasible. For direct extraction, preserve

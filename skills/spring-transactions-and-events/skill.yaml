@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: spring-transactions-and-events
-version: 1.1.0
+version: 1.1.1
 description: >-
   Implement use-case transaction boundaries and diagnose Spring interception and
   transaction-bound listeners when rollback differs from intent, after-commit work disappears, or

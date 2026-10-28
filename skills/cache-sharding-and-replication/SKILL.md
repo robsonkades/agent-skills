@@ -35,8 +35,8 @@ is looking at the cache, because the cache is up.
 
 Before recommending changes, reuse the request, configuration and existing measurements: cache
 product/version, relevant clients and runtimes, routing/retry configuration, replica placement,
-working-set bytes, per-node request share and origin capacity at the required SLO. Ask only about
-unresolved constraints that change the decision, such as permitted stale reads or replica locations;
+working-set bytes, per-node request share and hit rate, and origin capacity at the required SLO.
+Ask only about unresolved constraints that change the decision, such as permitted stale reads or replica locations;
 continue independent analysis with explicit assumptions. This skill is language-independent and
 declares no Java baseline or executable Java examples; do not infer support for a client feature
 or authorize an upgrade. With missing measurements, provide conditional estimates and the exact
@@ -45,8 +45,10 @@ measurement needed, not a production sizing or confirmed incident diagnosis.
 1. **Classify the cache first: performance or availability.** If the origin cannot serve the
    full request rate with the cache empty, the cache is an availability component. Separate this
    from durability: the cache does not become the authoritative data store by being essential.
-2. **Do the node-loss arithmetic before choosing a topology.** Measure the request share owned by
-   each node; `total_rate / N` is only the uniform approximation. Establish which requests
+2. **Do the node-loss arithmetic before choosing a topology.** Measure each node's request share
+   and hit rate over the same representative interval; `total_rate / N` is only the uniform
+   approximation. Separate newly lost hits from that node's existing misses, which already
+   contribute to baseline origin load. Establish which requests
    actually lose a usable cache path: cluster coverage/quorum policy can affect healthy shards
    too. Apply the configured fallback, error or shedding behavior before estimating origin
    demand, including secondary evictions and retries. Compare rate, concurrency,

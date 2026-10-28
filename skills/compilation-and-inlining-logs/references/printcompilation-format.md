@@ -53,6 +53,9 @@ id with the enclosing LogCompilation task's `<task_done success='1'>` and matchi
 or JFR's `jdk.Compilation` outcome (`succeded`). `Compiler.codelist` can confirm a currently
 listed nmethod and its state; it does not reconstruct prior installations after reclamation.
 Keep an attempt with no captured outcome unresolved instead of counting it as installed code.
+These outcomes describe a task, which can contain several C2 attempts or diagnostic repetitions.
+They do not prove that every earlier inlining/elimination record describes the installed code;
+use the [attempt-correlation checks](inlining-diagnosis.md#c2-retries-and-diagnostic-repetitions).
 
 ## The five flag positions
 

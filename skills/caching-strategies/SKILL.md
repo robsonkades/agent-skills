@@ -116,7 +116,10 @@ freshness or failure requirements that change the decision; continue independent
   4, Jackson 3 uses `JacksonJsonRedisSerializer<T>` or `GenericJacksonJsonRedisSerializer`;
   Jackson-2-named serializers are deprecated, and the old generic serializer enabled default
   typing by default. Do not solve lost type information by enabling payload-selected classes
-  (java-serialization-hardening).
+  (java-serialization-hardening). Configure the actual writer: changing a `RedisTemplate`
+  serializer does not configure `RedisCacheManager` or that template's hash serializers. Follow
+  the [Redis configuration paths](references/configuring-a-cache.md#redis) and verify stored
+  format and TTL through the application's real cache operation.
 - Redis pub/sub is fire-and-forget. An L1 TTL limits local retention, not end-to-end staleness:
   expiry may refill from an already stale L2 or origin replica. Derive the age budget across
   layers, propagate versions/remaining freshness, or reload from a sufficiently fresh source.

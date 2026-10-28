@@ -37,11 +37,14 @@ different restart consequences; name the actual update mechanism before promisin
    a requirement to preserve it.
    For Java client or deadline changes, apply the compatibility checks in
    [Failure and policy composition](references/failure-and-policy-composition.md#java-client-compatibility).
-2. **Choose what moves.** Inventory discovery, shard maps, retries, timeouts, pools and TLS,
+2. **Choose what moves.** Inventory discovery, shard maps, retries, timeouts, pools, admission
+   limits, failure isolation and TLS,
    then assign each responsibility explicitly; the inventory is not an automatic migration
    list. Keep business authorization and operation identity in the application. Prefer an
    existing mesh when it supports the required protocol and policy; document a concrete gap
    before adding another proxy and specify which layer owns each overlapping function.
+   When moving a breaker, distinguish resource limits from failure-based isolation in
+   [Failure and policy composition](references/failure-and-policy-composition.md#resource-limits-and-failure-based-isolation).
 3. **Define the local contract.** State explicit loopback versus transparent interception,
    listener/port, protocol, upstream selection and TLS termination points. Distinguish a local
    reverse-proxy endpoint from client forward-proxy/CONNECT configuration; changing a URL to

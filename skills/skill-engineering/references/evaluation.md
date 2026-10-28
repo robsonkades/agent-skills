@@ -104,6 +104,13 @@ or trace evidence. A model's unsupported self-score is not independent verificat
 For example, identify which missing evidence made a diagnosis unsupported, rather than
 assigning a number without explanation or requiring one tool for every diagnosis.
 
+Before runs, separate independently meaningful obligations or plan to record their
+sub-results under a composite criterion. Define how those results determine the verdict;
+partial success need not make the task pass. When a composite criterion fails, identify
+the unmet obligation and its consequence alongside the frozen verdict. A wrong decision
+differs from a correct decision missing a required verification step. Preserve the original
+scoring rule for recorded runs; refine the criterion for fresh runs.
+
 For consequential criteria, check the actual grader against a known failure and a valid
 alternative. Compare its judgements with artifacts or traces: a required heading can appear
 while the underlying result is wrong. Investigate disagreement before trusting totals; see

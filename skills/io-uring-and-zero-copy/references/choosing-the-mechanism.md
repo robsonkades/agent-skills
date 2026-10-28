@@ -159,7 +159,8 @@ if (IoUring.isAvailable()) {
     group = new MultiThreadIoEventLoopGroup(EpollIoHandler.newFactory());
     serverChannel = EpollServerSocketChannel.class;
 } else {
-    log.warn("native transports unavailable; using NIO");
+    log.warn("io_uring unavailable", IoUring.unavailabilityCause());
+    log.warn("epoll unavailable; using NIO", Epoll.unavailabilityCause());
     group = new MultiThreadIoEventLoopGroup(NioIoHandler.newFactory());
     serverChannel = NioServerSocketChannel.class;
 }

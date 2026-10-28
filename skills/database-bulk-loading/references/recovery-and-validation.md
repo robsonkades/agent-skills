@@ -9,6 +9,12 @@ stored values by stable business key against the declared transformations; count
 after a column swap or lossy conversion. Compare checksums only after defining the same ordering,
 null representation and normalization on both sides.
 
+When rewriting statements or changing bulk batches, compare trigger-produced summaries, audit rows
+and other required effects as well as the destination rows. Test one-row and proposed multirow
+groups, repeated parent/business keys within a group, different keys, and the final short batch.
+Keep transaction boundaries fixed when isolating grouping effects; counts can agree while a
+single-row-only trigger silently loses a required effect.
+
 Distinguish malformed file structure, type-conversion errors and domain/constraint failures.
 Text staging can postpone type validation, but does not automatically repair malformed quoting
 or prove where the next record starts. Do not recover an arbitrary malformed CSV record by

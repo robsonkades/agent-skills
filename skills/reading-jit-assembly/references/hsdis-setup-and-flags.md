@@ -177,13 +177,13 @@ one: `java -XX:+UnlockDiagnosticVMOptions -XX:+PrintAssembly -version` alone is 
 on 25.0.3, and a one-method program with `print,JitLab::*` was 4,346. Scope to one method.
 Which mechanisms need the unlock differs, and this is verified:
 
-| Mechanism                                         | Unlock needed | Applies to                                                |
-| ------------------------------------------------- | ------------- | --------------------------------------------------------- |
-| `-XX:+PrintAssembly`                              | yes           | every compilation                                         |
-| `-XX:CompileCommand=print,Class::method`          | **no**        | every tier's compilation of the match (C1 first, then C2) |
-| `-XX:CompileCommandFile=file` with a `print` line | **no**        | same                                                      |
-| `-XX:CompilerDirectivesFile=file.json`            | yes           | compilations matching the directive                       |
-| `jcmd <PID> Compiler.directives_add file.json`    | **no**        | compilations that start **after** the directive is added  |
+| Mechanism                                         | Unlock needed | Applies to                                                           |
+| ------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| `-XX:+PrintAssembly`                              | yes           | every compilation                                                    |
+| `-XX:CompileCommand=print,Class::method`          | **no**        | every tier's compilation of the match (C1 first, then C2)            |
+| `-XX:CompileCommandFile=file` with a `print` line | **no**        | same                                                                 |
+| `-XX:CompilerDirectivesFile=file.json`            | yes           | compilations matching the directive                                  |
+| `jcmd <PID> Compiler.directives_add file.json`    | **no**        | newly initialized matching tasks; queued tasks can retain old policy |
 
 ```bash
 # One method, both tiers; confirm with "Compiled method (c2)" which listing is C2's
@@ -215,10 +215,14 @@ nor removing a directive retroactively rewrites existing nmethods.
 [{ "match": "com/myapp/Service.process(*)", "c2": { "PrintAssembly": true } }]
 ```
 
-Three facts about the tested live path: the listing goes to the **JVM's
-stdout**, not to the `jcmd` client; the directive matches only compilations that start
-after it is added, so a method already compiled may print nothing until a later compilation;
-and the `DebugNonSafepoints` warning is printed at
+The tested live path prints the listing to the **JVM's stdout**, not to the `jcmd` client.
+On the pinned JDK 25.0.3+9 implementation, `CompileTask::initialize` selects the directive
+before the task is queued. Already queued tasks can therefore retain old policy even if
+compilation starts after the addition; existing nmethods are not rewritten. Check task/directive
+timing instead of treating an add-success message as proof that a later-starting compilation
+used the new setting.
+
+The tested `DebugNonSafepoints` warning is printed at
 `directives_add` time (`c2: printing of assembly code is enabled; turning on
 DebugNonSafepoints`). If the method is hot and stable, the honest options are a restart
 with `CompileCommand=print`, or a `-prof perfasm` run on a benchmark that reproduces the
@@ -358,6 +362,7 @@ the target build.
 - [JDK 25 C2 flag definitions](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/opto/c2_globals.hpp)
 - [JDK 25 CompileCommand matching](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/compiler/compilerOracle.cpp)
 - [JDK 25 compiler directives reference](https://docs.oracle.com/en/java/javase/25/vm/compiler-control1.html)
+- [JDK 25.0.3+9 task directive selection](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compileTask.cpp) and [queueing order](https://github.com/openjdk/jdk25u/blob/jdk-25.0.3%2B9/src/hotspot/share/compiler/compileBroker.cpp)
 - [JMH 1.37 perfasm implementation](https://github.com/openjdk/jmh/blob/1.37/jmh-core/src/main/java/org/openjdk/jmh/profile/AbstractPerfAsmProfiler.java)
 - [JMH 1.37 profiler option parser](https://github.com/openjdk/jmh/blob/1.37/jmh-core/src/main/java/org/openjdk/jmh/profile/ProfilerUtils.java)
 - [JDK-8275128: build hsdis using the normal build system](https://bugs.openjdk.org/browse/JDK-8275128)

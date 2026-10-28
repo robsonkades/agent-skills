@@ -41,8 +41,9 @@ still require runtime evidence (`distributed-systems-testing`).
 
 ## Bounding the queue is not optional
 
-An executor with an unbounded queue provides no early overload signal; latency and retained
-memory can grow until external failure, shutdown or `OutOfMemoryError`:
+An executor with an unbounded queue does not reject merely because its workers are busy;
+latency and retained memory can grow until external failure, shutdown or `OutOfMemoryError`.
+Queue age and depth remain useful overload signals even without rejection:
 
 Partial Java 11+ snippet using `java.util.concurrent` imports; Java 17 API contracts were checked.
 Inspect the target toolchain and executor ownership before adapting it; no dependency upgrade is
@@ -64,11 +65,15 @@ request. Map rejection to the application contract (for HTTP, commonly 503), and
 retry delay only when justified and compatible with retry budgets. Preserve or explicitly reject
 accepted durable work; rejection must not become a silent successful submission.
 
-`CallerRunsPolicy` does not throw a rejection exception: it applies backpressure by executing the task on the
-submitting thread, which on a request thread means the request thread becomes the worker. It
-can throttle an internal producer, but defeats isolation when the submitter must remain responsive
-(especially an event loop). It silently discards the task after shutdown, so it is unsuitable when
-submission requires explicit acceptance/rejection or durable delivery without additional handling.
+`CallerRunsPolicy` does not throw a rejection exception: it applies backpressure by executing the
+task on the submitting thread. With concurrent submitters, those tasks run in addition to the pool
+workers, so `maximumPoolSize` is not a cap on total task or dependency concurrency. For a hard
+dependency limit, retain explicit rejection or a separate active-work limit covering every execution
+path. Caller-runs can throttle a bounded internal producer when blocking it is acceptable and the
+combined concurrency fits the dependency budget; it defeats isolation when the submitter must
+remain responsive (especially an event loop). It silently discards the task after shutdown, so it
+is unsuitable when submission requires explicit acceptance/rejection or durable delivery without
+additional handling. See the [Java 17 CallerRunsPolicy contract](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.CallerRunsPolicy.html).
 
 The same rule applies to queues you did not write: an HTTP client's pending-acquire queue, a
 message consumer's prefetch buffer, an in-memory batch accumulator. Each needs a bound and a

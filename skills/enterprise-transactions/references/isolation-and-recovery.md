@@ -117,17 +117,31 @@ which shows only the victim.
 
 ## Distributed transactions
 
-Two-phase commit across resource managers gives real atomicity, and it is occasionally the
-right answer — a legacy XA-capable message broker plus one database is a defensible case.
-The costs are concrete and rarely stated:
+Two-phase commit can provide atomic completion across enlisted resource managers when its
+durable decisions and recovery protocol are honored. A legacy XA-capable message broker plus
+one database is a defensible case. Assess these costs and failure conditions:
 
 - **Locks held for the whole protocol**, including across the network to the coordinator.
-- **In-doubt transactions** after a coordinator failure: rows locked, resolvable only by an
-  operator or a recovery log.
+- **In-doubt transactions.** A prepared branch can retain locks while awaiting the final
+  decision. A timeout or lost session does not establish rollback; recover through the
+  transaction manager's protocol and persistent recovery state.
+- **Heuristic outcomes.** A resource manager or operator may resolve a branch independently,
+  leaving mixed or uncertain outcomes. XA reports these separately from ordinary rollback
+  failures, for example `XA_HEURMIX` and `XA_HEURHAZ`; they require reconciliation, not an
+  automatic retry of the business operation.
 - **Failure coupling.** Required participants and the coordinator affect progress and
   recovery; do not multiply availabilities without an explicit independence model.
 - **Participation must be explicit.** Ordinary HTTP calls and Kafka transactions do not
   automatically join a database XA transaction. Verify every resource's protocol support.
+
+For recovery, correlate the global transaction and branch IDs, coordinator decision/recovery
+records and each participant's state. Distinguish prepared, committed, rolled back and
+heuristically completed work. Do not force one prepared branch to commit or roll back merely
+to release locks, or replay the business operation, based only on elapsed time. Keep the
+business outcome unresolved until the recovery protocol or reconciliation establishes it.
+In an isolated integration test, interrupt the coordinator after prepare and after a durable
+commit decision but before every participant acknowledges it. Restore recovery and verify
+consistent final outcomes and released resources; a happy-path commit does not test recovery.
 
 At service boundaries consider saga compensation/forward recovery, or an outbox with
 idempotent consumers and durable at-least-once retry. Both replace
@@ -139,6 +153,8 @@ atomicity with a designed, visible intermediate state — which is the honest tr
 - [PostgreSQL 18 isolation](https://www.postgresql.org/docs/18/transaction-iso.html): concrete engine example, not a cross-database contract.
 - [PostgreSQL 18 explicit locking](https://www.postgresql.org/docs/18/explicit-locking.html): row-lock coverage and the difference between row locks and predicate protection.
 - [PostgreSQL 18 serialization-failure handling](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html): error classification and complete-transaction retries.
+- [Java 25 `XAResource`](https://docs.oracle.com/en/java/javase/25/docs/api/java.transaction.xa/javax/transaction/xa/XAResource.html) and [XA outcome codes](https://docs.oracle.com/en/java/javase/25/docs/api/java.transaction.xa/javax/transaction/xa/XAException.html): preparation, recovery and heuristic outcomes; these APIs date from Java 1.4 and do not require upgrading the target project.
+- [PostgreSQL 18 prepared transactions](https://www.postgresql.org/docs/18/sql-prepare-transaction.html): prepared state and locks survive the originating session; external transaction managers own normal resolution.
 
 For the target database, use two independent connections and barriers to force the disputed
 interleaving. Assert final committed state and conflict outcomes, including commit-time errors.

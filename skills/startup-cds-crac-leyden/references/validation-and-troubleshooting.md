@@ -9,15 +9,15 @@ JDK 25 builds and patched JDK 25 updates have materially different JAR validatio
 
 ## What is validated at startup
 
-| Compatibility dimension                   | What to test                                                         | Failure policy                                                                      |
-| ----------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| JDK vendor/build, modules image, OS/CPU   | Build and consume inside the final runtime image                     | `auto` may fall back; `on` should fail fast for incompatibility                     |
-| Heap/class-pointer/object-header/GC flags | Re-run with production memory/collector flags                        | Read the exact `cds`/`aot` rejection, not a generic recipe                          |
-| Boot/module/application paths and order   | Remove, append, reorder and replace one artifact                     | Expected acceptance rules differ by archive type/update                             |
-| JAR identity/content                      | Replace one class while keeping path stable                          | Patched JDK-8377932 builds must reject; affected builds demonstrate stale-code risk |
-| Directories/custom loaders                | Confirm which application classes are actually archived              | Unsupported/uncovered classes load normally and can dominate                        |
-| Agents/JVMTI transformations              | Test every production agent and order                                | Early hooks can disable or restrict sharing/AOT                                     |
-| Damaged/untrusted archive                 | Truncate/flip bytes; test `-XX:+VerifySharedSpaces` where applicable | Trusted provenance/access policy still applies; CRC is not authenticity             |
+| Compatibility dimension                   | What to test                                                         | Failure policy                                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| JDK vendor/build, modules image, OS/CPU   | Build and consume inside the final runtime image                     | `auto` may fall back; `on` should fail fast for incompatibility                                |
+| Heap/class-pointer/object-header/GC flags | Re-run with production memory/collector flags                        | Read the exact `cds`/`aot` rejection, not a generic recipe                                     |
+| Boot/module/application paths and order   | Remove, append, reorder and replace one artifact                     | Expected acceptance rules differ by archive type/update                                        |
+| JAR metadata compatibility                | Replace one class at the same path and confirm the JAR size changes  | Patched JDK-8377932 builds must reject this control; metadata equality is not content identity |
+| Directories/custom loaders                | Confirm which application classes are actually archived              | Unsupported/uncovered classes load normally and can dominate                                   |
+| Agents/JVMTI transformations              | Test every production agent and order                                | Early hooks can disable or restrict sharing/AOT                                                |
+| Damaged/untrusted archive                 | Truncate/flip bytes; test `-XX:+VerifySharedSpaces` where applicable | Trusted provenance/access policy still applies; CRC is not authenticity                        |
 
 Fallback modes are designed to continue for many cache incompatibilities; malformed launch
 options and other fatal errors can still stop startup. Use `on` in CI to validate compatibility,
@@ -29,16 +29,23 @@ production crash-loop risk is preferable before adopting it there.
 
 ```bash
 java -XX:AOTCacheOutput=app.aot -cp app.jar Main       # expected: BUILD_A
-# replace Main with BUILD_B while keeping path stable
+# replace Main with BUILD_B at the same path; confirm app.jar has a different size
 java -XX:AOTCache=app.aot -XX:AOTMode=on -cp app.jar Main
 # patched build: reject; affected build: may run BUILD_A
 ```
 
-Use this when qualifying the relevant update/cache identity behavior. The earlier 2026-09-05
-review recorded Corretto's develop changelog under **25.0.4.7.1**. The source retrieved on
-2026-09-11 instead places JDK-8377932 under **25.0.3.9.1**; that discrepancy does not establish
-whether the page changed or the earlier attribution was mistaken. Do not infer a universal
-25.0.x fix boundary from either record. A changelog entry alone does not establish a target
+Use this when qualifying the relevant update's JAR metadata checks. The JDK-8377932 fix restores
+checking of the used classpath entries; it does not add a content hash. In the pinned Corretto
+fix, `AOTClassLocation::check` compares file size and, when enabled, modification time. A content
+replacement preserving both can pass those checks even on a fixed build. Make the control
+change size, or establish a timestamp change at the resolution the runtime checks; a different
+digest alone does not prove that this rejection test exercised the fix.
+
+The Corretto develop changelog captured on 2026-10-27 at commit `f640033a3734` lists JDK-8377932
+under **25.0.4.7.1**. Earlier reviews recorded **25.0.4.7.1** on 2026-09-05 and **25.0.3.9.1** on
+2026-09-11; these differing records do not establish whether the page changed or an earlier
+attribution was mistaken. Do not infer a universal 25.0.x fix boundary from these records.
+A changelog entry alone does not establish a target
 binary's behavior, platform availability or deployment. A safe pipeline does not
 depend on rejection: cache filename/manifest includes the application digest, both live in one
 immutable release under the required provenance controls, and rollout telemetry exposes build ID from executing application code.
@@ -99,4 +106,6 @@ benefit when that is the adoption claim. Preserve adequate existing controls for
 - [JDK 25 archive loading and AOT-linking compatibility checks](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/cds/filemap.cpp)
 - [JVMTI 25 ClassFileLoadHook phases and capabilities](https://docs.oracle.com/en/java/javase/25/docs/specs/jvmti.html#ClassFileLoadHook)
 - [Amazon Corretto 25 changelog](https://github.com/corretto/corretto-25/blob/develop/CHANGELOG.md)
+- [Corretto changelog capture, 2026-10-27](https://github.com/corretto/corretto-25/blob/f640033a3734699cca797b540b324990e0df014d/CHANGELOG.md)
+- [JDK-8377932 fix: metadata checks and used-path tracking](https://github.com/corretto/corretto-25/blob/f08e25e1c0155f13700644bafaf26764414e2b0b/src/hotspot/share/cds/aotClassLocation.cpp#L392-L465)
 - [JEP 483 consistency requirements](https://openjdk.org/jeps/483)

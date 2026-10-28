@@ -290,7 +290,7 @@ are version/workload dependent. Discover, calibrate, fingerprint, and preserve e
 - [Choosing a profile](references/choosing-a-profile.md) — read when choosing the clock,
   population, controls or escalation for a symptom or empty recording.
 - [Command and production capture protocol](references/commands.md) — read before capture
-  to check target access, storage, lifecycle and artifact validation.
+  or when validating an existing artifact to check access, storage, lifecycle and recording limits.
 - [JFR API Programmer's Guide](https://docs.oracle.com/en/java/javase/25/jfapi/)
 - [JDK 25 `jcmd`](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jcmd.html)
 - [async-profiler repository](https://github.com/async-profiler/async-profiler)

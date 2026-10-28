@@ -2,7 +2,8 @@
 
 Read when implementing a gateway/BFF with Spring or reviewing its filters, outgoing
 calls or identity forwarding. This is mechanism guidance, not executable sample code.
-The sources below were consulted on 2026-09-30; Gateway 4.3 documentation rendered 4.3.5.
+The Gateway guidance below targets the 4.3 line; its documentation rendered 4.3.5 when
+rechecked on 2026-10-27.
 No Java/Boot runtime was built or tested for this reference. Match the target project's
 resolved versions instead of treating these documentation versions as a required baseline.
 
@@ -82,6 +83,15 @@ client/gateway/mesh/service attempts together; choose a single intentional retry
 for the operation, safe replay semantics, a total attempt/deadline budget and body limits.
 Do not silently retry a charged mutation or a streaming body that cannot be replayed
 safely. A timeout does not establish that the owning service rejected the command.
+
+Retry also re-invokes filters that follow it. Inspect the effective
+[combined global and route filter order](https://docs.spring.io/spring-cloud-gateway/reference/4.3/spring-cloud-gateway-server-webflux/global-filters.html),
+including explicit ordering; the route's YAML list alone may not describe the whole chain.
+For custom quota reservations, audit writes or other filter effects, decide whether each
+is once per client request or once per downstream attempt. Place or deduplicate the effect
+accordingly; backend idempotency does not deduplicate gateway filter effects. With a stub
+that fails the first attempt and succeeds on the next, assert both the downstream attempt
+count and the intended filter-effect count.
 
 For a concrete change, compile with the project's existing toolchain and run a focused
 slice using actual selected filters/security chains plus a controllable downstream stub.

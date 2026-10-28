@@ -73,6 +73,7 @@ solely to hide excess demand.
 | Property                   | Default (5.x/6.x)                                           | What to set                                                                        |
 | -------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `connection-timeout`       | 30,000 ms                                                   | inside the endpoint's latency budget; **never 0**; min 250 ms                      |
+| `validation-timeout`       | 5,000 ms                                                    | below `connection-timeout`; min 250 ms; verify driver timeout support              |
 | `max-lifetime`             | 1,800,000 ms                                                | below an enforced connection-age cutoff with margin; not an idle/request timeout   |
 | `keepalive-time`           | version-dependent; 120,000 ms upstream since HikariCP 6.2.1 | below `max-lifetime` when application-level keepalive is needed                    |
 | `leak-detection-threshold` | 0 (disabled)                                                | choose above legitimate hold durations; diagnostic warning, not forced reclamation |
@@ -80,6 +81,28 @@ solely to hide excess demand.
 
 HikariCP logs the effective configuration at startup at `DEBUG` level. Confirm bound values rather
 than trusting the file — a property in the wrong prefix may be silently ignored.
+
+### Acquisition and validation budgets
+
+Lowering `connectionTimeout` does not automatically lower `validationTimeout`. Keep validation
+below the finite acquisition timeout, as required by the
+[HikariCP 6.3.3 configuration contract](https://github.com/brettwooldridge/HikariCP/blob/HikariCP-6.3.3/README.md#infrequently-used).
+The default five-second validation budget is therefore unsuitable for the three-second acquisition
+example below; set both deliberately and verify their effective values.
+
+Even with that ordering, `getConnection()` is not guaranteed to return within `connectionTimeout`.
+In HikariCP 6.3.3, a pool entry obtained near the end of the queue-wait budget may then be validated
+using the separate `validationTimeout`, rather than the remaining acquisition budget. That check
+can extend the call. See the [checkout path](https://github.com/brettwooldridge/HikariCP/blob/HikariCP-6.3.3/src/main/java/com/zaxxer/hikari/pool/HikariPool.java)
+and [validation path](https://github.com/brettwooldridge/HikariCP/blob/HikariCP-6.3.3/src/main/java/com/zaxxer/hikari/pool/PoolBase.java).
+Drivers without `Connection.setNetworkTimeout` support cannot honor subsecond validation in this
+path; the fallback uses at least one second. Check the target driver rather than assuming a
+250 ms setting establishes a 250 ms bound.
+
+Test exhausted-pool waits separately from slow validation of stale idle connections. Capture
+elapsed `getConnection()` calls and driver stacks under the failure mode; reserve validation,
+execution and cleanup time in the caller's budget. Raising pool size does not repair a validation
+or network stall, and a caller timeout alone does not establish that JDBC work has stopped.
 
 ### Fixed or elastic idle capacity
 
@@ -103,11 +126,13 @@ and driver/network behavior instead of expecting pool keepalive to protect it.
 ### Configuration example
 
 Illustrative Spring Boot properties, not portable production settings. The lifetime below assumes
-a verified connection-age cutoff above 280 seconds; the acquire timeout requires a request budget
-above three seconds plus execution/cleanup. Verify binding and version support before adapting.
+a verified connection-age cutoff above 280 seconds. The request budget must cover acquisition,
+possible checkout validation, execution and cleanup. Verify binding, driver behavior and version
+support before adapting.
 
 ```properties
 spring.datasource.hikari.connection-timeout=3000
+spring.datasource.hikari.validation-timeout=1000
 spring.datasource.hikari.max-lifetime=280000
 spring.datasource.hikari.keepalive-time=120000
 spring.datasource.hikari.leak-detection-threshold=60000
@@ -163,7 +188,8 @@ behavior separately; compare hold time and database load as well as statement co
 - [ ] Candidate pool size validated at intended offered load, including failed/rejected work and
       wait/error budgets; margin justified by evidence
 - [ ] Idle floor and growth delay tested against burst deadlines and aggregate session budget
-- [ ] `connection-timeout` inside the endpoint's latency budget, never 0
+- [ ] Acquisition and validation budgets fit the endpoint deadline; validation is below acquisition,
+      acquisition is never 0, and exhausted-pool and stale-connection behavior have been tested
 - [ ] `max-lifetime` derived from connection-age cutoff; in-use retirement and idle drops handled separately
 - [ ] Effective `keepalive-time` verified for the resolved HikariCP version and kept below `max-lifetime`
 - [ ] Leak-detection threshold, if enabled, distinguishes suspected leaks from legitimate long work
