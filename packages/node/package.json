@@ -29,6 +29,6 @@
   },
   "dependencies": {
     "@jvm-expert/core": "1.13.1",
-    "tar": "^7.4.3"
+    "tar": "^8.0.5"
   }
 }
