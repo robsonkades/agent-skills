@@ -69,6 +69,8 @@ compatible set.
 
 ### Fixed
 
+- Preserve the input line in G1 log diagnostics on macOS when awk leaves the
+  standard input filename empty, including unfinished records at end of input.
 - Require a bounded native sandbox command probe before dispatching an evaluation task.
   Preserve namespace/permission failures as unavailable environments with separate raw
   captures; do not count them as failed skill trials or start model turns after a failed probe.

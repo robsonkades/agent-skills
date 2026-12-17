@@ -1,6 +1,6 @@
 # Memória e GC da JVM
 
-A skill [jvm-memory-gc](../skills/jvm-memory-gc/SKILL.md) reúne os 19 guias da família na versão 1.0.0. A instalação básica inclui todos os guias e seus recursos. Indique a tarefa e o tópico desejado para que o agente leia apenas o material pertinente.
+A skill [jvm-memory-gc](../skills/jvm-memory-gc/SKILL.md) reúne os 19 guias da família na versão 1.0.1. A instalação básica inclui todos os guias e seus recursos. Indique a tarefa e o tópico desejado para que o agente leia apenas o material pertinente.
 
 Para investigar uma pausa, compare os horários dos sintomas com os eventos de GC e de safepoint. Para crescimento de memória, separe heap e memória nativa antes de escolher um artefato. O guia de logs inclui [exemplos e testes do cálculo de taxas do G1](../skills/jvm-memory-gc/references/gc-log-analysis/rates-from-the-log.md).
 
@@ -32,5 +32,5 @@ Para investigar uma pausa, compare os horários dos sintomas com os eventos de G
 
 1. Confira o agente e o escopo com `agent-skills list`. Preserve edições locais e a revisão do catálogo que permite reproduzir o lockfile anterior.
 2. Substitua os pacotes da tabela por uma entrada `jvm-memory-gc`. Os nomes descontinuados continuam pesquisáveis. Atualize as versões fixadas nos consumidores e nos scripts.
-3. Confira a prévia com `agent-skills install jvm-memory-gc@1.0.0 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
+3. Confira a prévia com `agent-skills install jvm-memory-gc@1.0.1 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
 4. Verifique os guias instalados e as versões em `skills.lock`. A instalação preserva os pacotes individuais anteriores. Remova apenas os obsoletos que já não tenham consumidores.

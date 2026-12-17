@@ -1,8 +1,13 @@
-# Read-only G1 window analysis. See references/rates-from-the-log.md for coverage limits.
+# Read-only G1 window analysis. See references/gc-log-analysis/rates-from-the-log.md for coverage limits.
 # Usage: LC_ALL=C awk [-v region_mb=N] -f scripts/g1-rates.awk /path/to/gc.log
 # Validation failures go to stdout with exit 1; inspect stderr for interpreter/I/O failures.
+# Some awk implementations leave FILENAME empty when stdin is implicit.
+function record_location() {
+    return (FILENAME == "" ? "-" : FILENAME) ":" FNR
+}
+
 function reject(reason, location) {
-    if (location == "") location = (FILENAME == "" ? "arguments" : FILENAME ":" FNR)
+    if (location == "") location = (NR == 0 ? "arguments" : record_location())
     print "cannot compute G1 rates: " location ": " reason
     bad = 1
     exit 1
@@ -31,7 +36,7 @@ BEGIN {
     if (e !~ /^[0-9]+->[0-9]+\([0-9]+\)$/) reject(id ": malformed Eden regions")
     if (have_e[id] || seen[id]) reject(id ": duplicate or late Eden regions")
     sub(/->.*/, "", e)
-    eden[id] = e+0; have_e[id] = 1; eden_at[id] = FILENAME ":" FNR
+    eden[id] = e+0; have_e[id] = 1; eden_at[id] = record_location()
 }
 
 /\[gc,heap *\]/ && /Old regions:/ {
@@ -41,7 +46,7 @@ BEGIN {
     if (o !~ /^[0-9]+->[0-9]+$/) reject(id ": malformed Old regions")
     if (have_o[id] || seen[id]) reject(id ": duplicate or late Old regions")
     split(o, p, "->")
-    growth[id] = p[2]-p[1]; have_o[id] = 1; old_at[id] = FILENAME ":" FNR
+    growth[id] = p[2]-p[1]; have_o[id] = 1; old_at[id] = record_location()
 }
 
 /\[gc *\]/ && /Pause Full/ { reject("Full GC in window; split at the collection boundary") }

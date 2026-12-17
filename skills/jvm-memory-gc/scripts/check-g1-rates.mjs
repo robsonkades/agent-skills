@@ -93,7 +93,12 @@ const failures = [
   {
     name: 'orphan records at the end',
     input: lines.slice(0, -1).join('\n'),
-    reason: /without a completed young pause/,
+    reason: /-:8: GC\(2\): Eden regions without a completed young pause/,
+  },
+  {
+    name: 'orphan Old record retains its input line at end of stream',
+    input: [...lines.slice(0, 7), lines[8], ''].join('\n'),
+    reason: /-:8: GC\(2\): Old regions without a completed young pause/,
   },
   { name: 'missing region-size evidence', input: withoutHeader, reason: /missing region size/ },
   {
@@ -116,7 +121,7 @@ const failures = [
     name: 'zero region-size argument',
     input: fixture,
     region: '0',
-    reason: /region_mb must be a positive integer/,
+    reason: /arguments: region_mb must be a positive integer/,
   },
   {
     name: 'fractional region-size argument',

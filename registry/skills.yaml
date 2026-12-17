@@ -1436,11 +1436,11 @@ skills:
       - safepoints
       - zgc-and-shenandoah
       - zgc-generational-internals
-    latest: 1.0.0
+    latest: 1.0.1
     versions:
-      - version: 1.0.0
+      - version: 1.0.1
         path: skills/jvm-memory-gc
-        integrity: sha256-XEHBUcSsX8090G76p895j61D22REPY11DwJjpuzXnG8=
+        integrity: sha256-tZHymGFUiRgByc1CT2zrkdhjUZOk+dhLts878yHx/fA=
   - name: jvm-platform
     description: Investigate Java services on Linux, containers and Kubernetes. Use for cgroup limits, CPU caches, NUMA,
       affinity, kernel I/O, TCP, serialization, gRPC, HTTP/2, service mesh, sidecars, probes, draining and pod shutdown.

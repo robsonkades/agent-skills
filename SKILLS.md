@@ -110,7 +110,7 @@ Thirteen categories, mutually exclusive — every skill appears in exactly one.
 
 ### A. JVM Memory and GC
 
-#### `jvm-memory-gc` — v1.0.0
+#### `jvm-memory-gc` — v1.0.1
 
 Investigate JVM memory growth, leaks, OOM, allocation and GC pauses. Use for heap dumps, retained objects, native or off-heap memory, metaspace, safepoints, GC logs, collector selection, G1, ZGC, Shenandoah and heap sizing. See the [entrypoint](skills/jvm-memory-gc/SKILL.md) and [migration map](docs/jvm-memory-gc.md).
 

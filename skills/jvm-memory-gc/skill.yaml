@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: jvm-memory-gc
-version: 1.0.0
+version: 1.0.1
 description: Investigate JVM memory growth, leaks, OOM, allocation and GC pauses. Use for heap
   dumps, retained objects, native or off-heap memory, metaspace, safepoints, GC logs, collector
   selection, G1, ZGC, Shenandoah and heap sizing.
