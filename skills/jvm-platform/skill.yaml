@@ -1,0 +1,107 @@
+schemaVersion: 1
+name: jvm-platform
+version: 1.0.0
+description: Investigate Java services on Linux, containers and Kubernetes. Use for cgroup limits,
+  CPU caches, NUMA, affinity, kernel I/O, TCP, serialization, gRPC, HTTP/2, service mesh, sidecars,
+  probes, draining and pod shutdown.
+license: Apache-2.0
+authors:
+  - name: agent-skills contributors
+    url: https://github.com/robsonkades/agent-skills
+homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/jvm-platform
+repository:
+  type: git
+  url: https://github.com/robsonkades/agent-skills
+  directory: skills/jvm-platform
+keywords:
+  - kubernetes
+  - sidecar
+  - observability
+  - logs
+  - metrics
+  - daemonset
+  - ambassador
+  - proxy
+  - sharding
+  - canary
+  - service-mesh
+  - java
+  - jvm
+  - container
+  - cgroups
+  - ergonomics
+  - throttling
+  - cpu-cache
+  - false-sharing
+  - numa
+  - jol
+  - longadder
+  - scalability
+  - grpc
+  - http2
+  - netty
+  - tls
+  - performance
+  - io-uring
+  - zero-copy
+  - sendfile
+  - nio
+  - syscalls
+  - probes
+  - graceful-shutdown
+  - rolling-update
+  - spring-boot
+  - availability
+  - linux
+  - oom-killer
+  - numactl
+  - affinity
+  - taskset
+  - topology
+  - serialization
+  - protobuf
+  - avro
+  - kryo
+  - jmh
+  - allocation
+  - pod
+  - composition
+  - containers
+  - tcp
+  - networking
+  - sysctl
+  - latency
+  - sockets
+  - adapter-sidecar-pattern
+  - ambassador-pattern
+  - container-awareness
+  - cpu-cache-and-numa
+  - grpc-http2-service-mesh-performance
+  - io-uring-and-zero-copy
+  - kubernetes-service-lifecycle
+  - linux-for-jvm
+  - numa-and-cpu-affinity
+  - serialization-performance
+  - sidecar-pattern
+  - tcp-tuning
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+suggests:
+  - database-performance
+  - distributed-systems
+  - gof-design-patterns
+  - java-concurrency
+  - java-language
+  - java-performance
+  - jvm-execution
+  - jvm-memory-gc
+capabilities:
+  - reads-source
+agentOverrides:
+  codex:
+    interface:
+      display_name: JVM Platform and Hardware
+      short_description: Diagnose Linux, container, network and hardware constraints
+dependencies: []

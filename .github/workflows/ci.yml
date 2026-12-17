@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # Version checks need the PR base, pre-push SHA or ancestor release.
       - uses: actions/setup-node@v5
         with:
           node-version: 22.18
@@ -32,6 +34,8 @@ jobs:
       - run: npm run format:check
       - name: Registry index is up to date
         run: npm run registry:check
+      - name: Published skill versions are immutable
+        run: npm run check:versions
 
   test:
     name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
@@ -50,7 +54,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run test:only
+      - name: Tests including skill helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          # On Windows, GitHub's bash shell uses Git for Windows; expose its POSIX tools.
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            export PATH="/usr/bin:$PATH"
+          fi
+          command -v awk || { echo "::error::POSIX awk is required by skill helper tests."; exit 1; }
+          awk 'BEGIN { exit 0 }'
+          npm run test:only
 
   # Proves the published artefact works, not just the sources.
   smoke:
@@ -78,13 +92,14 @@ jobs:
 
           cli registry remove official
           cli registry add local "$GITHUB_WORKSPACE" --kind local
-          cli install java-performance --agent all --global
+          cli install java-performance --with-suggests --agent all --global
           cli list
           cli doctor
 
           test -f "$CLAUDE_CONFIG_DIR/skills/java-performance/SKILL.md"
           test -f "$CODEX_HOME/skills/java-performance/agents/openai.yaml"
-          test -f "$CLAUDE_CONFIG_DIR/skills/jvm-gc-tuning/SKILL.md"
+          test -f "$CLAUDE_CONFIG_DIR/skills/jvm-memory-gc/SKILL.md"
+          test -f "$CLAUDE_CONFIG_DIR/skills/jvm-memory-gc/references/jvm-gc-tuning/guide.md"
 
           cli uninstall java-performance --agent all --global
           test ! -d "$CLAUDE_CONFIG_DIR/skills/java-performance"

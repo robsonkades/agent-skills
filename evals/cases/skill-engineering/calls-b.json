@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "REVIEW-CALLS-B",
+  "skill": "engineering-workflow",
+  "classification": "regression",
+  "request": "fixtures/skill-engineering/targeted.md",
+  "fixtures": [
+    {
+      "source": "fixtures/skill-engineering/spring.md",
+      "target": "workspace/project.md"
+    },
+    {
+      "source": "fixtures/skill-engineering/calls-b.md",
+      "target": "workspace/skills/project-guide/SKILL.md"
+    }
+  ],
+  "grading": "grading/skill-engineering/calls-b.json",
+  "requirements": {
+    "tools": ["read workspace and available skills", "write report.md in output"],
+    "toolchain": ["Offline project evidence supplied"],
+    "network": "none",
+    "maxDurationMs": 300000,
+    "maxTurns": 12,
+    "maxTokens": null
+  },
+  "provenance": {
+    "kind": "synthetic",
+    "source": "Maintainer technical review comparison",
+    "sourceSha256": null,
+    "adaptation": "Isolated task with evaluator-only expectations. See evals/skill-reviewer.md for trial boundaries."
+  }
+}

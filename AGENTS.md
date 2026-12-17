@@ -174,8 +174,11 @@ npm run registry:build
 
 Also bump the skill's `version` whenever its contents change. Published versions are immutable:
 without a bump, lockfiles pinned to the old hash fail verification and existing installations do
-not receive the update. `npm run check:versions`, included in `verify`, enforces this against the
-last committed `registry/skills.yaml`.
+not receive the update. `npm run check:versions`, included in `verify`, uses the last committed
+`registry/skills.yaml` for local uncommitted edits. For committed changes, supply
+`--base-ref <ref>` or `--base-registry <file>`. GitHub Actions automatically selects an
+independent PR/pre-push/preceding-release baseline and fails if it is unavailable; see
+[the baseline policy](CONTRIBUTING.md#version-check-baselines).
 
 `registry:build` also checks cross-package constraints: dependency ranges must resolve against
 published index versions, and the `SKILL.md` description must equal the manifest description.
@@ -212,10 +215,16 @@ Treat these as breaking-change boundaries:
 When the user requests reviews of multiple skills, delegate one skill per agent using
 the `skill-reviewer` custom agent in `.codex/agents/skill-reviewer.toml` and follow
 [the parallel review workflow](docs/parallel-skill-reviews.md). Each reviewer must read
-and execute [the complete review prompt](docs/skill-review-prompt.md).
+and execute [the complete review prompt](docs/skill-review-prompt.md), including the
+ten-dimension assessment and evidence-to-change acceptance criteria. Establish research-only
+versus implementation mode from the current user request; do not revive a superseded ban on
+editing or request authorization already given. The coordinator owns shared research,
+catalog-wide coverage, cross-skill dependencies and consolidated modernization documents.
 The coordinator alone regenerates the index and runs the final `npm run verify` after
 all reviewers have stopped writing; this is the parallel-run exception to those steps
 in the individual prompt. Configuration requests alone do not start catalog reviews.
+If the user requests changes to this review method first, finish and validate them before
+dispatching reviewers; keep the method stable for the duration of the batch.
 
 ### General rules
 

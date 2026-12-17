@@ -300,6 +300,41 @@ This lets the format evolve without a flag day: v2 fields can be added as option
   codes and the exact tree produced.
 - CI matrix: Linux · macOS · Windows × Node 22, 24.
 
+Maintainer evaluation tooling lives in `scripts/evaluation/` with data contracts and
+fixtures in `evals/`, outside the seven runtime packages. It reuses core path safety and
+the configuration-free package validator. The CLI composition root also supplies the
+production `AtomicInstaller` for caller-owned temporary evaluation roots, without loading
+user configuration. Preparation and assessment execute no actor; a separate maintenance
+executor checks a pinned offline Linux container before running its configured command.
+Its supervisor, process capture and semantic-review records remain outside the published
+runtime packages. Required dependency snapshots reuse the production resolver through the
+same composition root, validate the complete frozen graph, and install only captured bytes.
+Native journal interpretation stays in the owning adapter package and is explicitly
+registered by the composition root; the installation adapter port is unchanged. The
+maintenance executor/assessor retains and rechecks the original journal, without treating
+parsing as evidence authentication. A self-contained pure protocol controller in the owning
+adapter is mounted read-only by the composition root's registration; the generic container
+supervisor owns its duplex transport and token-report cutoff. No new installation port or
+host actor fallback is introduced. The adapter-derived configuration parent uses actor-owned
+temporary storage while the skill catalog remains readonly. Synthetic process calibration
+and isolated Codex startup/discovery have passed their scoped checks. Before native task
+dispatch, the adapter's pure standalone-command controller checks the client's workspace
+sandbox through the same bounded transport, without a model or task prompt. Failure is
+retained separately as an unavailable environment; no actor starts. The daemon-default
+profile fails this native namespace probe. An explicit, versioned `nested-userns-v1`
+profile now qualifies the native command in the tested amd64 image. The maintenance
+executor pins its Moby baseline and checks the entire effective policy before start;
+it never changes daemon settings or retries with another profile. This permits additional
+kernel operations while preserving the outer mounts, capabilities and resource limits.
+Complete model qualification, strict spend/model-turn
+limits and semantic calibration remain unfinished. See
+[the evaluation workflow](evals/README.md).
+
+The maintenance `qualify` command reuses this boundary with a model-free runtime and stops
+after native preflight. Its versioned qualification report is distinct from task observations,
+binds retained evidence hashes and cannot establish skill effectiveness. Runtime purposes are
+checked before container access; no successful qualification is cached to bypass task preflight.
+
 ---
 
 ## 10. What is deliberately not built in v1

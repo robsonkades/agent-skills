@@ -1,33 +1,19 @@
 schemaVersion: 1
-
 name: java-testing-strategy
-version: 1.0.6
-description: >-
-  Choosing which test level earns its cost for a given change: what a unit, integration,
-  contract or end-to-end test can and cannot prove, pushing each test to the narrowest scope
-  where the risk is actually real, what every mocked boundary obliges you to verify
-  elsewhere, and coverage as a diagnostic rather than a target. Use when deciding where to
-  test a change, when a suite is slow or nobody trusts it, when a bug escaped a green suite,
-  when mocks make a test pass while production fails, when a coverage gate is proposed, or
-  when a fix needs a regression test. Does not cover how an individual test is written
-  (java-test-design), doubles and Mockito (java-test-doubles), the red-green-refactor loop
-  (tdd), concurrency (concurrency-testing), distributed behaviour
-  (distributed-systems-testing), architecture rules (architecture-testing), load and
-  benchmarks (load-testing, jmh-microbenchmarks), or getting untestable legacy code into a
-  harness (java-legacy-code-testing).
-
+version: 2.0.1
+description: Choose, design, implement or review tests and quality gates. Use for Java testing
+  strategy, unit, integration and contract tests, JUnit, Mockito, fakes and stubs,
+  red-green-refactor TDD, testability of legacy code, characterization tests, flaky checks and
+  release criteria. For framework wiring use spring-boot.
 license: Apache-2.0
-
 authors:
   - name: agent-skills contributors
     url: https://github.com/robsonkades/agent-skills
-
 homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/java-testing-strategy
 repository:
   type: git
   url: https://github.com/robsonkades/agent-skills
   directory: skills/java-testing-strategy
-
 keywords:
   - java
   - testing
@@ -35,35 +21,52 @@ keywords:
   - integration-testing
   - testcontainers
   - coverage
-
+  - junit
+  - test-design
+  - assertj
+  - flaky-tests
+  - determinism
+  - mockito
+  - test-doubles
+  - fakes
+  - mocking
+  - spring-boot
+  - tdd
+  - red-green-refactor
+  - bug-fixes
+  - design-feedback
+  - legacy-code
+  - seams
+  - dependency-breaking
+  - feathers
+  - testability
+  - quality-gates
+  - ci
+  - static-analysis
+  - build
+  - pipeline
+  - java-test-design
+  - java-test-doubles
+  - java-legacy-code-testing
 files:
   - SKILL.md
   - skill.yaml
   - references/
-
+  - scripts/
 dependencies: []
-
 suggests:
-  - architecture-testing
-  - concurrency-testing
-  - distributed-systems-testing
-  - java-cohesion-coupling
-  - java-design-by-contract
-  - java-legacy-code-testing
-  - java-refactoring
-  - java-test-design
-  - java-test-doubles
-  - jmh-microbenchmarks
-  - load-testing
-  - slo-and-alerting
-  - tdd
-
+  - architecture-governance
+  - java-concurrency
+  - distributed-systems
+  - engineering-workflow
+  - java-language
+  - java-performance
+  - spring-boot
 capabilities:
   - reads-source
-
+  - runs-scripts
 agentOverrides:
   codex:
     interface:
-      display_name: Java Testing Strategy
-      short_description: Which test level earns its cost
-      default_prompt: Use Java Testing Strategy to decide where to test this change.
+      display_name: Testing and Quality Gates
+      short_description: Choose, design and verify Java tests and release checks

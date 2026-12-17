@@ -1,26 +1,19 @@
 schemaVersion: 1
-
 name: database-performance
-version: 1.0.6
-description: >-
-  Evidence-first triage and routing for database performance questions across SQL Server,
-  MySQL/InnoDB, PostgreSQL, JDBC pools, ORM behavior, index portfolios, and bulk loading. Use
-  when the symptom spans layers, the owning mechanism is unclear, or a database choice or
-  migration needs structured comparison. This is a router; it does not replace the specialist
-  skills that own a confirmed engine or mechanism.
-
+version: 2.0.1
+description: Diagnose database performance and plan data changes. Use for SQL execution plans, index
+  design, JDBC pool sizing, ORM fetching and batching, bulk imports, change data capture (CDC),
+  online schema migration and engine selection. Includes PostgreSQL, MySQL/InnoDB and SQL Server
+  behavior.
 license: Apache-2.0
-
 authors:
   - name: agent-skills contributors
     url: https://github.com/robsonkades/agent-skills
-
 homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/database-performance
 repository:
   type: git
   url: https://github.com/robsonkades/agent-skills
   directory: skills/database-performance
-
 keywords:
   - database
   - performance
@@ -29,48 +22,79 @@ keywords:
   - postgresql
   - jdbc
   - triage
-
+  - sql
+  - execution-plan
+  - index
+  - query-tuning
+  - b-tree
+  - java
+  - hikaricp
+  - connection-pool
+  - transaction
+  - n-plus-one
+  - sizing
+  - jpa
+  - hibernate
+  - orm
+  - batching
+  - vacuum
+  - mvcc
+  - pgjdbc
+  - pgbouncer
+  - innodb
+  - connector-j
+  - redo
+  - gap-lock
+  - query-store
+  - wait-stats
+  - tempdb
+  - mssql-jdbc
+  - bulk-load
+  - jdbc-batch
+  - copy
+  - load-data
+  - sql-server-bulk-copy
+  - cdc
+  - debezium
+  - snapshots
+  - replication
+  - recovery
+  - schema-migration
+  - online-ddl
+  - backfill
+  - rollback
+  - expand-contract
+  - migration
+  - greenfield
+  - adr
+  - sql-query-performance
+  - database-index-design
+  - connection-pool-sizing
+  - orm-fetch-and-batching-performance
+  - postgresql-performance
+  - mysql-innodb-performance
+  - sql-server-performance
+  - database-bulk-loading
+  - change-data-capture-operations
+  - online-database-schema-migrations
+  - database-engine-selection-and-migration
 files:
   - SKILL.md
   - skill.yaml
-
-dependencies:
-  - name: performance-methodology
-    version: ^1.0.0
-  - name: sql-query-performance
-    version: ^1.0.0
-  - name: connection-pool-sizing
-    version: ^1.0.0
-  - name: orm-fetch-and-batching-performance
-    version: ^1.0.0
-  - name: database-index-design
-    version: ^1.0.0
-  - name: database-bulk-loading
-    version: ^1.0.0
-  - name: sql-server-performance
-    version: ^1.0.0
-  - name: mysql-innodb-performance
-    version: ^1.0.0
-  - name: postgresql-performance
-    version: ^1.0.0
-  - name: database-engine-selection-and-migration
-    version: ^1.0.0
-  - name: enterprise-transactions
-    version: ^1.0.0
-  - name: distributed-transactions-and-sagas
-    version: ^1.0.0
-  - name: architecture-and-performance
-    version: ^1.0.0
-
+  - references/
+dependencies: []
 suggests:
-  - online-database-schema-migrations
-
+  - java-performance
+  - architecture-governance
+  - java-concurrency
+  - distributed-systems
+  - enterprise-application-architecture
+  - jvm-memory-gc
+  - spring-boot
 capabilities:
   - reads-source
-
 agentOverrides:
   codex:
     interface:
       display_name: Database Performance
-      short_description: Triage database symptoms and route to the owner
-      default_prompt: Use Database Performance to classify this database problem and route it.
+      short_description: Diagnose SQL, data access and database migrations

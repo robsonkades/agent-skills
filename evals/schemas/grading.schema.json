@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-skills.local/evals/grading/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "caseId", "sources", "criteria"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "caseId": { "$ref": "../common/v1#/definitions/id" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "../common/v1#/definitions/text" }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "description", "artifact"],
+        "properties": {
+          "id": { "$ref": "../common/v1#/definitions/id" },
+          "kind": { "enum": ["json-equals", "manual"] },
+          "description": { "$ref": "../common/v1#/definitions/text" },
+          "artifact": { "$ref": "../common/v1#/definitions/path" },
+          "pointer": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": { "$ref": "../common/v1#/definitions/text" }
+          },
+          "expected": {}
+        },
+        "if": { "properties": { "kind": { "const": "json-equals" } } },
+        "then": { "required": ["pointer", "expected"] },
+        "else": { "not": { "anyOf": [{ "required": ["pointer"] }, { "required": ["expected"] }] } }
+      }
+    }
+  }
+}

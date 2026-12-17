@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-skills.local/evals/run/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "caseId",
+    "condition",
+    "trial",
+    "createdAt",
+    "caseRevision",
+    "graderRevision",
+    "inputSnapshot",
+    "actorFiles",
+    "skill",
+    "preparer",
+    "execution"
+  ],
+  "properties": {
+    "preparer": { "$ref": "../common/v1#/definitions/tool" },
+    "schemaVersion": { "const": 1 },
+    "runId": { "type": "string", "format": "uuid" },
+    "caseId": { "$ref": "../common/v1#/definitions/id" },
+    "condition": { "$ref": "../common/v1#/definitions/condition" },
+    "trial": { "type": "integer", "minimum": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "caseRevision": { "$ref": "../common/v1#/definitions/digest" },
+    "graderRevision": { "$ref": "../common/v1#/definitions/digest" },
+    "inputSnapshot": { "$ref": "../common/v1#/definitions/digest" },
+    "actorFiles": { "$ref": "../common/v1#/definitions/files" },
+    "skill": { "anyOf": [{ "$ref": "../common/v1#/definitions/skill" }, { "type": "null" }] },
+    "packageClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "packages", "sourceSnapshot"],
+      "properties": {
+        "policy": { "const": "required-only" },
+        "packages": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "../common/v1#/definitions/skill" }
+        },
+        "sourceSnapshot": { "$ref": "../common/v1#/definitions/digest" }
+      }
+    },
+    "execution": { "const": "not-executed" }
+  },
+  "if": { "properties": { "condition": { "const": "no-skill" } } },
+  "then": {
+    "properties": {
+      "skill": { "type": "null" },
+      "packageClosure": { "properties": { "packages": { "maxItems": 0 } } }
+    }
+  },
+  "else": {
+    "properties": {
+      "skill": { "$ref": "../common/v1#/definitions/skill" },
+      "packageClosure": { "properties": { "packages": { "minItems": 1 } } }
+    }
+  }
+}

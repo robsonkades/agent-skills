@@ -1,5 +1,8 @@
 # Plano de skills: Spring Boot, Web e JPA
 
+O [mapa de migração](spring-boot.md) indica onde encontrar cada guia na skill
+unificada. O plano abaixo registra os nomes usados na criação dos pacotes.
+
 Data: 27/09/2026. Status: três pacotes criados e validados para Spring Boot 4.x e Java 25.
 Este documento preserva os critérios de criação; a evidência executada e suas limitações
 estão no [registro de validação](https://github.com/robsonkades/agent-skills/blob/c769bd8663c3318e71017c21d0409a052807316b/docs/skill-validation/spring-skills-2026-09-27.md).
@@ -556,17 +559,17 @@ Os textos explicativos do YAML são hipóteses ou intenções; não são resulta
 
 ## Composição com o catálogo existente
 
-| Conhecimento já disponível  | Skills existentes                                                                                     | Acréscimo esperado das novas skills                                                                             |
-| --------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Build e desenho de serviços | `java-build-and-dependencies`, `service-layer-design`, `layering-and-boundaries`                      | Composição e diagnóstico efetivos do Boot                                                                       |
-| Contratos e pipeline HTTP   | `rpc-and-api-contracts`, `remote-facade-and-dto`, `mvc-and-request-handling`                          | Implementação, configuração e testes específicos de Spring MVC                                                  |
-| Segurança Servlet           | `spring-security-for-apis`                                                                            | Integração do endpoint com as proteções existentes, sem duplicar a política                                     |
-| Mapeamento e estado ORM     | `orm-structural-mapping`, `orm-behavioral-patterns`, `inheritance-mapping-strategies`                 | Aplicação desses contratos ao provider e aos repositórios do projeto                                            |
-| Consultas e desempenho      | `repository-pattern`, `query-objects-and-specifications`, `orm-fetch-and-batching-performance`        | APIs Spring Data, SQL observado e conexão com o caso de uso                                                     |
-| Transações e schema         | `enterprise-transactions`, `online-database-schema-migrations`                                        | Wiring, interceptação, configuração e testes de commit/rollback                                                 |
-| Testes e operação           | `java-testing-strategy`, `java-test-design`, `connection-pool-sizing`, `kubernetes-service-lifecycle` | Escolha de contextos Spring e configuração operacional específica do Boot                                       |
-| Observabilidade             | `structured-logging`, `metrics-and-cardinality`, `distributed-tracing-design`                         | Configuração Boot e evidência de emissão/propagação, sem duplicar políticas de observabilidade                  |
-| Padrões e eventos           | `gof-pattern-selection`, `gof-observer`, `event-driven-architecture`                                  | Composição de beans e listeners quando houver requisito concreto, com limites de transação e entrega explícitos |
+| Conhecimento já disponível  | Skills existentes                                                                                             | Acréscimo esperado das novas skills                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Build e desenho de serviços | `java-language`, `enterprise-application-architecture` (camadas e serviços)                                   | Composição e diagnóstico efetivos do Boot                                                                       |
+| Contratos e pipeline HTTP   | `distributed-systems` (contratos de APIs e RPC), `enterprise-application-architecture` (fachadas, DTOs e MVC) | Implementação, configuração e testes específicos de Spring MVC                                                  |
+| Segurança Servlet           | `spring-security-for-apis`                                                                                    | Integração do endpoint com as proteções existentes, sem duplicar a política                                     |
+| Mapeamento e estado ORM     | `enterprise-application-architecture` (ORM e herança)                                                         | Aplicação desses contratos ao provider e aos repositórios do projeto                                            |
+| Consultas e desempenho      | `enterprise-application-architecture` (repositórios e consultas), `database-performance` (ORM e lotes)        | APIs Spring Data, SQL observado e conexão com o caso de uso                                                     |
+| Transações e schema         | `enterprise-application-architecture` (transações), `database-performance` (migrações online)                 | Wiring, interceptação, configuração e testes de commit/rollback                                                 |
+| Testes e operação           | `java-testing-strategy`, `database-performance` (pool de conexões), `jvm-platform` (Kubernetes lifecycle)     | Escolha de contextos Spring e configuração operacional específica do Boot                                       |
+| Observabilidade             | `java-performance` (logs, métricas e rastreamento)                                                            | Configuração Boot e evidência de emissão/propagação, sem duplicar políticas de observabilidade                  |
+| Padrões e eventos           | `gof-design-patterns` (seleção e Observer), `distributed-systems` (arquitetura orientada a eventos)           | Composição de beans e listeners quando houver requisito concreto, com limites de transação e entrega explícitos |
 
 Na implementação, cada encaminhamento deve informar quando usar a outra skill, contexto
 a transferir, resultado esperado e alternativa se ela estiver indisponível. Declarar os

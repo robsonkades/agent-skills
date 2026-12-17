@@ -1,185 +1,64 @@
 ---
 name: database-performance
-description: >
-  Evidence-first triage and routing for database performance questions across SQL Server,
-  MySQL/InnoDB, PostgreSQL, JDBC pools, ORM behavior, index portfolios, and bulk loading. Use
-  when the symptom spans layers, the owning mechanism is unclear, or a database choice or
-  migration needs structured comparison. This is a router; it does not replace the specialist
-  skills that own a confirmed engine or mechanism.
+description: Diagnose database performance and plan data changes. Use for SQL execution plans, index
+  design, JDBC pool sizing, ORM fetching and batching, bulk imports, change data capture (CDC),
+  online schema migration and engine selection. Includes PostgreSQL, MySQL/InnoDB and SQL Server
+  behavior.
 ---
 
-# Database Performance
+# Database performance and data changes
 
-## Purpose
+## Start from the observed behavior
 
-Turn “the database is slow” into a bounded symptom, a short set of competing mechanisms, and a
-handoff to the skill that owns the decision. Database incidents cross layers: one endpoint can
-combine an ORM statement explosion, pool waiting, a stale plan, lock contention, and engine
-maintenance debt.
+Identify the engine and version, workload, affected operation and time window.
+Compare a representative slow operation with a known baseline. Separate time
+waiting for a connection, SQL execution, blocking, network transfer and client
+work. Keep the same inputs, concurrency and data distribution when comparing
+alternatives. Protect sensitive values in traces and plans.
 
-End this triage stage once an established question has an owner and a bounded next check. Evidence that the
-existing behavior meets the goal can instead justify no change, with conditions for reopening.
+For a known mechanism, go directly to its guide. When the outcome depends on
+the engine, also consult the matching engine guide. For example, a growing
+pool queue can be caused by a transaction holding connections while waiting
+on a lock. Check the hold time and the blocker before resizing the pool.
 
-## Triage contract
+## Locate the bottleneck
 
-Start with the symptom, time window and known environment; collect only the signals needed to
-choose the next owner. The packet below is a menu, not a prerequisite to handoff. For greenfield
-selection, route from requirements and workload evidence without inventing existing engine metrics.
+| Decision                                                                                                   | Guide                                                                               |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Determine whether time is spent acquiring a connection, running SQL, waiting on locks or consuming results | [Database triage](references/triage/guide.md)                                       |
+| Explain a plan with row counts, parameter values, work done and waits                                      | [SQL query performance](references/sql-query-performance/guide.md)                  |
+| Choose an index for a workload and account for write and storage costs                                     | [Index design](references/database-index-design/guide.md)                           |
+| Distinguish connection scarcity from slow work and budget concurrency across replicas                      | [Connection pools](references/connection-pool-sizing/guide.md)                      |
+| Find excess ORM round trips, hidden fetches and ineffective batches                                        | [ORM fetching and batching](references/orm-fetch-and-batching-performance/guide.md) |
 
-Reuse the request, repository, incident packet and prior checks before asking for context. Ask only
-unresolved questions that change routing, collection or recovery; continue independent work within
-existing authority. Carry those checks and their limits into the handoff so the specialist does
-not repeat intake. During an incident, collection must fit the recovery deadline and must not delay
-already authorized mitigation merely to complete the packet.
+## Check engine behavior
 
-For an existing request/job, follow an affected example through its actual transaction manager or
-DataSource selection to the physical pool and database target. Inspect caller/wiring, routing rules,
-effective configuration and available trace/session identifiers; a default property or a healthy
-fleet-wide dashboard may describe a different pool, tenant database or replica. Separate configured
-selection from observed execution when runtime routing remains unknown. Carry the mapping and its
-source locators into the handoff; do not require a new capture if existing evidence establishes it.
+| Decision                                                             | Guide                                                            |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Check PostgreSQL plans, statistics, vacuum progress and contention   | [PostgreSQL](references/postgresql-performance/guide.md)         |
+| Check InnoDB access paths, locks, buffer use and transaction history | [MySQL and InnoDB](references/mysql-innodb-performance/guide.md) |
+| Check SQL Server plans, waits, grants and parameter sensitivity      | [SQL Server](references/sql-server-performance/guide.md)         |
 
-```text
-business symptom, SLO impact, and exact time window:
-engine, exact version/edition/service tier, topology, and recent changes:
-affected caller -> selected pool/DataSource -> database/replica and matching capture labels:
-operation/query/job and representative parameters/data distribution:
-offered/completed rate, concurrency, errors/timeouts, and transaction p50/p99:
-application statement count, pool acquire/usage/pending, and connection count:
-timer boundaries, execute/first-row/full-consumption timing, result rows/bytes, and mapping work:
-database CPU, I/O, waits/locks, session state and query/transaction age, log/WAL/redo, and replica lag:
-plan identity plus estimated/actual rows, loops, reads/buffers, spills, and cache state:
-capture coverage: completed/failed/in-flight work, sampling/thresholds, and counter resets:
-affected cohort and comparable healthy control:
-evidence gaps, collection risk, rollback window, and success measure:
-```
+## Move or change data
 
-Do not infer an engine mechanism from an application symptom. Match the target, cohort and time
-window before correlating layers. A SQL fingerprint groups statements; it is not an individual
-execution or proof of the same parameters/plan. PostgreSQL 18 `pg_stat_statements` rows are scoped
-by database, user, query ID and top-level status; retaining only `queryid` discards that context.
-Keep capture identity alongside those keys, and do not assume IDs are portable across databases
-or versions. Identify metric boundaries: pool usage is connection checkout-to-return,
-not SQL execution, and cumulative engine counters need interval deltas with resets accounted for.
-Check which executions each summary includes before treating an absent slow query as evidence.
-Means do not establish tail latency, and total execution time can grow from call count, per-call
-cost or a changed workload mix. Rank by the stated latency, throughput or resource goal and the
-affected cohort; the query with the largest cumulative total need not explain that cohort's delay.
-An application "DB duration" may cover driver fetching and application work as well as server
-execution. Match the measured operations and result consumption before comparing durations;
-moving work between `executeQuery()` and result iteration is not an end-to-end improvement.
-When JVM instrumentation or configuration is involved, inspect compiler/runtime, resolved driver,
-pool and ORM versions and transaction ownership; this router imposes no Java baseline or upgrade.
+| Decision                                                                         | Guide                                                                                         |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Choose batch boundaries and reconcile errors, retries and partial imports        | [Bulk loading](references/database-bulk-loading/guide.md)                                     |
+| Track a CDC snapshot, log position, lag and safe restart point                   | [Change data capture](references/change-data-capture-operations/guide.md)                     |
+| Change schema while readers and writers coexist and verify backfill and rollback | [Online schema changes](references/online-database-schema-migrations/guide.md)                |
+| Compare engines, build a representative trial and plan a cutover                 | [Engine selection and migration](references/database-engine-selection-and-migration/guide.md) |
 
-## Route by established question
+## Verify the claim
 
-Select by the question, not the vendor name alone: one statement's plan goes to the query owner;
-engine/driver-specific behavior goes to that engine's owner. Root-cause proof can follow handoff.
+For a diagnosis, report what the evidence rules in or out and the next
+discriminating observation. For a change, check correctness and compare the
+same operation before and after. Include tail latency, throughput and costs
+shifted to writes or other callers when relevant. Use existing read-only
+evidence first. An actual plan may execute its statement. Rehearse mutating
+or expensive checks on disposable data before considering a live operation.
 
-| Question or mechanism                                                                                 | Owner                                     |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| One SQL statement, its executed plan, estimates, or query shape                                       | `sql-query-performance`                   |
-| Index portfolio, composite key order, covering, specialized index, or safe index DDL                  | `database-index-design`                   |
-| SQL Server waits, RCSI, tempdb, plan cache, storage, statistics, DDL, or JDBC behavior                | `sql-server-performance`                  |
-| InnoDB redo/undo, gap locks, buffer pool, replication, DDL, or Connector/J behavior                   | `mysql-innodb-performance`                |
-| PostgreSQL MVCC, VACUUM, bloat, WAL, memory, generic/custom plans, DDL, PgBouncer, or pgjdbc behavior | `postgresql-performance`                  |
-| Pool capacity, connection hold time, HikariCP timeout/lifetime, or idle transaction                   | `connection-pool-sizing`                  |
-| N+1, fetch strategy, persistence context, ORM batching, or generated identifiers                      | `orm-fetch-and-batching-performance`      |
-| JDBC batch versus native load, staging, partial failure, resume, or upsert load                       | `database-bulk-loading`                   |
-| Request-path call amplification, result volume/materialization, or connections held across other work | `architecture-and-performance`            |
-| Greenfield engine decision or cross-engine migration                                                  | `database-engine-selection-and-migration` |
-| Isolation and transaction boundary semantics in enterprise code                                       | `enterprise-transactions`                 |
-| Cross-service atomicity or compensation                                                               | `distributed-transactions-and-sagas`      |
-
-For relational schema rollout, the engine owner covers DDL locks, rewrites and failure behavior.
-For compatibility across deployed/rollback application versions, backfill, cutover and contraction,
-use `online-database-schema-migrations` with the project's migration conventions and tests.
-
-## Separating questions
-
-- If pool acquire time is high, compare arrival rate, active/idle/pending connections, connection
-  creation failures and hold-time distribution. Stable completed-borrow usage does not exclude
-  long active borrows or leaks that have not returned. Route pool admission to `connection-pool-sizing`
-  and follow evidence of long holds into the owning transaction/statement; do not enlarge the pool
-  from acquire latency alone.
-- If timeouts rise while completed-query summaries look healthy, inspect collection coverage,
-  failed/canceled requests and work still in flight before excluding the database. PostgreSQL 18
-  `pg_stat_statements`, for example, updates execution statistics at the end of successful
-  executions; it is not a live inventory of every attempted call. Collect a bounded current-session
-  and blocking snapshot when that could distinguish waiting from execution, and route engine wait
-  interpretation to its owner. Read state and transaction age with the SQL text: PostgreSQL
-  `pg_stat_activity.query` and `query_start` describe the last query when the session is not active.
-  An idle-in-transaction session may matter through its open transaction; its displayed SQL is not
-  proof that the statement is still running. An active session can itself be waiting, so state alone
-  does not establish CPU work or identify the blocker.
-- If statement count scales with rows, attribute repeated calls to ORM loading, handwritten loops,
-  retries or intended per-row work. Route confirmed ORM amplification to
-  `orm-fetch-and-batching-performance`, handwritten request loops to `architecture-and-performance`,
-  and repeated ingestion to `database-bulk-loading`.
-  Reduce avoidable call amplification before optimizing every plan, while keeping per-call cost
-  as a possible coexisting problem.
-- If one statement dominates, seek its observed plan and representative parameters/data before
-  proposing an index. An estimated plan is not an executed plan. Prefer existing traces or plan
-  history; `EXPLAIN ANALYZE` executes the statement and adds instrumentation overhead. Replays need
-  bounded duration/load and assessed side effects; rollback does not remove incurred load or every
-  possible external/nontransactional effect. If safe runtime evidence is unavailable, hand off the
-  estimate with that limitation instead of forcing a production replay.
-- If server work appears short but application DB time is long, first match executions, result
-  volumes and timer boundaries. Inspect pool acquisition, execute/first-row timing, full result
-  consumption and mapping separately. Drivers can buffer results eagerly or fetch further batches
-  during iteration; an `EXPLAIN ANALYZE` duration does not measure delivery to the client. Route
-  request-path data movement and connection occupancy to `architecture-and-performance`, and
-  driver-specific buffering/fetch behavior to the engine owner. The timing gap alone does not
-  establish a network bottleneck.
-- If the plan is stable but server elapsed time moves, compare locks, waits, I/O/cache state, log pressure,
-  and replica topology in the same interval.
-- If maintenance “succeeded,” verify its observable effect. VACUUM can remove nothing, an online DDL
-  can wait on a metadata lock, and an index rebuild can appear to help only because it refreshed
-  statistics.
-- If the request is “which database is best,” route to requirements, vetoes, and workload proof;
-  product ranking is not an engineering decision.
-
-## Evidence discipline
-
-For any recommendation that changes production state, separate:
-
-```text
-Evidence: command/metric/plan and its window/provenance
-Observation: direct reading of that evidence
-Inference: mechanism that best explains it, plus alternatives
-Intervention: smallest reversible change and predicted signal
-Validation: same workload/evidence, guardrails, and rollback trigger
-Support and limits: why the conclusion is justified and what remains untested
-```
-
-When evidence is unavailable, state the gap and what would discriminate the hypotheses. Never turn
-a vendor default, a folklore threshold, or a lab result into a production prescription.
-If tracing reveals that a capture belongs to another target or cohort, remove it as support for
-the affected conclusion and revise that routing/next check. Preserve still-applicable findings;
-an irrelevant healthy capture neither proves the intended target healthy nor proves it faulty.
-
-## Definition of done
-
-- Relevant symptom/workload, engine/version, cohort and time window are explicit or marked
-  unknown/not applicable; missing fields do not block an otherwise clear handoff.
-- Application, pool, statement, engine, and host signals refer to the affected target and aligned
-  window/cohort, or their unresolved association is explicit.
-- Materially plausible alternatives are retained until existing or new evidence distinguishes them;
-  do not invent a rival for an already-established question.
-- The established question is handed to one primary owner, with adjacent skills only when needed,
-  or the evidence supports no change with reopening conditions.
-- The handoff includes the established question, prior evidence/checks and their limits, any material
-  unresolved hypotheses and next discriminating check; routing to an owner is not proof of the root cause.
-- Any proposed intervention predicts a measurable effect and has guardrail and rollback criteria.
-  A routing-only answer can stop at the owner and the evidence it needs.
-
-## Sources for collection boundaries
-
-- [PostgreSQL 18 pg_stat_statements](https://www.postgresql.org/docs/18/pgstatstatements.html) — row identity, query normalization and identifier stability, execution-summary coverage and update timing; failed or unfinished execution is not represented as a successful completed call.
-- [Spring 6.2.11 AbstractRoutingDataSource](https://docs.spring.io/spring-framework/docs/6.2.11/javadoc-api/org/springframework/jdbc/datasource/lookup/AbstractRoutingDataSource.html) — connection requests can select different target DataSources by lookup key; inspect the actual routing implementation and effective target map.
-- [PostgreSQL 18 activity statistics](https://www.postgresql.org/docs/18/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW) — session state, transaction/query start, current versus last SQL, and wait events.
-- [PostgreSQL 18 EXPLAIN](https://www.postgresql.org/docs/18/sql-explain.html) — ANALYZE executes the statement, adds overhead and excludes client network transfer costs.
-- [pgJDBC result processing](https://jdbc.postgresql.org/documentation/query/) — eager result collection versus cursor fetching; verify the installed driver and cursor prerequisites.
-- [PostgreSQL 18 PREPARE](https://www.postgresql.org/docs/18/sql-prepare.html) — generic/custom plan choice and prepared-statement lifecycle.
-- [MySQL 8.4 EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html) — distinguish estimates from actual execution analysis for the deployed version.
-- [HikariCP configuration](https://github.com/brettwooldridge/HikariCP) — acquisition timeout, pool limits and connection lifecycle; verify the installed version.
+For migrations, identify the authoritative writer, mixed-version compatibility,
+checkpoint and rollback or recovery limit. Validate row contents and side
+effects after a retry. Use `distributed-systems` for cross-service guarantees
+and `architecture-governance` for a consequential technology decision when
+needed. Keep unresolved operational assumptions explicit.

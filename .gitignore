@@ -8,6 +8,8 @@ coverage/
 .tmp/
 *.log
 .env
-.codex
-docs/parallel-skill-reviews.md
-docs/skill-review-prompt.md
+# Keep local Codex settings private; share the repository's reviewer definition.
+/.codex/*
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/skill-reviewer.toml

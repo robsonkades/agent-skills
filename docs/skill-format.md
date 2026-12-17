@@ -222,7 +222,7 @@ optionalDependencies:
     version: ^1.2.0
 
 suggests:
-  - retries-and-backoff
+  - distributed-systems
   - flame-graph-analysis
 
 capabilities:
@@ -284,10 +284,9 @@ the promise is only kept if the target installs alongside.`npm run registry:buil
   two older gates both ask whether a _declared_ dependency is real, and a hub once shipped a
   29-row table with three dependencies declared — every other row a dead end.
 - **Routing runs both ways; `dependencies` cannot.** A hub routes to its specialists and they
-  route back, but the resolver refuses a cycle. Only one direction survives, and it is the hub's:
-  `gof-pattern-thinking` declares the twenty-odd `gof-*` skills its table routes to, and they no
-  longer declare it. A hub without its targets is broken; a specialist reached directly does not
-  need the overview it was chosen out of.
+  route back, but the resolver refuses a cycle. Declare required packages in one direction.
+  Within `gof-design-patterns`, the selection and individual pattern guides link to one another
+  as local files. These links require no package dependencies.
 - **A skill still works without its dependencies installed.** Nothing loads them at run time.
   They are a packaging statement about what belongs together, which is why an unresolvable one
   is an install-time error and never a run-time one.
@@ -303,8 +302,8 @@ is useful but its absence is not a defect.
 
 ### `suggests`, and why it is not a dependency
 
-A skill names other skills far more often than it can depend on them. "`retries-and-backoff` owns
-the mechanism", "see `io-uring-and-zero-copy` first", a depth ladder listing a family at three
+A skill names other skills far more often than it can depend on them. "`distributed-systems` covers
+retry behavior", "see `io-uring-and-zero-copy` first", a depth ladder listing a family at three
 levels — each is a promise that the named skill is where to go next, and each strands the reader
 if that skill is absent.
 

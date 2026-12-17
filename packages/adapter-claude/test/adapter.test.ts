@@ -225,6 +225,110 @@ describe('Claude Code adapter — validation', () => {
   });
 });
 
+describe('Claude Code adapter — metadata loss diagnostics', () => {
+  function withFrontmatter(fields: Record<string, unknown>, kind: 'skill' | 'command' = 'skill') {
+    const pkg = buildPackage({ name: 'a-skill', version: '1.0.0', kind });
+    return {
+      ...pkg,
+      document: { ...pkg.document, frontmatter: { ...pkg.document.frontmatter, ...fields } },
+    };
+  }
+
+  it('reports every unsupported execution field instead of silently dropping it', () => {
+    const fields = {
+      context: 'fork',
+      agent: 'Explore',
+      model: 'some-model',
+      hooks: { PreToolUse: [{ command: 'must not execute' }] },
+      'future-policy': false,
+    };
+    const issues = adapter.validate(withFrontmatter(fields));
+    assert.deepEqual(
+      issues.map((issue) => issue.at).sort(),
+      Object.keys(fields)
+        .map((key) => `SKILL.md.${key}`)
+        .sort(),
+    );
+    assert.ok(
+      issues.every(
+        (issue) =>
+          issue.rule === 'claude.frontmatter.unsupported' &&
+          issue.severity === 'error' &&
+          issue.hint,
+      ),
+    );
+  });
+
+  it('warns about omitted descriptive metadata without promoting it to execution settings', () => {
+    const issues = adapter.validate(
+      withFrontmatter({
+        metadata: { audience: 'reviewers' },
+        compatibility: 'Requires a local test runner.',
+      }),
+    );
+    assert.deepEqual(issues.map((issue) => issue.at).sort(), [
+      'SKILL.md.compatibility',
+      'SKILL.md.metadata',
+    ]);
+    assert.ok(
+      issues.every(
+        (issue) => issue.rule === 'claude.frontmatter.omitted' && issue.severity === 'warning',
+      ),
+    );
+  });
+
+  it('preserves supported invocation flags including false and tool lists in emitted YAML', () => {
+    const fields = {
+      'disable-model-invocation': true,
+      'user-invocable': false,
+      'allowed-tools': ['Read', 'Grep'],
+    };
+    const pkg = withFrontmatter(fields);
+    assert.deepEqual(adapter.validate(pkg), []);
+    const output = adapter.layoutFor(pkg).entries.find((entry) => entry.path === 'SKILL.md')!;
+    const installed = parseSkillDocument(decodeText(output.content!));
+    for (const [key, value] of Object.entries(fields))
+      assert.deepEqual(installed.frontmatter[key], value);
+    assert.equal(installed.body.trim(), pkg.document.body.trim());
+  });
+
+  it('checks commands against their own projection fields', () => {
+    const fields = {
+      'argument-hint': '[target]',
+      model: 'some-model',
+      'disable-model-invocation': true,
+      'allowed-tools': 'Read Grep',
+    };
+    const pkg = withFrontmatter(fields, 'command');
+    assert.deepEqual(adapter.validate(pkg), []);
+    const output = adapter.layoutFor(pkg).entries[0]!;
+    const installed = parseSkillDocument(decodeText(output.content!));
+    for (const [key, value] of Object.entries(fields))
+      assert.deepEqual(installed.frontmatter[key], value);
+    const issues = adapter.validate(
+      withFrontmatter({ context: 'fork', 'user-invocable': false }, 'command'),
+    );
+    assert.deepEqual(issues.map((issue) => issue.at).sort(), [
+      'COMMAND.md.context',
+      'COMMAND.md.user-invocable',
+    ]);
+    assert.ok(issues.every((issue) => issue.severity === 'error'));
+  });
+
+  it('does not diagnose metadata loss when a workflow is copied unchanged', () => {
+    const pkg = buildPackage({
+      name: 'a-workflow',
+      version: '1.0.0',
+      kind: 'workflow',
+      meta: { custom: { description: 'Retained as source data.' } },
+    });
+    assert.deepEqual(adapter.validate(pkg), []);
+    assert.deepEqual(adapter.layoutFor(pkg).entries, [
+      { path: 'WORKFLOW.js', copyFrom: 'WORKFLOW.js' },
+    ]);
+  });
+});
+
 describe('Claude Code adapter — command projection', () => {
   const command = buildPackage({ name: 'ship-it', version: '1.0.0', kind: 'command' });
 

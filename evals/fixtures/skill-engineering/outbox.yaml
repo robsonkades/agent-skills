@@ -1,0 +1,6 @@
+schemaVersion: 1
+name: outbox-guide
+version: 1.0.0
+description: Review account credit delivery when a transactional outbox relay restarts.
+license: Apache-2.0
+files: [SKILL.md, skill.yaml]

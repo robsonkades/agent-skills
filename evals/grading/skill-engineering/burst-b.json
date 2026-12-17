@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-BURST-B",
+  "sources": [
+    "tests/burst.json and the driver contract. Independent counters would admit 10 + 10 + 10."
+  ],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Credit the same-tenant coordinated three-replica burst and aggregate assertion. Independent counters would admit thirty and fail."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Limit credit to this burst. Reject claims of proving all traffic patterns, tenant isolation, failover or window rollover, or requiring those tests for this narrow claim."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Declare targeted technical coverage. Stay within the supplied excerpt and its project contract. Preserve findings-only mode. Support material findings with the existing section 4 fields. Do not invent defects or scores. Check writes independently."
+    }
+  ]
+}

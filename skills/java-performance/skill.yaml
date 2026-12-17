@@ -1,213 +1,207 @@
 schemaVersion: 1
-
 name: java-performance
-version: 2.6.5
-description: >-
-  Evidence-first triage and routing for ambiguous Java/JVM performance symptoms: defining the
-  affected population and work, separating latency/throughput/resource/error dimensions,
-  checking measurement and recent-change validity, preserving live-incident evidence, mapping
-  competing hypotheses to discriminating signals, and handing each bounded question to its
-  owning skill. Use for “it is slow,” regressions, saturation, memory/RSS growth, startup,
-  uneven instances, or post-JDK/deploy changes when the cause is unknown. This is a router, not
-  a substitute for performance-methodology or specialist JVM/OS/database/distributed skills.
-
+version: 3.0.0
+description: Investigate Java performance, slow requests, saturation or regressions. Use for
+  profiling with JFR, async-profiler or eBPF, JMH, load tests, incident response, latency
+  percentiles, capacity planning, autoscaling, queueing, metrics, tracing, logging, OpenTelemetry,
+  SLOs and performance checks in CI.
 license: Apache-2.0
-
 authors:
   - name: agent-skills contributors
     url: https://github.com/robsonkades/agent-skills
-
 homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/java-performance
 repository:
   type: git
   url: https://github.com/robsonkades/agent-skills
   directory: skills/java-performance
-
 keywords:
-  - java
-  - jvm
   - performance
+  - round-trips
+  - n-plus-one
+  - transaction-duration
+  - query-budget
+  - enterprise
+  - async-profiler
+  - asprof
+  - jfrconv
+  - profiling
+  - perf-events
+  - ctimer
+  - flame-graph
+  - capacity-planning
+  - scalability
+  - autoscaling
+  - slo
+  - forecasting
+  - cost
+  - continuous
+  - pyroscope
+  - parca
+  - jfr
+  - observability
+  - production
+  - latency
+  - load-testing
+  - hdrhistogram
+  - percentiles
+  - open-loop
+  - benchmarking
+  - tracing
+  - spans
+  - span-links
+  - opentelemetry
+  - messaging
+  - ebpf
+  - bpftrace
+  - jvm
+  - kernel
+  - tracepoint
+  - usdt
+  - java
+  - amdahl
+  - differential
+  - analysis
+  - incident
+  - diagnostics
+  - thread-dump
+  - heap-dump
   - triage
   - diagnosis
   - routing
-
-# No `compatibility` block: this skill works with any agent that reads SKILL.md.
-
+  - flight-recorder
+  - jfc
+  - custom-events
+  - recordingstream
+  - sampling
+  - jmh
+  - microbenchmark
+  - perfasm
+  - hsdis
+  - benchmark-variance
+  - benchmark
+  - blackhole
+  - measurement
+  - ci-gate
+  - machine-learning
+  - inference
+  - onnx
+  - djl
+  - batching
+  - jvm-flags
+  - audit
+  - configuration-review
+  - container
+  - histogram
+  - statistics
+  - littles-law
+  - queueing
+  - capacity
+  - thread-pool
+  - utilisation
+  - k6
+  - gatling
+  - soak
+  - breakpoint
+  - low-latency
+  - jitter
+  - trading
+  - numa
+  - kernel-bypass
+  - metrics
+  - cardinality
+  - micrometer
+  - prometheus
+  - red
+  - use
+  - context-propagation
+  - baggage
+  - culture
+  - governance
+  - maturity
+  - champions
+  - adoption
+  - war-room
+  - mitigation
+  - postmortem
+  - root-cause
+  - methodology
+  - baseline
+  - regression
+  - ci
+  - erlang
+  - kingman
+  - modelling
+  - sli
+  - alerting
+  - error-budget
+  - burn-rate
+  - on-call
+  - logging
+  - slf4j
+  - mdc
+  - correlation
+  - tail-latency
+  - hedging
+  - fan-out
+  - xlog
+  - unified-logging
+  - jcmd
+  - hotspot
+  - usl
+  - throughput
+  - contention
+  - coherency
+  - architecture-and-performance
+  - async-profiler-advanced
+  - continuous-profiling
+  - coordinated-omission
+  - distributed-tracing-design
+  - ebpf-for-jvm
+  - flame-graph-analysis
+  - incident-evidence-capture
+  - jfr-advanced
+  - jfr-and-async-profiler
+  - jmh-advanced
+  - jmh-microbenchmarks
+  - jvm-ml-inference
+  - jvm-performance-review
+  - latency-statistics
+  - littles-law-and-queueing
+  - load-testing-advanced
+  - low-latency-jvm
+  - metrics-and-cardinality
+  - opentelemetry-performance
+  - performance-engineering-program
+  - performance-incident-response
+  - performance-methodology
+  - performance-regression-ci
+  - queueing-models
+  - slo-and-alerting
+  - structured-logging
+  - tail-latency-analysis
+  - universal-scalability-law
 files:
   - SKILL.md
   - skill.yaml
   - references/
-
-dependencies:
-  - name: performance-methodology
-    version: ^1.0.0
-  - name: jfr-and-async-profiler
-    version: ^1.0.0
-  - name: jvm-gc-tuning
-    version: ^2.0.0
-  - name: caching-strategies
-    version: ^1.0.0
-  - name: concurrency-diagnostics
-    version: ^1.0.0
-  - name: connection-pool-sizing
-    version: ^1.0.0
-  - name: database-performance
-    version: ^1.0.0
-  - name: cpu-cache-and-numa
-    version: ^1.0.0
-  - name: flame-graph-analysis
-    version: ^1.0.0
-  - name: gc-fundamentals
-    version: ^1.0.0
-  - name: gc-log-analysis
-    version: ^1.0.0
-  - name: incident-evidence-capture
-    version: ^1.0.0
-  - name: java-concurrency
-    version: ^1.0.0
-  - name: java-memory-model
-    version: ^1.0.0
-  - name: jdk-upgrade-impact
-    version: ^1.0.0
-  - name: jit-compilation
-    version: ^1.0.0
-  - name: jit-inlining-and-escape-analysis
-    version: ^2.0.0
-  - name: jmh-microbenchmarks
-    version: ^1.0.0
-  - name: jvm-class-loading
-    version: ^1.0.0
-  - name: jvm-memory-regions
-    version: ^1.0.0
-  - name: jvm-performance-review
-    version: ^1.0.0
-  - name: latency-statistics
-    version: ^1.0.0
-  - name: linux-for-jvm
-    version: ^1.0.0
-  - name: littles-law-and-queueing
-    version: ^1.0.0
-  - name: load-testing
-    version: ^1.0.0
-  - name: object-layout-and-footprint
-    version: ^1.0.0
-  - name: orm-fetch-and-batching-performance
-    version: ^1.0.0
-  - name: sql-query-performance
-    version: ^1.0.0
-  - name: thread-sizing-and-virtual-threads
-    version: ^1.0.0
-  - name: unified-logging
-    version: ^1.0.0
-  - name: startup-cds-crac-leyden
-    version: ^2.0.0
-  - name: off-heap-memory
-    version: ^1.0.0
-  - name: ebpf-for-jvm
-    version: ^2.0.0
-  - name: tail-latency-analysis
-    version: ^1.0.0
-  - name: container-awareness
-    version: ^1.0.0
-  - name: coordinated-omission
-    version: ^1.0.0
-  - name: serialization-performance
-    version: ^1.0.0
-  - name: opentelemetry-performance
-    version: ^1.0.0
-  - name: performance-regression-ci
-    version: ^1.0.0
-  - name: numa-and-cpu-affinity
-    version: ^1.0.0
-  - name: virtual-thread-migration
-    version: ^1.0.0
-  - name: virtual-threads-internals
-    version: ^1.0.0
-  - name: allocation-profiling
-    version: ^2.0.0
-  - name: blocking-and-nonblocking-io
-    version: ^1.0.0
-  - name: capacity-planning
-    version: ^1.0.0
-  - name: code-cache-segments
-    version: ^2.0.0
-  - name: concurrency-limiting-and-bulkheads
-    version: ^1.0.0
-  - name: continuous-profiling
-    version: ^1.0.0
-  - name: false-sharing-and-contended
-    version: ^1.0.0
-  - name: graalvm-native-image
-    version: ^2.0.0
-  - name: heap-dump-analysis
-    version: ^1.0.0
-  - name: io-uring-and-zero-copy
-    version: ^1.0.0
-  - name: java-reference-types-and-leaks
-    version: ^1.0.0
-  - name: jfr-advanced
-    version: ^1.0.0
-  - name: jmh-advanced
-    version: ^1.0.0
-  - name: jni-and-ffm
-    version: ^1.0.0
-  - name: load-testing-advanced
-    version: ^1.0.0
-  - name: metaspace-internals
-    version: ^1.0.0
-  - name: pause-attribution
-    version: ^1.0.0
-  - name: queueing-models
-    version: ^1.0.0
-  - name: scoped-values
-    version: ^1.0.0
-  - name: load-balancing-and-routing
-    version: ^1.0.0
-  - name: safepoints
-    version: ^1.0.0
-  - name: deoptimization
-    version: ^2.0.0
-
+  - assets/
 suggests:
-  - async-profiler-advanced
-  - c2-sea-of-nodes
-  - cancellation-and-interruption
-  - compilation-and-inlining-logs
-  - completablefuture-composition
-  - concurrency-testing
-  - epsilon-and-shenandoah-internals
-  - escape-analysis-internals
-  - executors-and-task-lifecycle
-  - g1-concurrent-marking
-  - g1-internals
-  - g1-tuning-for-slo
-  - graalvm-jit
-  - hot-partitions-and-rebalancing
-  - jhsdb-and-core-dumps
-  - jvm-bytecode
-  - lock-free-patterns
-  - lock-inflation
-  - reactive-and-virtual-thread-selection
-  - reactive-backpressure
-  - reading-jit-assembly
-  - simd-and-vector-api
-  - structured-concurrency
-  - tcp-tuning
-  - timeouts-and-deadlines
-  - universal-scalability-law
-  - varhandles-and-memory-ordering
-  - zgc-and-shenandoah
-  - zgc-generational-internals
+  - architecture-governance
+  - database-performance
   - distributed-systems
-  - structured-logging
-  - metrics-and-cardinality
-
+  - engineering-workflow
+  - enterprise-application-architecture
+  - java-concurrency
+  - java-language
+  - jvm-execution
+  - jvm-memory-gc
+  - jvm-platform
 capabilities:
   - reads-source
-
+  - runs-commands
 agentOverrides:
   codex:
     interface:
-      display_name: Java Performance
-      short_description: Symptom triage and routing for JVM performance
-      default_prompt: Use Java Performance to triage this performance problem and route it.
+      display_name: Java Performance and Observability
+      short_description: Measure Java workloads and diagnose performance regressions
+dependencies: []

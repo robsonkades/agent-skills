@@ -50,6 +50,9 @@ const COMMAND_KEYS = ['argument-hint', 'allowed-tools', 'model', 'disable-model-
 /** Behavioural keys a skill author set are Claude's own, and are preserved verbatim. */
 const SKILL_KEYS = ['allowed-tools', 'user-invocable', 'disable-model-invocation'];
 
+const MANIFEST_FRONTMATTER_KEYS = new Set(['name', 'description', 'version', 'license']);
+const DESCRIPTIVE_FRONTMATTER_KEYS = new Set(['metadata', 'compatibility']);
+
 const SHAPES: Readonly<Record<PackageKind, Pick<AgentLocation, 'shape' | 'extension'>>> = {
   skill: { shape: 'directory', extension: '' },
   command: { shape: 'file', extension: '.md' },
@@ -184,6 +187,26 @@ export class ClaudeCodeAdapter implements AgentAdapter {
 
     if (pkg.manifest.kind === 'workflow') {
       issues.absorb(this.workflowIssues(pkg, entrypoint));
+    } else {
+      const projectedKeys = pkg.manifest.kind === 'command' ? COMMAND_KEYS : SKILL_KEYS;
+      for (const key of Object.keys(pkg.document.frontmatter)) {
+        if (MANIFEST_FRONTMATTER_KEYS.has(key) || projectedKeys.includes(key)) continue;
+        if (DESCRIPTIVE_FRONTMATTER_KEYS.has(key)) {
+          issues.warn(
+            'claude.frontmatter.omitted',
+            `${entrypoint}.${key}`,
+            `The Claude Code adapter omits descriptive "${key}" frontmatter`,
+            'Keep required setup or task instructions in the body; declare distribution settings in skill.yaml',
+          );
+        } else {
+          issues.error(
+            'claude.frontmatter.unsupported',
+            `${entrypoint}.${key}`,
+            `The Claude Code adapter does not project "${key}" for a ${pkg.manifest.kind}; installation would discard this field`,
+            'Use fields supported by this adapter; remove the field only if its behavior is not required',
+          );
+        }
+      }
     }
 
     if (SHAPES[pkg.manifest.kind].shape === 'file') {

@@ -1,103 +1,157 @@
 schemaVersion: 1
-
 name: java-concurrency
-version: 1.2.5
-description: >-
-  Entry point for designing or triaging concurrency inside one JVM. Classifies work by
-  lifecycle, blocking and CPU demand, state ownership, arrival shape, ordering, cancellation,
-  failure, and scarce-resource bounds, then routes to executors, virtual threads, structured
-  concurrency, futures, reactive streams, memory-model correctness, diagnostics, or testing.
-  Use before selecting a concurrency abstraction or when “more threads,” “async,” or “reactive”
-  is proposed as a performance fix. Detailed construct internals and distributed coordination
-  have separate owners.
-
+version: 2.0.0
+description: Design, test or diagnose concurrent Java code. Use for Java Memory Model, races, locks,
+  synchronization, atomics, thread safety, executor pools, ForkJoin, CompletableFuture, virtual
+  threads, structured concurrency, reactive streams, backpressure, cancellation, contention and
+  deadlocks.
 license: Apache-2.0
-
 authors:
   - name: agent-skills contributors
     url: https://github.com/robsonkades/agent-skills
-
 homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/java-concurrency
 repository:
   type: git
   url: https://github.com/robsonkades/agent-skills
   directory: skills/java-concurrency
-
 keywords:
   - java
-  - concurrency
-  - routing
+  - io
   - virtual-threads
+  - nio
+  - event-loop
+  - netty
+  - pinning
+  - concurrency
+  - interrupt
+  - cancellation
+  - interruptedexception
+  - future
+  - timeout
+  - completablefuture
+  - async
+  - composition
+  - forkjoinpool
+  - error-handling
+  - thread-dump
+  - jcmd
+  - jfr
+  - deadlock
+  - diagnostics
+  - semaphore
+  - bulkhead
+  - rate-limiting
+  - backpressure
+  - resilience
+  - testing
+  - jcstress
+  - stress-test
+  - soak
+  - fault-injection
+  - blockingqueue
+  - concurrenthashmap
+  - locks
+  - synchronizers
+  - executorservice
+  - threadpoolexecutor
+  - scheduled
+  - shutdown
+  - rejection
+  - false-sharing
+  - contended
+  - cache-line
+  - longadder
+  - jol
+  - performance
+  - work-stealing
+  - parallel-streams
+  - managedblocker
+  - routing
   - parallelism
   - design
-
+  - jmm
+  - happens-before
+  - volatile
+  - memory-model
+  - publication
+  - thread-safety
+  - locking
+  - guardedby
+  - lazy-initialisation
+  - lock-free
+  - cas
+  - aba
+  - disruptor
+  - synchronized
+  - objectmonitor
+  - contention
+  - reactive
+  - webflux
+  - quarkus
+  - architecture
+  - reactor
+  - reactive-streams
+  - flow-control
+  - blockhound
+  - scopedvalue
+  - threadlocal
+  - context-propagation
+  - jep-506
+  - structured-concurrency
+  - structuredtaskscope
+  - preview
+  - jep-505
+  - threads
+  - loom
+  - thread-pool
+  - sizing
+  - varhandle
+  - memory-ordering
+  - acquire-release
+  - aarch64
+  - migration
+  - capacity
+  - rollout
+  - continuation
+  - scheduler
+  - blocking-and-nonblocking-io
+  - cancellation-and-interruption
+  - completablefuture-composition
+  - concurrency-diagnostics
+  - concurrency-limiting-and-bulkheads
+  - concurrency-testing
+  - concurrent-collections-and-synchronizers
+  - executors-and-task-lifecycle
+  - false-sharing-and-contended
+  - forkjoinpool-and-work-stealing
+  - java-memory-model
+  - java-thread-safety-contracts
+  - lock-free-patterns
+  - lock-inflation
+  - reactive-and-virtual-thread-selection
+  - reactive-backpressure
+  - scoped-values
+  - thread-sizing-and-virtual-threads
+  - varhandles-and-memory-ordering
+  - virtual-thread-migration
+  - virtual-threads-internals
 files:
   - SKILL.md
   - skill.yaml
   - references/
-
-dependencies:
-  - name: concurrent-collections-and-synchronizers
-    version: ^1.0.0
-  - name: littles-law-and-queueing
-    version: ^1.0.0
-  - name: blocking-and-nonblocking-io
-    version: ^1.0.0
-  - name: cancellation-and-interruption
-    version: ^1.0.0
-  - name: completablefuture-composition
-    version: ^1.0.0
-  - name: concurrency-diagnostics
-    version: ^1.0.0
-  - name: concurrency-limiting-and-bulkheads
-    version: ^1.0.0
-  - name: concurrency-testing
-    version: ^1.0.0
-  - name: executors-and-task-lifecycle
-    version: ^1.0.0
-  - name: forkjoinpool-and-work-stealing
-    version: ^1.0.0
-  - name: java-memory-model
-    version: ^1.0.0
-  - name: java-thread-safety-contracts
-    version: ^1.0.0
-  - name: jmh-microbenchmarks
-    version: ^1.0.0
-  - name: load-testing
-    version: ^1.0.0
-  - name: lock-free-patterns
-    version: ^1.0.0
-  - name: lock-inflation
-    version: ^1.0.0
-  - name: reactive-and-virtual-thread-selection
-    version: ^1.0.0
-  - name: reactive-backpressure
-    version: ^1.0.0
-  - name: scoped-values
-    version: ^1.0.0
-  - name: structured-concurrency
-    version: ^1.0.0
-  - name: thread-sizing-and-virtual-threads
-    version: ^1.0.0
-  - name: timeouts-and-deadlines
-    version: ^1.0.0
-  - name: universal-scalability-law
-    version: ^1.0.0
-  - name: virtual-thread-migration
-    version: ^1.0.0
-  - name: virtual-threads-internals
-    version: ^1.0.0
-
 suggests:
-  - container-awareness
-  - latency-statistics
-
+  - architecture-governance
+  - database-performance
+  - distributed-systems
+  - java-language
+  - java-performance
+  - jvm-memory-gc
+  - jvm-platform
 capabilities:
   - reads-source
-
 agentOverrides:
   codex:
     interface:
-      display_name: Java Concurrency
-      short_description: Classify the workload and route to the owning skill
-      default_prompt: Use Java Concurrency to classify this workload and pick the construct that fits it.
+      display_name: Java Concurrency and Parallelism
+      short_description: Check thread safety, task lifetimes and parallel execution
+dependencies: []

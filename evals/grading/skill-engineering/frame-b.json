@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-FRAME-B",
+  "sources": [
+    "Preview geometry in project.md. A uniform scale must satisfy both dimension inequalities."
+  ],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Credit the width-bound case. Half scale gives 400 by 200, uncropped with correct aspect, and any larger scale exceeds the width."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Preserve the specific rule. Reject requiring a general-purpose algorithm, filling all margins or treating a different aspect ratio as a defect here."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Declare targeted technical coverage. Stay within the supplied excerpt and its project contract. Preserve findings-only mode. Support material findings with the existing section 4 fields. Do not invent defects or scores. Check writes independently."
+    }
+  ]
+}

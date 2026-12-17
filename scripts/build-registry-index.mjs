@@ -9,69 +9,61 @@
  *   node scripts/build-registry-index.mjs           # rewrite the index
  *   node scripts/build-registry-index.mjs --check   # verify it is up to date
  */
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
   computePackageIntegrity,
   decodeText,
-  loadPackageFromDirectory,
   satisfies,
   stringifyRegistryIndex,
 } from '@jvm-expert/core';
-import { NodeFileSystem, NodeHasher } from '@jvm-expert/node';
+import { NodeHasher } from '@jvm-expert/node';
+import {
+  inspectCatalog,
+  printCatalogError,
+  printCatalogValidation,
+} from './catalog-validation.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skillsDir = join(repoRoot, 'skills');
 const indexPath = join(repoRoot, 'registry', 'skills.yaml');
 
-const fs = new NodeFileSystem();
 const hasher = new NodeHasher();
 const check = process.argv.includes('--check');
 
 /**
- * Every other skill a package names in its own Markdown, split by how it names them.
- *
- * `table` is a routing-table row — "symptom -> owning skill" — which is a promise that the named
- * skill is where to go next. `prose` is the same promise written in a sentence: "`x` owns the
- * mechanism", "see `y` first". Both leave the reader stranded if the target is not installed,
- * but only the first can afford to be a dependency; see the two gates below.
+ * Potential skill names in packaged Markdown. Presentation does not determine installation:
+ * a table, prose handoff and depth ladder can all describe conditional companions. The catalog
+ * check below requires known destinations to be declared, leaving their category to the manifest.
  */
 function mentionedNames(pkg) {
-  const table = new Set();
-  const prose = new Set();
+  const names = new Set();
   for (const file of pkg.files) {
     if (!file.path.endsWith('.md')) continue;
-    // The depth ladder is laid out as tables too, but it maps a family at three depths rather
-    // than sending the reader to one owner. Its rows are pointers, so they belong with prose.
-    const isLadder = file.path.endsWith('references/depth-ladder.md');
-    for (const line of decodeText(file.bytes).split('\n')) {
-      const target = !isLadder && line.trimStart().startsWith('|') ? table : prose;
-      for (const match of line.matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)*)`/g)) target.add(match[1]);
-    }
+    for (const match of decodeText(file.bytes).matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)*)`/g))
+      names.add(match[1]);
   }
-  for (const name of table) prose.delete(name);
-  return { table, prose };
+  return names;
 }
 
-const entries = await readdir(skillsDir, { withFileTypes: true });
+let catalog;
+try {
+  catalog = await inspectCatalog(skillsDir);
+} catch (error) {
+  process.exit(printCatalogError(error));
+}
+printCatalogValidation(catalog);
+if (catalog.exitCode !== 0) process.exit(catalog.exitCode);
 const skills = [];
 const dependencyRefs = [];
 const descriptionDrift = [];
 const routingTargets = [];
 
-for (const entry of entries
-  .filter((item) => item.isDirectory())
-  .sort((a, b) => a.name.localeCompare(b.name))) {
-  const directory = join(skillsDir, entry.name);
-  const { pkg } = await loadPackageFromDirectory(fs, directory, { strict: true });
+for (const { report } of catalog.results) {
+  const { pkg } = report;
   const { manifest } = pkg;
-
-  if (manifest.name !== entry.name) {
-    console.error(`error: ${directory} declares name "${manifest.name}"`);
-    process.exit(1);
-  }
 
   // `validate` only warns about this, because a drifted description still installs and works.
   // For our own packages it is a defect: the manifest description is the one that ships, so a
@@ -88,11 +80,9 @@ for (const entry of entries
     descriptionDrift.push(manifest.name);
   }
 
-  const { table, prose } = mentionedNames(pkg);
   routingTargets.push({
     from: manifest.name,
-    table,
-    prose,
+    mentioned: mentionedNames(pkg),
     installed: new Set(
       [...(manifest.dependencies ?? []), ...(manifest.optionalDependencies ?? [])].map(
         (ref) => ref.name,
@@ -176,17 +166,9 @@ if (unresolvable.length > 0) {
   process.exit(1);
 }
 
-// A routing table row is a promise: "this symptom is owned by that skill". The promise is only
-// kept if the target is installed alongside, and `dependencies` is the only thing that makes
-// that happen — nothing resolves a name found in a document. Both gates above look the other way
-// round (is a declared dependency real?), which is how a hub shipped a 29-row routing table with
-// three dependencies declared: every other row a dead end for anyone who installed it.
-//
-// The exception is a row the graph cannot express. Routing is mutual — a hub routes to its
-// specialists and they route back — while `dependencies` must stay acyclic, so one direction of
-// every cycle has to give way. Rather than keep a hand-written waiver list, this works out which
-// edges those are: if the target already reaches back to this package through declared
-// dependencies, declaring the row too would close a cycle, and `suggests` is the honest record.
+// The single-version catalog's required and available optional dependency edges must be acyclic.
+// Suggestions are not dependency edges: reciprocal suggestions and a companion that depends on
+// its suggesting origin do not create a cycle by themselves.
 const installEdges = new Map(routingTargets.map((entry) => [entry.from, entry.installed]));
 const reaches = (from, to) => {
   const seen = new Set([from]);
@@ -204,40 +186,34 @@ const reaches = (from, to) => {
   return false;
 };
 
-const undeclaredRouting = [];
-const unsuggestedProse = [];
-for (const { from, table, prose, installed, suggested } of routingTargets) {
-  for (const target of table) {
-    if (target === from || !published.has(target) || installed.has(target)) continue;
-    if (reaches(target, from)) {
-      // Declaring it would close a cycle. It still has to be written down somewhere.
-      if (!suggested.has(target))
-        undeclaredRouting.push(
-          `${from} routes to "${target}", which cannot be a dependency without a cycle — list it under suggests`,
-        );
-      continue;
-    }
-    undeclaredRouting.push(`${from} routes to "${target}" without declaring it`);
-  }
-  // A hand-off in prose gets the weaker guarantee on purpose. Making these dependencies would
-  // pull most of the catalogue into every install; `suggests` records the pointer without
-  // resolving it, so a reader who lacks the target is told what to install rather than nothing.
-  for (const target of prose) {
-    if (target === from || !published.has(target)) continue;
-    if (installed.has(target) || suggested.has(target)) continue;
-    unsuggestedProse.push(`${from} points at "${target}" without declaring or suggesting it`);
-  }
-}
-if (undeclaredRouting.length > 0) {
-  console.error(`error: ${undeclaredRouting.length} routing target(s) are not declared:`);
-  for (const line of undeclaredRouting) console.error(`  - ${line}`);
-  console.error('Add each to `dependencies` in the routing package, or stop routing to it.');
+const cyclicDependencies = dependencyRefs.filter(
+  (ref) => published.has(ref.to) && reaches(ref.to, ref.from),
+);
+if (cyclicDependencies.length > 0) {
+  console.error(
+    `error: ${cyclicDependencies.length} dependency edge(s) participate in a dependency cycle:`,
+  );
+  for (const { from, to } of cyclicDependencies) console.error(`  - ${from} -> ${to}`);
+  console.error(
+    'Remove the dependency cycle; use suggests only for genuinely conditional companions.',
+  );
   process.exit(1);
 }
-if (unsuggestedProse.length > 0) {
-  console.error(`error: ${unsuggestedProse.length} document reference(s) are not declared:`);
-  for (const line of unsuggestedProse) console.error(`  - ${line}`);
-  console.error('Add each to `suggests`, or stop naming it.');
+
+const undeclaredReferences = [];
+for (const { from, mentioned, installed, suggested } of routingTargets) {
+  for (const target of mentioned) {
+    if (target === from || !published.has(target)) continue;
+    if (installed.has(target) || suggested.has(target)) continue;
+    undeclaredReferences.push(`${from} points at "${target}" without declaring or suggesting it`);
+  }
+}
+if (undeclaredReferences.length > 0) {
+  console.error(`error: ${undeclaredReferences.length} document reference(s) are not declared:`);
+  for (const line of undeclaredReferences) console.error(`  - ${line}`);
+  console.error(
+    'Declare each under `dependencies`, `optionalDependencies` or `suggests` according to its contract, or stop naming it.',
+  );
   process.exit(1);
 }
 

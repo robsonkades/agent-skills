@@ -1,0 +1,96 @@
+schemaVersion: 1
+name: java-language
+version: 1.0.5
+description: >-
+  Write, review, debug or refactor Java code and its public contracts. Use for API
+  design, clean code, SOLID, object construction, records, equality, immutability,
+  generics, enums, annotations, null safety, Optional, exceptions, resource lifetime,
+  numbers, dates, text, lambdas, streams, Java application security, serialization,
+  Maven or Gradle dependencies and automated refactoring. For JVM profiling,
+  concurrency, domain modeling or Spring wiring use the corresponding specialist.
+license: Apache-2.0
+authors:
+  - name: agent-skills contributors
+    url: https://github.com/robsonkades/agent-skills
+homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/java-language
+repository:
+  type: git
+  url: https://github.com/robsonkades/agent-skills
+  directory: skills/java-language
+keywords:
+  - java
+  - jdk
+  - maven
+  - gradle
+  - refactoring
+  - solid
+  - clean-code
+  - generics
+  - streams
+  - security
+  - serialization
+  - java-annotations
+  - java-api-design
+  - java-application-security-basics
+  - java-build-and-dependencies
+  - java-clean-code
+  - java-code-smells
+  - java-cohesion-coupling
+  - java-composition-over-inheritance
+  - java-date-and-time
+  - java-defensive-programming
+  - java-dependency-inversion
+  - java-design-by-contract
+  - java-dry-kiss-yagni
+  - java-enums
+  - java-exception-design
+  - java-fluent-apis
+  - java-generics
+  - java-immutability
+  - java-lambdas-and-functional-interfaces
+  - java-law-of-demeter
+  - java-null-safety
+  - java-numeric-types
+  - java-object-construction
+  - java-object-contracts
+  - java-optional
+  - java-refactoring
+  - java-resource-management
+  - java-serialization-hardening
+  - java-solid
+  - java-streams
+  - java-strings-and-text
+  - java-tell-dont-ask
+  - refactoring-automation
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+  - scripts/
+  - examples/
+  - assets/
+dependencies: []
+suggests:
+  - jvm-memory-gc
+  - architecture-governance
+  - java-concurrency
+  - database-performance
+  - distributed-systems
+  - jvm-platform
+  - engineering-workflow
+  - java-performance
+  - enterprise-application-architecture
+  - gof-design-patterns
+  - jvm-execution
+  - java-ddd
+  - java-testing-strategy
+  - spring-boot
+capabilities:
+  - reads-source
+  - runs-commands
+  - runs-scripts
+agentOverrides:
+  codex:
+    interface:
+      display_name: Java
+      short_description: Java language, API contracts, security, builds and refactoring

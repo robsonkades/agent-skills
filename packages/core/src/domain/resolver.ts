@@ -26,9 +26,11 @@ export interface ResolvedSkill {
   readonly manifest: SkillManifest;
   /** True when the user asked for this skill by name, rather than it being pulled in. */
   readonly direct: boolean;
-  /** Names of skills that required this one. Empty for a purely direct install. */
+  /** Sorted name@version identities of selected dependents. Empty for a purely direct install. */
   readonly requiredBy: readonly string[];
 }
+
+type SelectedSkill = Omit<ResolvedSkill, 'requiredBy'>;
 
 export interface ResolutionResult {
   /** Dependencies before dependents, so installing in order never leaves a dangling need. */
@@ -73,7 +75,7 @@ export class Resolver {
   ): Promise<ResolutionResult> {
     const constraints = new Map<string, Constraint[]>();
     const registryHint = new Map<string, string>();
-    const chosen = new Map<string, ResolvedSkill>();
+    const chosen = new Map<string, SelectedSkill>();
     const directNames = new Set<string>();
     const warnings: string[] = [];
     const pinned = options.pinned ?? {};
@@ -91,7 +93,7 @@ export class Resolver {
     for (let iteration = 0; iteration <= MAX_ITERATIONS; iteration += 1) {
       const stale = this.findStale(constraints, chosen);
       if (stale === undefined) {
-        return { order: topologicalOrder(chosen, directNames), warnings };
+        return { order: topologicalOrder(chosen, directNames, constraints), warnings };
       }
       if (iteration === MAX_ITERATIONS) break;
 
@@ -108,9 +110,6 @@ export class Resolver {
       chosen.set(stale, {
         ...resolved,
         direct: directNames.has(stale),
-        requiredBy: skillConstraints
-          .filter((constraint) => constraint.requester !== DIRECT_REQUESTER)
-          .map((constraint) => constraint.requester),
       });
 
       if (options.skipDependencies === true) continue;
@@ -144,7 +143,7 @@ export class Resolver {
   /** The first name (alphabetically, for determinism) whose choice does not satisfy its constraints. */
   private findStale(
     constraints: Map<string, Constraint[]>,
-    chosen: Map<string, ResolvedSkill>,
+    chosen: Map<string, SelectedSkill>,
   ): string | undefined {
     for (const name of [...constraints.keys()].sort()) {
       const current = chosen.get(name);
@@ -261,7 +260,7 @@ function conflictError(
 
 /** Depth-first cycle detection over the graph implied by the manifests chosen so far. */
 function assertNoCycle(
-  chosen: Map<string, ResolvedSkill>,
+  chosen: Map<string, SelectedSkill>,
   constraints: Map<string, Constraint[]>,
 ): void {
   const edges = new Map<string, string[]>();
@@ -302,11 +301,15 @@ function assertNoCycle(
 
 /** Dependencies first. Cycles are already rejected, so a stable topological order exists. */
 function topologicalOrder(
-  chosen: Map<string, ResolvedSkill>,
+  chosen: Map<string, SelectedSkill>,
   directNames: ReadonlySet<string>,
+  constraints: ReadonlyMap<string, readonly Constraint[]>,
 ): readonly ResolvedSkill[] {
   const ordered: ResolvedSkill[] = [];
   const emitted = new Set<string>();
+  // A compatible request can arrive after selection without triggering another choice.
+  // Exclude direct requests and superseded requester versions from the final receipts.
+  const selected = new Set([...chosen.values()].map((item) => `${item.name}@${item.version}`));
 
   const emit = (name: string): void => {
     if (emitted.has(name)) return;
@@ -321,7 +324,10 @@ function topologicalOrder(
       .sort()) {
       emit(dependency);
     }
-    ordered.push(skill);
+    const owners = (constraints.get(name) ?? [])
+      .map((constraint) => constraint.requester)
+      .filter((requester) => selected.has(requester));
+    ordered.push({ ...skill, requiredBy: [...new Set(owners)].sort() });
   };
 
   // Seed with direct requests first so the order is stable regardless of map insertion order.

@@ -1,0 +1,8 @@
+{
+  "id": 2,
+  "result": {
+    "exitCode": 101,
+    "stdout": "",
+    "stderr": "\nthread 'main' (71) panicked at linux-sandbox/src/linux_run_main.rs:470:9:\nfilesystem-restricted execution requires bubblewrap to isolate app-server sockets\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+  }
+}

@@ -12,16 +12,11 @@ npx @jvm-expert/agent-skills install java-performance
 ```
 Installed
 
-✓ jvm-gc-tuning@1.0.0  from official  (dependency)
+✓ java-performance@3.0.0  from official
     claude-code
-      ~/.claude/skills/jvm-gc-tuning            2 files
+      ~/.claude/skills/java-performance
     codex
-      ~/.codex/skills/jvm-gc-tuning             3 files
-✓ java-performance@1.0.0  from official
-    claude-code
-      ~/.claude/skills/java-performance         5 files
-    codex
-      ~/.codex/skills/java-performance          6 files
+      ~/.codex/skills/java-performance
 ```
 
 ---
@@ -129,12 +124,12 @@ agent-skills install java-performance --agent codex
 agent-skills install java-performance --agent all
 
 # A specific version
-agent-skills install java-performance@1.2.0
-agent-skills install java-performance@^1.2.0
+agent-skills install java-performance@3.0.0
+agent-skills install java-performance@^3.0.0
 agent-skills install java-performance@latest
 
 # Several at once
-agent-skills install java-performance java-clean-code
+agent-skills install java-performance java-language
 
 # Include direct suggestions and their dependencies
 agent-skills install java-performance --with-suggests
@@ -192,13 +187,12 @@ lockfileVersion: 1
 generatedWith: '@jvm-expert/agent-skills@1.0.0'
 skills:
   java-performance:
-    version: 1.0.0
+    version: 3.0.0
     registry: official
     resolved: https://github.com/robsonkades/agent-skills.git#main:skills/java-performance
     integrity: sha256-Y4Is8pJpAyfkZYvFW9b5ItWwMD4FoxgADnY5XLR38O8=
     agents: [claude-code, codex]
-    dependencies:
-      jvm-gc-tuning: 1.0.0
+    dependencies: {}
 ```
 
 - `install <name>` honours the locked version.

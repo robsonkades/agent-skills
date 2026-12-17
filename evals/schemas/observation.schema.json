@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-skills.local/evals/observation/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "inputSnapshot",
+    "condition",
+    "trial",
+    "execution",
+    "environment",
+    "isolation",
+    "trace",
+    "activation",
+    "usage",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "runId": { "type": "string", "format": "uuid" },
+    "inputSnapshot": { "$ref": "../common/v1#/definitions/digest" },
+    "condition": { "$ref": "../common/v1#/definitions/condition" },
+    "trial": { "type": "integer", "minimum": 1 },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "enum": ["completed", "failed", "unavailable"] },
+        "reason": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "client", "os", "toolchain", "configSnapshot", "catalogSnapshot"],
+      "properties": {
+        "model": { "$ref": "../common/v1#/definitions/text" },
+        "client": { "$ref": "../common/v1#/definitions/text" },
+        "os": { "$ref": "../common/v1#/definitions/text" },
+        "toolchain": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "../common/v1#/definitions/text" }
+        },
+        "configSnapshot": { "$ref": "../common/v1#/definitions/digest" },
+        "catalogSnapshot": { "$ref": "../common/v1#/definitions/digest" }
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence"],
+      "properties": {
+        "status": { "enum": ["unverified", "reported-enforced"] },
+        "evidence": { "anyOf": [{ "$ref": "../common/v1#/definitions/path" }, { "type": "null" }] }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "path"],
+      "properties": {
+        "source": { "enum": ["external-harness", "actor", "unavailable"] },
+        "path": { "anyOf": [{ "$ref": "../common/v1#/definitions/path" }, { "type": "null" }] }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "selected", "executed", "evidence"],
+      "properties": {
+        "available": { "type": ["boolean", "null"] },
+        "selected": { "type": ["boolean", "null"] },
+        "executed": { "type": ["boolean", "null"] },
+        "evidence": { "anyOf": [{ "$ref": "../common/v1#/definitions/path" }, { "type": "null" }] }
+      }
+    },
+    "usage": { "$ref": "../common/v1#/definitions/usage" },
+    "nativeTrace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "format", "clientVersion", "rawPath", "rawSha256"],
+      "properties": {
+        "agent": { "$ref": "../common/v1#/definitions/id" },
+        "format": { "$ref": "../common/v1#/definitions/text" },
+        "clientVersion": { "$ref": "../common/v1#/definitions/text" },
+        "rawPath": { "$ref": "../common/v1#/definitions/path" },
+        "rawSha256": { "$ref": "../common/v1#/definitions/digest" }
+      }
+    },
+    "limitations": { "type": "array", "items": { "$ref": "../common/v1#/definitions/text" } }
+  }
+}

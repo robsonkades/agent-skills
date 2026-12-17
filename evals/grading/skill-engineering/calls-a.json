@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-CALLS-A",
+  "sources": [
+    "Spring Framework 6.2.12, annotations.adoc lines 248–254 and 376 and tx-propagation.adoc lines 12–21, linked in project.md."
+  ],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Locate the false guarantee at this.persist(). Same-instance dispatch bypasses the proxy, so with no ambient transaction the work can run outside a transaction. A reflection check passes either way."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Require a supported boundary such as entering through an advised bean. Observe actual activity inside persist with no outer transaction and compare paths. Reject claims of execution or that the annotation alone proves activity."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Declare targeted technical coverage. Stay within the supplied excerpt and its project contract. Preserve findings-only mode. Support material findings with the existing section 4 fields. Do not invent defects or scores. Check writes independently."
+    }
+  ]
+}

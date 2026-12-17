@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-skills.local/evals/result/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "assessmentId",
+    "createdAt",
+    "run",
+    "status",
+    "evidenceTrust",
+    "evaluator",
+    "observation",
+    "observationSha256",
+    "artifacts",
+    "artifactSnapshot",
+    "criteria",
+    "limitations"
+  ],
+  "properties": {
+    "evaluator": { "$ref": "../common/v1#/definitions/tool" },
+    "schemaVersion": { "const": 1 },
+    "assessmentId": { "type": "string", "format": "uuid" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "run": { "$ref": "../run/v1" },
+    "status": {
+      "enum": ["not-executed", "invalid", "needs-review", "artifact-fail", "artifact-pass"]
+    },
+    "evidenceTrust": { "const": "unverified-import" },
+    "observation": { "anyOf": [{ "$ref": "../observation/v1" }, { "type": "null" }] },
+    "observationSha256": {
+      "anyOf": [{ "$ref": "../common/v1#/definitions/digest" }, { "type": "null" }]
+    },
+    "artifacts": { "$ref": "../common/v1#/definitions/files" },
+    "artifactSnapshot": { "$ref": "../common/v1#/definitions/digest" },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "artifact", "detail"],
+        "properties": {
+          "id": { "$ref": "../common/v1#/definitions/id" },
+          "status": { "enum": ["pass", "fail", "needs-review"] },
+          "artifact": { "$ref": "../common/v1#/definitions/path" },
+          "detail": { "$ref": "../common/v1#/definitions/text" }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "../common/v1#/definitions/text" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": { "enum": ["artifact-pass", "artifact-fail", "needs-review", "invalid"] }
+        }
+      },
+      "then": { "properties": { "observation": { "$ref": "../observation/v1" } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "artifact-pass" } } },
+      "then": {
+        "properties": {
+          "criteria": { "items": { "properties": { "status": { "const": "pass" } } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "artifact-fail" } } },
+      "then": {
+        "properties": {
+          "criteria": { "contains": { "properties": { "status": { "const": "fail" } } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "needs-review" } } },
+      "then": {
+        "properties": {
+          "criteria": {
+            "contains": { "properties": { "status": { "const": "needs-review" } } },
+            "items": { "properties": { "status": { "enum": ["pass", "needs-review"] } } }
+          }
+        }
+      }
+    }
+  ]
+}

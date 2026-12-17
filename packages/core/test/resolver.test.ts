@@ -337,5 +337,10 @@ describe('resolver', () => {
     const names = order.map((skill) => skill.name);
     assert.equal(new Set(names).size, names.length);
     assert.ok(names.indexOf('base-skill') < names.indexOf('left-skill'));
+    // The base is selected before the right branch adds its compatible constraint.
+    assert.deepEqual(order.find((skill) => skill.name === 'base-skill')!.requiredBy, [
+      'left-skill@1.0.0',
+      'right-skill@1.0.0',
+    ]);
   });
 });

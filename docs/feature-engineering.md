@@ -1,11 +1,11 @@
 # The feature engineering suite
 
-Seventeen packages cover feature definition, investigation, decisions, contracts, planning,
+Seventeen guides in [engineering-workflow](engineering-workflow.md) cover feature definition, investigation, decisions, contracts, planning,
 implementation and completion. They help an agent establish what is agreed, resolve material
 uncertainty, and produce work another engineer can verify and resume.
 
-This overview explains the handoffs. Individual packages and the
-[lifecycle artefact contract](../skills/feature-engineering/references/artefact-contract.md)
+This overview explains the handoffs. Individual guides and the
+[lifecycle artefact contract](../skills/engineering-workflow/references/feature-lifecycle/artefact-contract.md)
 define detailed behavior. Use the specialists a task needs; a small change does not need every
 phase or a separate document for every concern.
 
@@ -15,7 +15,7 @@ phase or a separate document for every concern.
 Collaborative definition
   Product Definition -> required Engineering Analysis, or Tech Feature
                        |
-              feature-engineering intake
+              feature lifecycle intake
                        |
   discovery -> context -> clarification -> scope -> architecture impact
                        |
@@ -30,25 +30,25 @@ A new finding reopens the affected decision or definition and its traced depende
 not restart every phase. Missing analysis routes analysis work, rather than preventing that
 investigation from starting.
 
-| Package                             | Owns                                                                        |
-| ----------------------------------- | --------------------------------------------------------------------------- |
-| `collaborative-feature-definition`  | Co-authoring an agreed definition through focused rounds and stage handoffs |
-| `feature-engineering`               | Intake, depth, persistence, phase routing and lifecycle gates               |
-| `feature-discovery`                 | Facts, assumptions, unknowns and decisions with their sources               |
-| `feature-context-analysis`          | Targeted repository evidence and its limits                                 |
-| `feature-requirement-clarification` | Material questions, consequences and scoped blockers                        |
-| `feature-scope-analysis`            | Scope classification, exclusions and delivery selection                     |
-| `feature-architecture-analysis`     | Affected elements, owners and boundary crossings                            |
-| `feature-solution-analysis`         | Relevant options, the simplest viable approach and recommendation           |
-| `feature-feasibility-experiment`    | A bounded experiment that can change a decision                             |
-| `feature-decision-analysis`         | Decision provenance, authority, status and rationale                        |
-| `feature-contract-definition`       | Consumer/provider obligations, compatibility and planned conformance checks |
-| `feature-decomposition`             | Valuable child features when useful, and executable resources               |
-| `feature-risk-analysis`             | Failure scenarios, detection, mitigation and fallback                       |
-| `feature-implementation-plan`       | Dependencies, verifiable increments and plan amendments                     |
-| `feature-execution`                 | Implement, validate and record each ready resource                          |
-| `feature-progress-tracking`         | Current state, chronology and resumption context                            |
-| `feature-readiness-review`          | Definition intake, implementation readiness and completion evidence         |
+| Guide                                                                                                           | Owns                                                                        |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Collaborative definition](../skills/engineering-workflow/references/collaborative-feature-definition/guide.md) | Co-authoring an agreed definition through focused rounds and stage handoffs |
+| [Feature lifecycle](../skills/engineering-workflow/references/feature-lifecycle/guide.md)                       | Intake, depth, persistence, phase routing and lifecycle gates               |
+| [Discovery](../skills/engineering-workflow/references/feature-discovery/guide.md)                               | Facts, assumptions, unknowns and decisions with their sources               |
+| [Context analysis](../skills/engineering-workflow/references/feature-context-analysis/guide.md)                 | Targeted repository evidence and its limits                                 |
+| [Clarification](../skills/engineering-workflow/references/feature-requirement-clarification/guide.md)           | Material questions, consequences and scoped blockers                        |
+| [Scope](../skills/engineering-workflow/references/feature-scope-analysis/guide.md)                              | Scope classification, exclusions and delivery selection                     |
+| [Architecture impact](../skills/engineering-workflow/references/feature-architecture-analysis/guide.md)         | Affected elements, owners and boundary crossings                            |
+| [Solution analysis](../skills/engineering-workflow/references/feature-solution-analysis/guide.md)               | Relevant options, the simplest viable approach and recommendation           |
+| [Feasibility experiment](../skills/engineering-workflow/references/feature-feasibility-experiment/guide.md)     | A bounded experiment that can change a decision                             |
+| [Decision analysis](../skills/engineering-workflow/references/feature-decision-analysis/guide.md)               | Decision provenance, authority, status and rationale                        |
+| [Feature contracts](../skills/engineering-workflow/references/feature-contract-definition/guide.md)             | Consumer/provider obligations, compatibility and planned conformance checks |
+| [Decomposition](../skills/engineering-workflow/references/feature-decomposition/guide.md)                       | Valuable child features when useful, and executable resources               |
+| [Risk analysis](../skills/engineering-workflow/references/feature-risk-analysis/guide.md)                       | Failure scenarios, detection, mitigation and fallback                       |
+| [Implementation plan](../skills/engineering-workflow/references/feature-implementation-plan/guide.md)           | Dependencies, verifiable increments and plan amendments                     |
+| [Execution](../skills/engineering-workflow/references/feature-execution/guide.md)                               | Implement, validate and record each ready resource                          |
+| [Progress tracking](../skills/engineering-workflow/references/feature-progress-tracking/guide.md)               | Current state, chronology and resumption context                            |
+| [Readiness and completion](../skills/engineering-workflow/references/feature-readiness-review/guide.md)         | Definition intake, implementation readiness and completion evidence         |
 
 A Product Feature has a product-owned definition and separate Engineering Analysis when
 required. The workshop preserves distinct authorship and an explicit stage handoff; a new chat
@@ -56,26 +56,26 @@ is not required. A Tech Feature is engineering-owned from definition onward. Reu
 roles, accepted revisions and delegated authority. Drafting an artefact does not establish its
 acceptance, and a handoff does not itself authorize contacting another person.
 
-## Boundaries with other catalog skills
+## Related guides and packages
 
 The suite applies specialist methods to one feature. It does not replace those methods.
 
-| Concern                                    | Specialist                                                    | Feature-specific use                                    |
-| ------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------- |
-| Observable requirements and acceptance     | `requirements-and-acceptance`                                 | Preserve business and technical criteria across stages  |
-| ADR format, reversibility and supersession | `architecture-decision-making`                                | Record consequential choices under existing conventions |
-| Comparing alternatives                     | `architecture-trade-off-analysis`                             | Decide material feature choices                         |
-| Delivery of an arbitrary change            | `clean-delivery-workflow`                                     | Add the feature lifecycle when applicable               |
-| Appropriate automated checks               | `quality-gates`                                               | Plan relevant resource and integration checks           |
-| Evidence and completion claims             | `coding-agent-discipline`                                     | Match DONE and completion to observed results           |
-| Defects and design in a diff               | `code-review`                                                 | Complement review against accepted scope                |
-| Responsibility and release boundaries      | `layering-and-boundaries`, `architecture-coupling-and-quanta` | Identify impacts and independent parties                |
-| Failure models                             | `failure-models`, `distributed-failure-catalogue`             | Derive concrete feature risks                           |
-| Estimates                                  | `estimation-under-uncertainty`                                | Estimate separately when requested                      |
+| Concern                                    | Specialist                                                                                                    | Feature-specific use                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Observable requirements and acceptance     | [Requirements and acceptance](../skills/engineering-workflow/references/requirements-and-acceptance/guide.md) | Preserve business and technical criteria across stages  |
+| ADR format, reversibility and supersession | `architecture-governance` (ADRs)                                                                              | Record consequential choices under existing conventions |
+| Comparing alternatives                     | `architecture-governance` (trade-offs)                                                                        | Decide material feature choices                         |
+| Delivery of an arbitrary change            | [Change delivery](../skills/engineering-workflow/references/clean-delivery-workflow/guide.md)                 | Add the feature lifecycle when applicable               |
+| Appropriate automated checks               | [Quality gates](../skills/java-testing-strategy/references/quality-gates/guide.md)                            | Plan relevant resource and integration checks           |
+| Evidence and completion claims             | [Agent discipline](../skills/engineering-workflow/references/coding-agent-discipline/guide.md)                | Match DONE and completion to observed results           |
+| Defects and design in a diff               | [Code review](../skills/engineering-workflow/references/code-review/guide.md)                                 | Complement review against accepted scope                |
+| Responsibility and release boundaries      | `enterprise-application-architecture` (layering), `architecture-governance` (coupling)                        | Identify impacts and independent parties                |
+| Failure models                             | `distributed-systems` (failure models and catalogue)                                                          | Derive concrete feature risks                           |
+| Estimates                                  | [Estimation](../skills/engineering-workflow/references/estimation-under-uncertainty/guide.md)                 | Estimate separately when requested                      |
 
 ## Depth and persistence
 
-Classify these separately using [depth and phases](../skills/feature-engineering/references/depth-and-phases.md).
+Classify these separately using [depth and phases](../skills/engineering-workflow/references/feature-lifecycle/depth-and-phases.md).
 The highest evidenced risk driver determines depth; uncertain material drivers prevent Light
 classification until resolved.
 
@@ -95,7 +95,7 @@ retain earlier artefacts as history and revisit only newly required or invalidat
 
 ## Artefacts and continuity
 
-The [default dossier layout](../skills/feature-engineering/references/dossier-layout.md) is:
+The [default dossier layout](../skills/engineering-workflow/references/feature-lifecycle/dossier-layout.md) is:
 
 ```text
 docs/features/<feature-slug>/
@@ -129,7 +129,7 @@ downstream records; unaffected evidence remains usable within its original scope
 
 ## Gates and authority
 
-`feature-readiness-review` has three gates:
+[Readiness and completion](../skills/engineering-workflow/references/feature-readiness-review/guide.md) has three gates:
 
 1. **Gate 0: definition intake.** Establish input revisions, accountable stages, authority and
    remaining analysis. A raw idea returns to collaborative definition; missing engineering
@@ -188,17 +188,10 @@ Paths, requirements and measurements must come from the actual project.
 ## Using the suite
 
 ```bash
-agent-skills install feature-engineering
-agent-skills install collaborative-feature-definition
-agent-skills install feature-progress-tracking
+agent-skills install engineering-workflow
 ```
 
-These are alternative entry points, not a required installation sequence. The orchestrator's
-manifest declares its lifecycle dependencies; the initial-definition workshop is a suggestion
-and can be installed explicitly. Invoke a specialist directly when the phase is already clear.
-
-Installed packages make guidance available. Activation and resource loading depend on the target
-agent and runtime; installation alone does not prove automatic routing. The orchestrator's
-instructions select applicable guidance, and the
-[written lifecycle cases](../skills/feature-engineering/references/validation-cases.md) describe
-behaviors to evaluate. Written cases are not evidence of executed behavior.
+Start with the feature lifecycle guide for intake or select a phase directly.
+All seventeen guides are included. Install other packages in the table above only
+when the task needs their guidance. The [written lifecycle cases](../skills/engineering-workflow/references/feature-lifecycle/validation-cases.md)
+describe expected behavior. Verify activation and resource loading in the target agent.

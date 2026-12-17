@@ -1,0 +1,210 @@
+package probe;
+
+import java.util.*;
+import java.util.function.Predicate;
+import probe.Filter.*;
+
+public final class InterpreterProbe {
+    private static int checks;
+
+    /* EXTRACTED_METHODS */
+
+    // Fixture boundary: reject invalid filters before compilation or any document access.
+    // Authorization is for this invocation; never share its result as another caller's permission.
+    static Predicate<Document> checkedCompile(Filter filter, Set<Field> permitted) {
+        checkStructure(filter);
+        if (!validate(filter, permitted).isEmpty()) {
+            throw new IllegalArgumentException("filter rejected");
+        }
+        return compile(filter);
+    }
+
+    static List<Issue> concat(List<Issue> left, List<Issue> right) {
+        var result = new ArrayList<>(left);
+        result.addAll(right);
+        return result;
+    }
+
+    static boolean compare(Value actual, Operator operator, Value expected) {
+        if (actual == null) return false;
+        return switch (operator) {
+            case EQ -> actual.equals(expected);
+            case NEQ -> !actual.equals(expected);
+            case CONTAINS -> ((List<?>) actual.raw()).contains(expected.raw());
+            default -> throw new IllegalArgumentException("unsupported fixture operator");
+        };
+    }
+
+    static void require(boolean condition, String message) {
+        checks++;
+        if (!condition) throw new AssertionError(message);
+    }
+
+    static void rejects(Runnable operation, Class<? extends Throwable> type, String message) {
+        try {
+            operation.run();
+        } catch (Throwable failure) {
+            require(type.isInstance(failure), message + ": " + failure);
+            return;
+        }
+        throw new AssertionError(message + ": did not reject");
+    }
+
+    static Comparison comparison(Field field, Object value) {
+        return new Comparison(field, Operator.EQ, new Value(value));
+    }
+
+    static Filter generated(Random random, int depth) {
+        if (depth == 0) return comparison(random.nextBoolean() ? Field.FLAG : Field.OTHER,
+                random.nextBoolean());
+        return switch (random.nextInt(4)) {
+            case 0 -> new And(generated(random, depth - 1), generated(random, depth - 1));
+            case 1 -> new Or(generated(random, depth - 1), generated(random, depth - 1));
+            case 2 -> new Not(generated(random, depth - 1));
+            default -> comparison(Field.FLAG, random.nextBoolean());
+        };
+    }
+
+    public static void main(String[] args) {
+        var truth = comparison(Field.FLAG, true);
+        var falsity = comparison(Field.FLAG, false);
+        var exploding = comparison(Field.ERROR, true);
+        Document stable = field -> new Value(true);
+        Document throwing = field -> {
+            if (field == Field.ERROR) throw new BudgetExceeded();
+            return new Value(true);
+        };
+
+        rejects(() -> new And(null, truth), NullPointerException.class, "null left child");
+        rejects(() -> checkStructure(null), NullPointerException.class, "null root");
+        Filter depth16 = truth;
+        for (int i = 0; i < 15; i++) depth16 = new Not(depth16);
+        checkStructure(depth16);
+        require(true, "depth 16 accepted");
+        var depth17 = new Not(depth16);
+        rejects(() -> checkStructure(depth17), IllegalArgumentException.class, "depth 17 rejected");
+        Filter veryDeep = truth;
+        for (int i = 0; i < 20_000; i++) veryDeep = new Not(veryDeep);
+        var hostile = veryDeep;
+        rejects(() -> checkStructure(hostile), IllegalArgumentException.class, "deep direct AST bounded");
+        Filter repeated = truth;
+        for (int i = 0; i < 5; i++) repeated = new And(repeated, repeated);
+        checkStructure(repeated);
+        require(true, "63 occurrences accepted");
+        var repeated127 = new And(repeated, repeated);
+        rejects(() -> checkStructure(repeated127), IllegalArgumentException.class,
+                "shared subtree occurrences counted, not just seven unique objects");
+
+        rejects(() -> checkedCompile(hostile, Set.of(Field.FLAG)), IllegalArgumentException.class,
+                "checked boundary bounds structure before recursive validation");
+
+        var negatedError = new Not(exploding);
+        rejects(() -> matches(negatedError, throwing), BudgetExceeded.class, "tree NOT propagates failure");
+        rejects(() -> compile(negatedError).test(throwing), BudgetExceeded.class,
+                "closure NOT propagates failure");
+        require(!matches(new And(falsity, exploding), throwing), "tree AND short circuits");
+        require(!compile(new And(falsity, exploding)).test(throwing), "closure AND short circuits");
+        require(matches(new Or(truth, exploding), throwing), "tree OR short circuits");
+        require(compile(new Or(truth, exploding)).test(throwing), "closure OR short circuits");
+        Document missing = field -> null;
+        require(matches(new Not(truth), missing), "defined missing value differs from error");
+        require(compile(new Not(truth)).test(missing), "closure preserves missing policy");
+
+        var restricted = new Or(truth, comparison(Field.SECRET, true));
+        var issues = validate(restricted, Set.of(Field.FLAG));
+        require(issues.equals(List.of(Issue.forbiddenField(Field.SECRET))),
+                "validation visits short-circuited forbidden field without its type checks");
+        int[] documentReads = { 0 };
+        Document counted = field -> {
+            documentReads[0]++;
+            return new Value(true);
+        };
+        rejects(() -> checkedCompile(restricted, Set.of(Field.FLAG)).test(counted),
+                IllegalArgumentException.class, "forbidden branch rejects before execution");
+        require(documentReads[0] == 0, "rejected filter performs no document reads");
+
+        var twoIssues = validate(new And(restricted,
+                new Comparison(Field.TAGS, Operator.EQ, new Value("one"))), Set.of(Field.FLAG, Field.TAGS));
+        require(twoIssues.size() == 2 && twoIssues.get(1).kind().equals("type"),
+                "collect allowed-field failure after forbidden branch");
+        require(validate(new Comparison(Field.FLAG, Operator.GT, new Value(true)),
+                Set.of(Field.FLAG)).equals(List.of(Issue.badOperator(Field.FLAG, Operator.GT))),
+                "unsupported operator does not run operand checker");
+        require(validate(new Comparison(Field.TAGS, Operator.EQ, new Value(List.of("one"))),
+                Set.of(Field.TAGS)).isEmpty(), "collection equality accepts collection");
+        require(validate(new Comparison(Field.TAGS, Operator.CONTAINS, new Value("one")),
+                Set.of(Field.TAGS)).isEmpty(), "membership accepts element");
+        require(validate(new Comparison(Field.TAGS, Operator.CONTAINS, new Value(List.of("one"))),
+                Set.of(Field.TAGS)).size() == 1, "membership rejects collection operand");
+
+        var callerTags = new ArrayList<>(List.of("one"));
+        var tagsRule = comparison(Field.TAGS, callerTags);
+        var compiledTags = checkedCompile(tagsRule, Set.of(Field.TAGS));
+        callerTags.add("two");
+        Document originalTags = field -> new Value(List.of("one"));
+        require(matches(tagsRule, originalTags), "caller mutation does not change AST literal");
+        require(compiledTags.test(originalTags), "caller mutation does not change compiled literal");
+
+        var random = new Random(74219);
+        for (int i = 0; i < 200; i++) {
+            var filter = generated(random, 4);
+            checkStructure(filter);
+            for (int values = 0; values < 4; values++) {
+                final int bits = values;
+                var treeReads = new ArrayList<Field>();
+                var closureReads = new ArrayList<Field>();
+                Document treeDocument = field -> {
+                    treeReads.add(field);
+                    return new Value((bits & (field == Field.FLAG ? 1 : 2)) != 0);
+                };
+                Document closureDocument = field -> {
+                    closureReads.add(field);
+                    return new Value((bits & (field == Field.FLAG ? 1 : 2)) != 0);
+                };
+                require(matches(filter, treeDocument) == compile(filter).test(closureDocument),
+                        "generated boolean equivalence");
+                require(treeReads.equals(closureReads), "generated operand order equivalence");
+            }
+        }
+        require(matches(truth, stable), "known positive result");
+        System.out.println("PASS " + checks + " assertions; 200 generated trees x 4 documents; "
+                + "structure, permission/type control flow, errors and short-circuit behavior");
+    }
+}
+
+// Fixture-only domain helpers. No parser, SQL translator or engine security claim is exercised.
+enum Field {
+    FLAG, OTHER, TAGS, SECRET, ERROR;
+    boolean supports(Operator operator) {
+        if (this == SECRET) throw new AssertionError("forbidden field metadata inspected");
+        return operator == Operator.EQ || operator == Operator.NEQ
+                || (this == TAGS && operator == Operator.CONTAINS);
+    }
+    boolean accepts(Operator operator, Value value) {
+        if (!supports(operator)) throw new AssertionError("unsupported operand checker called");
+        if (this == TAGS) return operator == Operator.CONTAINS
+                ? value.raw() instanceof String : value.raw() instanceof List<?>;
+        return value.raw() instanceof Boolean;
+    }
+}
+record Value(Object raw) {
+    Value {
+        Objects.requireNonNull(raw);
+        if (raw instanceof List<?> list) {
+            if (list.size() > 100 || list.stream().anyMatch(v -> !(v instanceof String)))
+                throw new IllegalArgumentException("invalid fixture list");
+            raw = List.copyOf(list);
+        } else if (!(raw instanceof String) && !(raw instanceof Boolean)) {
+            throw new IllegalArgumentException("invalid fixture scalar");
+        }
+    }
+}
+interface Document { Value valueOf(Field field); }
+record Issue(String kind, Field field, Operator operator) {
+    static Issue forbiddenField(Field field) { return new Issue("forbidden", field, null); }
+    static Issue badOperator(Field field, Operator operator) { return new Issue("operator", field, operator); }
+    static Issue typeMismatch(Field field, Operator operator, Value value) {
+        return new Issue("type", field, operator);
+    }
+}
+class BudgetExceeded extends RuntimeException {}

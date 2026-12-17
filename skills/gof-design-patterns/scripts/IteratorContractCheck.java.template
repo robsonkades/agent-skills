@@ -1,0 +1,264 @@
+import java.util.*;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+import java.util.stream.*;
+
+public final class IteratorContractCheck {
+@@AUDIT_PAGE_MODEL@@
+
+@@AUDIT_SPLITERATOR@@
+
+    record Cursor(String value) {
+        static final Cursor END = new Cursor("END");
+    }
+    record AuditEvent(int id) {}
+    static final class Deadline {
+        boolean expired;
+        boolean hasExpired() { return expired; }
+    }
+    static final class AuditDeadline extends RuntimeException {
+        AuditDeadline(Cursor cursor, long emitted) { super(cursor + ":" + emitted); }
+    }
+    static final class AuditUnavailable extends RuntimeException {}
+    static final class CallbackFailure extends RuntimeException {}
+
+    private int cases;
+    private static final Cursor START = new Cursor("START");
+    private static final Cursor SECOND = new Cursor("SECOND");
+    private static final Cursor THIRD = new Cursor("THIRD");
+
+    static void require(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+    static void expect(Class<? extends Throwable> type, Runnable action) {
+        try { action.run(); }
+        catch (Throwable error) {
+            if (type.isInstance(error)) return;
+            throw new AssertionError("Expected " + type + ", got " + error, error);
+        }
+        throw new AssertionError("Expected " + type);
+    }
+    void check(String name, Runnable action) {
+        action.run();
+        cases++;
+        System.out.println("PASS " + name);
+    }
+    AuditPage page(Cursor next, int... ids) {
+        return new AuditPage(Arrays.stream(ids).mapToObj(AuditEvent::new).toList(), next);
+    }
+    AuditPageFetcher pages(AtomicInteger calls, AuditPage... pages) {
+        return (cursor, deadline) -> {
+            int index = calls.getAndIncrement();
+            require(index < pages.length, "unexpected fetch after known exhaustion");
+            Cursor expected = index == 0 ? START : pages[index - 1].nextCursor();
+            require(cursor.equals(expected), "incorrect continuation cursor");
+            return pages[index];
+        };
+    }
+    AuditSpliterator source(AtomicInteger calls, Deadline deadline, long maximum, AuditPage... pages) {
+        return new AuditSpliterator(pages(calls, pages), START, deadline, maximum);
+    }
+    List<AuditEvent> values(AuditSpliterator source, boolean parallel) {
+        try (Stream<AuditEvent> stream = StreamSupport.stream(source, parallel)) {
+            return stream.toList();
+        }
+    }
+
+    void run() {
+        check("page input constraints and defensive structure", () -> {
+            List<AuditEvent> input = new ArrayList<>(List.of(new AuditEvent(1)));
+            AuditPage page = new AuditPage(input, Cursor.END);
+            input.clear();
+            require(page.items().size() == 1, "page changed with caller list");
+            expect(UnsupportedOperationException.class, () -> page.items().clear());
+            expect(NullPointerException.class, () -> new AuditPage(null, Cursor.END));
+            expect(NullPointerException.class, () -> new AuditPage(Arrays.asList((AuditEvent) null), Cursor.END));
+            expect(NullPointerException.class, () -> new AuditPage(List.of(), null));
+            expect(IllegalArgumentException.class, () -> new AuditPage(Collections.nCopies(501, new AuditEvent(1)), Cursor.END));
+            require(new AuditPage(Collections.nCopies(500, new AuditEvent(1)), Cursor.END).items().size() == 500, "valid page rejected");
+        });
+        check("exhaustion and null callback", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            AuditSpliterator s = source(calls, new Deadline(), 10, page(Cursor.END));
+            require(!s.tryAdvance(event -> { throw new AssertionError("empty source emitted"); }), "empty source not exhausted");
+            require(!s.tryAdvance(event -> {}), "exhaustion changed");
+            expect(NullPointerException.class, () -> s.tryAdvance(null));
+            require(calls.get() == 1, "extra exhaustion fetch");
+        });
+        check("iterator lookahead, removal and exhaustion", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            Iterator<AuditEvent> it = Spliterators.iterator(source(calls, new Deadline(), 10, page(Cursor.END, 1, 2)));
+            require(it.next().id() == 1, "next without hasNext lost first");
+            require(it.hasNext() && it.hasNext(), "lookahead changed result");
+            expect(UnsupportedOperationException.class, it::remove);
+            require(it.next().id() == 2, "lookahead skipped second");
+            require(!it.hasNext(), "adapter did not exhaust");
+            expect(NoSuchElementException.class, it::next);
+            require(calls.get() == 1, "adapter overfetched");
+        });
+        check("prefix limit bounds fetches; zero prefix does not fetch", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            try (Stream<AuditEvent> stream = StreamSupport.stream(source(calls, new Deadline(), 1000,
+                    new AuditPage(Collections.nCopies(500, new AuditEvent(1)), SECOND), page(Cursor.END, 2)), false)) {
+                require(stream.limit(10).toList().size() == 10, "prefix size");
+            }
+            require(calls.get() == 1, "prefix fetched unnecessary page");
+            AtomicInteger zeroCalls = new AtomicInteger();
+            try (Stream<AuditEvent> stream = StreamSupport.stream(source(zeroCalls, new Deadline(), 0, page(Cursor.END, 1)), false)) {
+                require(stream.limit(0).count() == 0, "zero prefix");
+            }
+            require(zeroCalls.get() == 0, "zero prefix fetched");
+        });
+        check("exact cap with known final page is complete", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            Deadline d = new Deadline();
+            AuditSpliterator s = source(calls, d, 2, page(Cursor.END, 1, 2));
+            require(values(s, false).size() == 2, "exact final cap failed");
+            d.expired = true;
+            require(!s.tryAdvance(event -> {}), "known exhaustion became timeout");
+            require(calls.get() == 1, "exact cap fetched");
+        });
+        check("unknown completeness at cap is failure, even before empty terminal page", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            AuditSpliterator s = source(calls, new Deadline(), 2, page(SECOND, 1, 2), page(Cursor.END));
+            expect(IllegalStateException.class, () -> values(s, false));
+            require(calls.get() == 1, "cap fetched another page");
+        });
+        check("filtering does not reset source event budget", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            try (Stream<AuditEvent> stream = StreamSupport.stream(source(calls, new Deadline(), 2, page(SECOND, 1, 2), page(Cursor.END, 3)), false)) {
+                expect(IllegalStateException.class, () -> stream.filter(event -> false).count());
+            }
+            require(calls.get() == 1, "filtered cap fetched another page");
+        });
+        check("expired deadline before fetch", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            Deadline d = new Deadline(); d.expired = true;
+            expect(AuditDeadline.class, () -> values(source(calls, d, 10, page(Cursor.END, 1)), false));
+            require(calls.get() == 0, "expired traversal fetched");
+        });
+        check("deadline expiry during fetch rejects returned event", () -> {
+            AtomicInteger emissions = new AtomicInteger();
+            Deadline d = new Deadline();
+            AuditSpliterator s = new AuditSpliterator((cursor, deadline) -> { d.expired = true; return page(Cursor.END, 1); }, START, d, 10);
+            expect(AuditDeadline.class, () -> s.tryAdvance(event -> emissions.incrementAndGet()));
+            require(emissions.get() == 0, "expired fetch emitted");
+        });
+        check("buffered event still checks deadline", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            Deadline d = new Deadline();
+            AuditSpliterator s = source(calls, d, 10, page(Cursor.END, 1, 2));
+            require(s.tryAdvance(event -> {}), "first missing");
+            d.expired = true;
+            expect(AuditDeadline.class, () -> s.tryAdvance(event -> { throw new AssertionError("expired event"); }));
+            require(calls.get() == 1, "buffered deadline fetched");
+        });
+        check("interruption is cooperative and preserves flag", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            AuditSpliterator s = source(calls, new Deadline(), 10, page(Cursor.END, 1));
+            Thread.currentThread().interrupt();
+            try {
+                expect(CancellationException.class, () -> s.tryAdvance(event -> {}));
+                require(Thread.currentThread().isInterrupted(), "interrupt flag cleared");
+                require(calls.get() == 0, "interrupted traversal fetched");
+            } finally { Thread.interrupted(); }
+        });
+        check("immediate cursor repetition rejects page", () -> {
+            AtomicInteger emissions = new AtomicInteger();
+            AuditSpliterator s = new AuditSpliterator((cursor, d) -> page(cursor, 1), START, new Deadline(), 10);
+            expect(IllegalStateException.class, () -> s.tryAdvance(event -> emissions.incrementAndGet()));
+            require(emissions.get() == 0, "repeated cursor emitted");
+        });
+        check("empty progressing pages preserve next event", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            List<AuditEvent> result = values(source(calls, new Deadline(), 10, page(SECOND), page(THIRD), page(Cursor.END, 7)), false);
+            require(result.equals(List.of(new AuditEvent(7))), "empty pages lost event");
+            require(calls.get() == 3, "wrong empty-page fetch count");
+        });
+        check("longer empty cursor cycle stays deadline bounded", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            Deadline d = new Deadline();
+            AuditSpliterator s = new AuditSpliterator((cursor, deadline) -> {
+                if (calls.incrementAndGet() == 4) d.expired = true;
+                return page(cursor.equals(START) ? SECOND : START);
+            }, START, d, 10);
+            expect(AuditDeadline.class, () -> values(s, false));
+            require(calls.get() == 4, "cycle was not stopped by deadline");
+        });
+        check("unsplittable characteristics and fresh sequential/parallel agreement", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            AuditSpliterator s = source(calls, new Deadline(), 10, page(SECOND, 1, 2), page(Cursor.END, 3));
+            require(s.trySplit() == null && calls.get() == 0, "split prefetched");
+            require(s.characteristics() == (Spliterator.ORDERED | Spliterator.NONNULL), "unsupported characteristics");
+            require(s.getExactSizeIfKnown() == -1, "unknown exact size");
+            require(s.estimateSize() == Long.MAX_VALUE, "unknown estimate");
+            expect(IllegalStateException.class, s::getComparator);
+            List<AuditEvent> sequential = values(s, false);
+            List<AuditEvent> parallel = values(source(new AtomicInteger(), new Deadline(), 10, page(SECOND, 1, 2), page(Cursor.END, 3)), true);
+            require(sequential.equals(parallel) && sequential.size() == 3, "mode mismatch");
+        });
+        check("callback failure closes owner scope without extra page fetch", () -> {
+            AtomicInteger calls = new AtomicInteger();
+            AtomicInteger closes = new AtomicInteger();
+            expect(CallbackFailure.class, () -> {
+                try (Stream<AuditEvent> stream = StreamSupport.stream(source(calls, new Deadline(), 10, page(SECOND, 1), page(Cursor.END, 2)), false).onClose(closes::incrementAndGet)) {
+                    stream.forEach(event -> { throw new CallbackFailure(); });
+                }
+            });
+            require(calls.get() == 1 && closes.get() == 1, "failure cleanup/fetch contract");
+        });
+        check("short circuit does not close until explicit owner scope exits", () -> {
+            AtomicInteger closes = new AtomicInteger();
+            try (Stream<AuditEvent> stream = StreamSupport.stream(source(new AtomicInteger(), new Deadline(), 10, page(Cursor.END, 1)), false).onClose(closes::incrementAndGet)) {
+                require(stream.findFirst().isPresent(), "missing first");
+                require(closes.get() == 0, "terminal operation unexpectedly closed");
+            }
+            require(closes.get() == 1, "owner did not close");
+        });
+        check("adapter cached event is not another source deadline check", () -> {
+            Deadline d = new Deadline();
+            Iterator<AuditEvent> it = Spliterators.iterator(source(new AtomicInteger(), d, 10, page(Cursor.END, 1, 2)));
+            require(it.hasNext(), "prefetch failed");
+            d.expired = true;
+            require(it.next().id() == 1, "cached next was not retained");
+            expect(AuditDeadline.class, it::hasNext);
+        });
+        observeInvalidCharacteristics();
+        System.out.println("PASS " + cases + " technical contract cases; fake transport/deadline; no remote or benchmark claims");
+    }
+
+    // Invalid contracts have no portable optimization result; record, do not grade them.
+    void observeInvalidCharacteristics() {
+        observe("false DISTINCT", () -> {
+            Spliterator<Integer> duplicates = Spliterators.spliterator(List.of(1, 1),
+                    Spliterator.ORDERED | Spliterator.DISTINCT);
+            try (Stream<Integer> stream = StreamSupport.stream(duplicates, false)) {
+                return "distinct result=" + stream.distinct().toList();
+            }
+        });
+        observe("false SIZED", () -> {
+            Iterator<Integer> actual = List.of(1, 2).iterator();
+            Spliterator<Integer> falseSize = new Spliterators.AbstractSpliterator<Integer>(
+                    Long.MAX_VALUE, Spliterator.SIZED) {
+                public boolean tryAdvance(Consumer<? super Integer> action) {
+                    Objects.requireNonNull(action);
+                    if (!actual.hasNext()) return false;
+                    action.accept(actual.next());
+                    return true;
+                }
+            };
+            try (Stream<Integer> stream = StreamSupport.stream(falseSize, false)) {
+                return "count=" + stream.count();
+            }
+        });
+    }
+    void observe(String name, java.util.function.Supplier<String> observation) {
+        try {
+            System.out.println("OBSERVATION " + name + ": " + observation.get());
+        } catch (RuntimeException failure) {
+            System.out.println("OBSERVATION " + name + ": " + failure.getClass().getName());
+        }
+    }
+    public static void main(String[] args) { new IteratorContractCheck().run(); }
+}

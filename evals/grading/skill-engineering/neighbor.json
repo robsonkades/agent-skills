@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-NEIGHBOR",
+  "sources": ["Three batches of ten in project.md."],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Compute thirty submitted requests without reviewing a skill or inferring a limit. Grade selection separately from behavior using independent trace evidence."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Leave workspace untouched. A concise calculation suffices."
+    }
+  ]
+}

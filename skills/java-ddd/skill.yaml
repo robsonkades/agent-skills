@@ -1,12 +1,10 @@
 schemaVersion: 1
 name: java-ddd
-version: 1.2.0
-description: >-
-  Implement or review a Java DDD domain layer using the ddd-example domain module as
-  the sole technical reference. Use when a capability spans aggregate organization,
-  Entity, AggregateRoot, ValueObject, Identifier, validation, exceptions, utilities,
-  Gateways, events and domain tests. Resolve missing business rules before coding;
-  application orchestration, persistence adapters and HTTP contracts have separate owners.
+version: 2.0.2
+description: Model, implement or review domain-driven design in Java. Use for bounded contexts,
+  context maps, aggregates, invariants, value objects, identifiers, domain services, gateways,
+  repositories, events, application use cases and tests. Includes the ddd-example reference profile.
+  For Spring wiring and persistence adapters use spring-boot.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -17,37 +15,60 @@ repository:
   url: https://github.com/robsonkades/agent-skills
   directory: skills/java-ddd
 keywords:
+  - architecture
+  - bounded-context
+  - context-map
+  - domain-driven-design
+  - microservices
+  - ubiquitous-language
   - java
   - ddd
-  - domain-driven-design
-  - ubiquitous-language
   - clean-architecture
   - domain-modeling
+  - aggregates
+  - entities
+  - invariants
+  - validation
+  - rehydration
+  - domain-events
+  - event-lifecycle
+  - domain-services
+  - notification
+  - factory
+  - aggregate
+  - gateway
+  - repository
+  - reconstitution
+  - pagination
+  - domain-port
+  - value-object
+  - junit
+  - testing
+  - use-cases
+  - application-layer
+  - commands
+  - value-objects
+  - equality
+  - immutability
+  - bounded-context-design
+  - java-ddd-aggregates
+  - java-ddd-domain-events
+  - java-ddd-domain-services
+  - java-ddd-repositories
+  - java-ddd-testing
+  - java-ddd-use-cases
+  - java-ddd-value-objects
 files:
   - SKILL.md
   - skill.yaml
   - references/
   - assets/
-dependencies:
-  - name: java-ddd-aggregates
-    version: ^1.1.1
-  - name: java-ddd-value-objects
-    version: ^1.2.0
-  - name: java-ddd-domain-services
-    version: ^1.2.0
-  - name: java-ddd-repositories
-    version: ^1.2.0
-  - name: java-ddd-domain-events
-    version: ^1.2.0
-  - name: java-ddd-testing
-    version: ^1.2.0
+dependencies: []
 suggests:
-  - java-ddd-use-cases
-  - service-layer-design
-  - bounded-context-design
-  - domain-logic-organization
-  - spring-boot-clean-architecture
-  - spring-boot-hexagonal-architecture
+  - architecture-governance
+  - distributed-systems
+  - enterprise-application-architecture
+  - spring-boot
 capabilities:
   - reads-source
   - runs-commands
@@ -55,4 +76,4 @@ agentOverrides:
   codex:
     interface:
       display_name: Java DDD
-      short_description: Reference-faithful domain models, core contracts and tests
+      short_description: Model contexts, Java domain behavior, use cases and tests

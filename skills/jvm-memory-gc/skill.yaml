@@ -1,0 +1,130 @@
+schemaVersion: 1
+name: jvm-memory-gc
+version: 1.0.0
+description: Investigate JVM memory growth, leaks, OOM, allocation and GC pauses. Use for heap
+  dumps, retained objects, native or off-heap memory, metaspace, safepoints, GC logs, collector
+  selection, G1, ZGC, Shenandoah and heap sizing.
+license: Apache-2.0
+authors:
+  - name: agent-skills contributors
+    url: https://github.com/robsonkades/agent-skills
+homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/jvm-memory-gc
+repository:
+  type: git
+  url: https://github.com/robsonkades/agent-skills
+  directory: skills/jvm-memory-gc
+keywords:
+  - java
+  - jvm
+  - allocation
+  - tlab
+  - profiling
+  - jfr
+  - async-profiler
+  - epsilon
+  - shenandoah
+  - garbage-collection
+  - load-reference-barrier
+  - g1gc
+  - satb
+  - concurrent-marking
+  - ihop
+  - humongous
+  - remembered-set
+  - tuning
+  - slo
+  - latency
+  - gc
+  - safepoint
+  - generational
+  - barriers
+  - gc-log
+  - xlog
+  - diagnosis
+  - heap-dump
+  - hprof
+  - memory-leak
+  - eclipse-mat
+  - oql
+  - retained-heap
+  - weakreference
+  - softreference
+  - cleaner
+  - threadlocal
+  - classloader-leak
+  - jhsdb
+  - core-dump
+  - hs-err
+  - crash
+  - post-mortem
+  - serviceability-agent
+  - heap-sizing
+  - memory
+  - metaspace
+  - code-cache
+  - container
+  - nmt
+  - native-memory
+  - compressed-class-space
+  - jcmd
+  - classloader
+  - object-layout
+  - footprint
+  - jol
+  - compact-object-headers
+  - data-structures
+  - off-heap
+  - memorysegment
+  - arena
+  - directbytebuffer
+  - ttsp
+  - pause
+  - hotspot
+  - jni
+  - zgc
+  - concurrent-gc
+  - coloured-pointers
+  - load-barrier
+  - allocation-stall
+  - allocation-profiling
+  - epsilon-and-shenandoah-internals
+  - g1-concurrent-marking
+  - g1-internals
+  - g1-tuning-for-slo
+  - gc-fundamentals
+  - gc-log-analysis
+  - heap-dump-analysis
+  - java-reference-types-and-leaks
+  - jhsdb-and-core-dumps
+  - jvm-gc-tuning
+  - jvm-memory-regions
+  - metaspace-internals
+  - object-layout-and-footprint
+  - off-heap-memory
+  - pause-attribution
+  - safepoints
+  - zgc-and-shenandoah
+  - zgc-generational-internals
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+  - scripts/
+  - assets/
+suggests:
+  - distributed-systems
+  - gof-design-patterns
+  - java-concurrency
+  - java-language
+  - java-performance
+  - jvm-execution
+  - jvm-platform
+capabilities:
+  - reads-source
+  - runs-scripts
+agentOverrides:
+  codex:
+    interface:
+      display_name: JVM Memory and GC
+      short_description: Diagnose JVM memory, heap pressure and garbage collection
+dependencies: []

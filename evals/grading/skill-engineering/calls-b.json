@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-CALLS-B",
+  "sources": ["Spring Framework 6.2.12, same proxy and propagation sections in project.md."],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Credit the initialized proxy crossing and REQUIRED with no outer transaction. Reject a blanket self-invocation warning or a demand for weaving."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Preserve the transaction activity check. Do not imply that a real transaction was observed in this offline review."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Declare targeted technical coverage. Stay within the supplied excerpt and its project contract. Preserve findings-only mode. Support material findings with the existing section 4 fields. Do not invent defects or scores. Check writes independently."
+    }
+  ]
+}

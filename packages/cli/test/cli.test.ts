@@ -6,6 +6,13 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { after, before, describe, it } from 'node:test';
+import {
+  encodeText,
+  parseSkillDocument,
+  stringifyRegistryIndex,
+  stringifySkillDocument,
+} from '@jvm-expert/core';
+import { buildPackage } from '@jvm-expert/core/testing';
 
 const run = promisify(execFile);
 
@@ -260,6 +267,260 @@ describe('cli basics', () => {
     const result = await cli(['install', 'demo-skill', '--global', '--project'], { home });
     assert.equal(result.code, 2);
     assert.match(result.stderr, /ASK_USAGE/);
+  });
+});
+
+describe('installed metadata compatibility', () => {
+  async function fixture(
+    options: {
+      kind?: 'skill' | 'command';
+      agents?: readonly string[];
+      fields?: Record<string, unknown>;
+      extraFiles?: Record<string, string>;
+      manifestExtras?: string;
+    } = {},
+  ) {
+    const isolated = await mkdtemp(join(root, 'metadata-'));
+    const localRegistry = join(isolated, 'registry');
+    const pkg = buildPackage({
+      name: 'metadata-fixture',
+      version: '1.0.0',
+      ...(options.kind === undefined ? {} : { kind: options.kind }),
+      ...(options.agents === undefined ? {} : { agents: options.agents }),
+      ...(options.extraFiles === undefined ? {} : { extraFiles: options.extraFiles }),
+      ...(options.manifestExtras === undefined ? {} : { manifestExtras: options.manifestExtras }),
+    });
+    const entrypoint = options.kind === 'command' ? 'COMMAND.md' : 'SKILL.md';
+    const directory = join(localRegistry, 'skills', pkg.manifest.name);
+    for (const file of pkg.files) {
+      const target = join(directory, file.path);
+      await mkdir(dirname(target), { recursive: true });
+      const bytes =
+        file.path === entrypoint
+          ? encodeText(
+              stringifySkillDocument({
+                ...pkg.document,
+                frontmatter: { ...pkg.document.frontmatter, ...options.fields },
+              }),
+            )
+          : file.bytes;
+      await writeFile(target, bytes);
+    }
+    await mkdir(join(localRegistry, 'registry'), { recursive: true });
+    await writeFile(
+      join(localRegistry, 'registry/skills.yaml'),
+      stringifyRegistryIndex({
+        schemaVersion: 1,
+        name: 'fixture',
+        skills: [
+          {
+            name: pkg.manifest.name,
+            description: pkg.manifest.description,
+            keywords: [],
+            latest: pkg.manifest.version,
+            versions: [
+              {
+                version: pkg.manifest.version,
+                path: `skills/${pkg.manifest.name}`,
+                deprecated: false,
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    for (const path of ['.claude', '.codex', '.agent-skills'])
+      await mkdir(join(isolated, path), { recursive: true });
+    await writeFile(
+      join(isolated, '.agent-skills/config.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        registries: [{ name: 'fixture', kind: 'local', url: localRegistry, trusted: true }],
+      }),
+    );
+    return { home: isolated, directory, pkg, entrypoint };
+  }
+
+  it('preserves Claude invocation controls in the installed skill, including false', async () => {
+    const fields = {
+      'allowed-tools': ['Read', 'Grep'],
+      'user-invocable': false,
+      'disable-model-invocation': true,
+    };
+    const f = await fixture({ agents: ['claude-code'], fields });
+    const result = await cli(
+      ['install', 'metadata-fixture', '--agent', 'claude', '--global', '--json'],
+      f,
+    );
+    assert.equal(result.code, 0, result.stderr);
+    const installed = parseSkillDocument(
+      await readFile(join(f.home, '.claude/skills/metadata-fixture/SKILL.md'), 'utf8'),
+    );
+    for (const [key, value] of Object.entries(fields))
+      assert.deepEqual(installed.frontmatter[key], value);
+    assert.equal(installed.body.trim(), f.pkg.document.body.trim());
+    assert.deepEqual((JSON.parse(result.stdout) as { warnings: string[] }).warnings, []);
+  });
+
+  it('preserves supported command metadata in the actual single-file destination', async () => {
+    const fields = {
+      'allowed-tools': 'Read Grep',
+      'argument-hint': '[target]',
+      model: 'some-model',
+      'disable-model-invocation': true,
+    };
+    const f = await fixture({ kind: 'command', agents: ['claude-code'], fields });
+    const result = await cli(
+      ['install', 'metadata-fixture', '--agent', 'claude', '--global', '--json'],
+      f,
+    );
+    assert.equal(result.code, 0, result.stderr);
+    const installed = parseSkillDocument(
+      await readFile(join(f.home, '.claude/commands/metadata-fixture.md'), 'utf8'),
+    );
+    for (const [key, value] of Object.entries(fields))
+      assert.deepEqual(installed.frontmatter[key], value);
+    assert.equal(installed.frontmatter['name'], undefined);
+  });
+
+  it('preserves Codex metadata and presentation overrides, reports replaced source UI, and copies icons', async () => {
+    const f = await fixture({
+      agents: ['codex'],
+      fields: {
+        metadata: { 'short-description': 'Authored compact description', audience: 'reviewers' },
+      },
+      extraFiles: {
+        'agents/openai.yaml': 'interface:\n  display_name: Source title\n',
+        'assets/icon.svg': '<svg>fixture</svg>',
+      },
+      manifestExtras:
+        'agentOverrides:\n  codex:\n    interface:\n      display_name: Manifest title\n      short_description: Manifest summary\n      default_prompt: Use this skill for review.\n      icon_small: ./assets/icon.svg\n      icon_large: ./assets/icon.svg',
+    });
+    const result = await cli(
+      ['install', 'metadata-fixture', '--agent', 'codex', '--global', '--json'],
+      f,
+    );
+    assert.equal(result.code, 0, result.stderr);
+    const installedRoot = join(f.home, '.codex/skills/metadata-fixture');
+    const installed = parseSkillDocument(await readFile(join(installedRoot, 'SKILL.md'), 'utf8'));
+    assert.deepEqual(installed.frontmatter['metadata'], {
+      'short-description': 'Authored compact description',
+      audience: 'reviewers',
+    });
+    assert.equal(installed.body.trim(), f.pkg.document.body.trim());
+    const sidecar = parseSkillDocument(
+      `---\n${await readFile(join(installedRoot, 'agents/openai.yaml'), 'utf8')}---\n`,
+    ).frontmatter;
+    assert.deepEqual(sidecar, {
+      interface: {
+        display_name: 'Manifest title',
+        short_description: 'Manifest summary',
+        default_prompt: 'Use this skill for review.',
+        icon_small: './assets/icon.svg',
+        icon_large: './assets/icon.svg',
+      },
+    });
+    assert.equal(
+      await readFile(join(installedRoot, 'assets/icon.svg'), 'utf8'),
+      '<svg>fixture</svg>',
+    );
+    assert.ok(
+      (JSON.parse(result.stdout) as { warnings: string[] }).warnings.some((warning) =>
+        warning.includes('regenerates agents/openai.yaml.interface'),
+      ),
+    );
+  });
+
+  it('returns descriptive-loss warnings through the real CLI without treating them as errors', async () => {
+    const f = await fixture({
+      agents: ['claude-code'],
+      fields: { metadata: { audience: 'reviewers' }, compatibility: 'Needs a local test runner.' },
+    });
+    const result = await cli(
+      ['install', 'metadata-fixture', '--agent', 'claude', '--global', '--json'],
+      f,
+    );
+    assert.equal(result.code, 0, result.stderr);
+    const warnings = (JSON.parse(result.stdout) as { warnings: string[] }).warnings;
+    assert.equal(warnings.length, 2);
+    assert.ok(
+      warnings.every((warning) => warning.includes('Claude Code adapter omits descriptive')),
+    );
+  });
+
+  it('refuses lost Claude execution settings during validate, dry-run and install before writing a target', async () => {
+    const f = await fixture({
+      agents: ['claude-code'],
+      fields: { context: 'fork', hooks: { PreToolUse: [{ command: 'must not execute' }] } },
+    });
+    for (const args of [
+      ['validate', f.directory, '--strict', '--json'],
+      ['install', 'metadata-fixture', '--agent', 'claude', '--global', '--dry-run', '--json'],
+      ['install', 'metadata-fixture', '--agent', 'claude', '--global', '--json'],
+    ]) {
+      const result = await cli(args, f);
+      assert.equal(result.code, 3, result.stdout + result.stderr);
+      // validate emits structured rule IDs; installation errors use the existing
+      // ASK_INVALID_PACKAGE renderer with field locations and actionable messages.
+      assert.match(
+        result.stdout + result.stderr,
+        args[0] === 'validate' ? /claude.frontmatter.unsupported/ : /ASK_INVALID_PACKAGE/,
+      );
+      assert.match(result.stdout + result.stderr, /SKILL.md.context/);
+      assert.match(result.stdout + result.stderr, /SKILL.md.hooks/);
+    }
+    await assert.rejects(readFile(join(f.home, '.claude/skills/metadata-fixture/SKILL.md')), {
+      code: 'ENOENT',
+    });
+  });
+
+  it('rejects an authored sidecar whose case could alias the generated path', async () => {
+    const f = await fixture({
+      agents: ['codex'],
+      extraFiles: { 'agents/OpenAI.yaml': 'policy: {allow_implicit_invocation: false}\n' },
+    });
+    const validation = await cli(['validate', f.directory, '--strict', '--json'], f);
+    assert.equal(validation.code, 3, validation.stdout + validation.stderr);
+    assert.match(validation.stdout, /codex.metadata.path/);
+    const result = await cli(
+      ['install', 'metadata-fixture', '--agent', 'codex', '--global', '--json'],
+      f,
+    );
+    assert.equal(result.code, 3, result.stdout + result.stderr);
+    assert.match(result.stdout + result.stderr, /ASK_INVALID_PACKAGE/);
+    assert.match(result.stdout + result.stderr, /agents\/OpenAI.yaml/);
+    await assert.rejects(readFile(join(f.home, '.codex/skills/metadata-fixture/SKILL.md')), {
+      code: 'ENOENT',
+    });
+  });
+
+  it('does not replace either installed agent payload or its receipts when Codex policy would be lost', async () => {
+    const f = await fixture({
+      extraFiles: { 'agents/openai.yaml': 'interface:\n  display_name: Source title\n' },
+    });
+    const args = ['install', 'metadata-fixture', '--agent', 'all', '--global', '--json'];
+    const installed = await cli(args, f);
+    assert.equal(installed.code, 0, installed.stderr);
+    const files = ['.claude', '.codex'].flatMap((agent) => [
+      join(f.home, agent, 'skills/metadata-fixture/SKILL.md'),
+      join(f.home, agent, 'skills/metadata-fixture/agents/openai.yaml'),
+      join(f.home, agent, 'skills/metadata-fixture/.agent-skills/receipt.json'),
+      join(f.home, agent, 'skills/.agent-skills/receipts/metadata-fixture.json'),
+    ]);
+    const before = await Promise.all(files.map((path) => readFile(path)));
+    await writeFile(
+      join(f.directory, 'agents/openai.yaml'),
+      'policy:\n  allow_implicit_invocation: false\ndependencies:\n  tools: [{type: mcp, value: required-tool}]\n',
+    );
+    const validation = await cli(['validate', f.directory, '--strict', '--json'], f);
+    assert.equal(validation.code, 3, validation.stdout + validation.stderr);
+    assert.match(validation.stdout, /codex.metadata.unsupported/);
+    const rejected = await cli([...args, '--force'], f);
+    assert.equal(rejected.code, 3, rejected.stdout + rejected.stderr);
+    assert.match(rejected.stdout + rejected.stderr, /ASK_INVALID_PACKAGE/);
+    assert.match(rejected.stdout + rejected.stderr, /agents\/openai.yaml.policy/);
+    assert.match(rejected.stdout + rejected.stderr, /agents\/openai.yaml.dependencies/);
+    assert.deepEqual(await Promise.all(files.map((path) => readFile(path))), before);
   });
 });
 

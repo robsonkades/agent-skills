@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-skills.local/evals/review/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "assessmentId",
+    "resultSha256",
+    "artifactSnapshot",
+    "graderRevision",
+    "reviewer",
+    "decisions"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "assessmentId": { "type": "string", "format": "uuid" },
+    "resultSha256": { "$ref": "../common/v1#/definitions/digest" },
+    "artifactSnapshot": { "$ref": "../common/v1#/definitions/digest" },
+    "graderRevision": { "$ref": "../common/v1#/definitions/digest" },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "kind", "independentOfActor"],
+      "properties": {
+        "identity": { "$ref": "../common/v1#/definitions/text" },
+        "kind": { "enum": ["human", "model-assisted"] },
+        "independentOfActor": { "const": true }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "rationale", "evidence"],
+        "properties": {
+          "id": { "$ref": "../common/v1#/definitions/id" },
+          "status": { "enum": ["pass", "fail", "needs-review"] },
+          "rationale": { "$ref": "../common/v1#/definitions/text" },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["artifact", "sha256", "quote"],
+              "properties": {
+                "artifact": { "$ref": "../common/v1#/definitions/path" },
+                "sha256": { "$ref": "../common/v1#/definitions/digest" },
+                "quote": { "$ref": "../common/v1#/definitions/text" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

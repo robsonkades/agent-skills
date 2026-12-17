@@ -1,12 +1,10 @@
 schemaVersion: 1
 name: spring-boot
-version: 1.2.3
-description: >-
-  Create and integrate Spring Boot 4 services, or configure and diagnose bean
-  composition, auto-configuration, external properties and lifecycle. Use for a new
-  service's delivery contract as well as focused wiring changes. Coordinates HTTP,
-  persistence, security and operational specialists; excludes Boot 3 migration and
-  detailed endpoint or ORM query design.
+version: 2.0.4
+description: Build, review, test or troubleshoot Spring Boot 4 services. Use for beans,
+  configuration, Web MVC, OpenAPI, Spring Data JPA, transactions and events, API security, HTTP
+  clients, observability, integration tests, Clean Architecture and hexagonal ports and adapters.
+  Excludes Boot 3 migration and standalone domain modeling.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -21,32 +19,83 @@ keywords:
   - spring-boot
   - dependency-injection
   - configuration
+  - clean-architecture
+  - use-cases
+  - dependency-rule
+  - hexagonal-architecture
+  - ports-and-adapters
+  - architecture
+  - jpa
+  - hibernate
+  - sql-server
+  - observability
+  - micrometer
+  - actuator
+  - testing
+  - testcontainers
+  - spring-mvc
+  - openapi
+  - springdoc
+  - http-client
+  - restclient
+  - webclient
+  - spring-security
+  - servlet
+  - oauth2
+  - jwt
+  - authorization
+  - csrf
+  - cors
+  - spring
+  - transactions
+  - events
+  - spring-modulith
+  - spring-boot-clean-architecture
+  - spring-boot-hexagonal-architecture
+  - spring-boot-jpa
+  - spring-boot-observability
+  - spring-boot-testing
+  - spring-boot-web
+  - spring-http-clients
+  - spring-security-for-apis
+  - spring-transactions-and-events
 files:
   - SKILL.md
   - skill.yaml
   - references/
-dependencies:
-  - name: spring-boot-web
-    version: ^1.0.0
-  - name: spring-boot-jpa
-    version: ^1.0.0
-  - name: spring-security-for-apis
-    version: ^1.0.0
-  - name: spring-transactions-and-events
-    version: ^1.0.0
-  - name: spring-boot-testing
-    version: ^1.0.0
-  - name: spring-boot-observability
-    version: ^1.0.0
+  - assets/boundary-fixture/README.md
+  - assets/boundary-fixture/pom.xml
+  - assets/boundary-fixture/src/
+  - assets/contract-fixture/README.md
+  - assets/contract-fixture/pom.xml
+  - assets/contract-fixture/src/
+  - assets/persistence-fixture/README.md
+  - assets/persistence-fixture/pom.xml
+  - assets/persistence-fixture/src/
+  - assets/observation-fixture/pom.xml
+  - assets/observation-fixture/README.md
+  - assets/observation-fixture/src/
+  - assets/harness-fixture/pom.xml
+  - assets/harness-fixture/README.md
+  - assets/harness-fixture/src/
+  - assets/customer-reference/pom.xml
+  - assets/customer-reference/README.md
+  - assets/customer-reference/source-provenance.json
+  - assets/customer-reference/src/
+dependencies: []
 suggests:
-  - requirements-and-acceptance
-  - java-build-and-dependencies
-  - spring-http-clients
-  - kubernetes-service-lifecycle
-  - structured-logging
-  - metrics-and-cardinality
-  - distributed-tracing-design
-  - event-driven-architecture
+  - architecture-governance
+  - distributed-systems
+  - java-concurrency
+  - database-performance
+  - java-performance
+  - enterprise-application-architecture
+  - gof-design-patterns
+  - java-ddd
+  - java-language
+  - java-testing-strategy
+  - jvm-platform
+  - engineering-workflow
 capabilities:
   - reads-source
   - runs-commands
@@ -54,4 +103,4 @@ agentOverrides:
   codex:
     interface:
       display_name: Spring Boot
-      short_description: Boot 4 service integration, configuration and lifecycle
+      short_description: Build and verify Spring Boot services and adapters

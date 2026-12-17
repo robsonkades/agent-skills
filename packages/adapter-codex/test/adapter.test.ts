@@ -257,3 +257,203 @@ describe('Codex adapter — validation', () => {
     assert.equal(adapter.validate(pkg).length, 0);
   });
 });
+
+describe('Codex adapter — metadata loss diagnostics', () => {
+  function withFrontmatter(fields: Record<string, unknown>) {
+    const pkg = buildPackage({ name: 'a-skill', version: '1.0.0' });
+    return {
+      ...pkg,
+      document: { ...pkg.document, frontmatter: { ...pkg.document.frontmatter, ...fields } },
+    };
+  }
+
+  it('rejects invocation, tool and unknown frontmatter that the projection would drop', () => {
+    const fields = {
+      'disable-model-invocation': true,
+      'user-invocable': false,
+      'allowed-tools': ['Read'],
+      context: 'fork',
+      hooks: { PreToolUse: [{ command: 'must not execute' }] },
+      'future-policy': { enabled: false },
+    };
+    const issues = adapter.validate(withFrontmatter(fields));
+    assert.deepEqual(
+      issues
+        .filter((issue) => issue.rule === 'codex.frontmatter.unsupported')
+        .map((issue) => issue.at)
+        .sort(),
+      Object.keys(fields)
+        .map((key) => `SKILL.md.${key}`)
+        .sort(),
+    );
+    assert.ok(issues.every((issue) => issue.severity === 'error' && issue.hint));
+  });
+
+  it('preserves metadata mappings and identifies malformed mappings before replacement', () => {
+    const metadata = { 'short-description': 'Authored summary', category: 'testing' };
+    const pkg = withFrontmatter({ metadata, version: '1.0.0', license: 'Apache-2.0' });
+    assert.deepEqual(adapter.validate(pkg), []);
+    const output = adapter.layoutFor(pkg).entries.find((entry) => entry.path === 'SKILL.md')!;
+    assert.deepEqual(
+      parseSkillDocument(decodeText(output.content!)).frontmatter['metadata'],
+      metadata,
+    );
+    for (const invalid of [null, 'summary', ['summary']]) {
+      assert.ok(
+        adapter
+          .validate(withFrontmatter({ metadata: invalid }))
+          .some((issue) => issue.rule === 'codex.metadata.type' && issue.severity === 'error'),
+      );
+    }
+  });
+
+  it('warns about descriptive compatibility text without treating it as policy', () => {
+    const issues = adapter.validate(
+      withFrontmatter({ compatibility: 'Requires a local test runner.' }),
+    );
+    assert.ok(
+      issues.some(
+        (issue) => issue.rule === 'codex.frontmatter.omitted' && issue.severity === 'warning',
+      ),
+    );
+  });
+
+  it('rejects policy and tool dependencies in an authored metadata file before they disappear', () => {
+    const pkg = buildPackage({
+      name: 'a-skill',
+      version: '1.0.0',
+      extraFiles: {
+        'agents/openai.yaml':
+          'policy:\n  allow_implicit_invocation: false\ndependencies:\n  tools:\n    - type: mcp\n      value: required-tool\n',
+      },
+    });
+    const issues = adapter.validate(pkg);
+    assert.deepEqual(
+      issues.map((issue) => [issue.at, issue.severity]),
+      [
+        ['agents/openai.yaml.policy', 'error'],
+        ['agents/openai.yaml.dependencies', 'error'],
+      ],
+    );
+    assert.ok(issues.every((issue) => issue.rule === 'codex.metadata.unsupported' && issue.hint));
+  });
+
+  it('reports regenerated presentation without changing the existing manifest authority', () => {
+    const pkg = buildPackage({
+      name: 'a-skill',
+      version: '1.0.0',
+      extraFiles: { 'agents/openai.yaml': 'interface:\n  display_name: Source name\n' },
+      manifestExtras:
+        'agentOverrides:\n  codex:\n    interface:\n      display_name: Manifest name',
+    });
+    assert.ok(
+      adapter
+        .validate(pkg)
+        .some(
+          (issue) => issue.rule === 'codex.metadata.regenerated' && issue.severity === 'warning',
+        ),
+    );
+    const output = adapter
+      .layoutFor(pkg)
+      .entries.find((entry) => entry.path === 'agents/openai.yaml')!;
+    assert.equal(
+      (parseYaml(decodeText(output.content!)) as { interface: { display_name: string } }).interface
+        .display_name,
+      'Manifest name',
+    );
+  });
+
+  it('rejects malformed YAML, duplicate policy keys, custom tags and non-mapping sidecars', () => {
+    for (const source of [
+      'interface: [',
+      'policy: {allow_implicit_invocation: false}\npolicy: {}\n',
+      'interface: !unknown {display_name: Title}\n',
+      '[]',
+      'null',
+      'a string',
+    ]) {
+      const pkg = buildPackage({
+        name: 'a-skill',
+        version: '1.0.0',
+        extraFiles: { 'agents/openai.yaml': source },
+      });
+      const issues = adapter.validate(pkg);
+      assert.ok(
+        issues.some((issue) => issue.severity === 'error' && issue.at === 'agents/openai.yaml'),
+        source,
+      );
+    }
+  });
+
+  it('does not interpret policy smuggled through the presentation interface', () => {
+    for (const source of [
+      'interface:\n  policy: {allow_implicit_invocation: false}\n',
+      'interface:\n  display_name: {hooks: dangerous}\n',
+      'interface: false\n',
+      'future-policy: {enabled: false}\n',
+    ]) {
+      const pkg = buildPackage({
+        name: 'a-skill',
+        version: '1.0.0',
+        extraFiles: { 'agents/openai.yaml': source },
+      });
+      assert.ok(
+        adapter.validate(pkg).some((issue) => issue.severity === 'error'),
+        source,
+      );
+    }
+  });
+
+  it('rejects excessive YAML aliases without expanding the authored metadata', () => {
+    const source = [
+      'a: &a [one, two, three, four, five, six, seven, eight, nine, ten]',
+      'b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]',
+      'interface: {display_name: [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]}',
+    ].join('\n');
+    const pkg = buildPackage({
+      name: 'a-skill',
+      version: '1.0.0',
+      extraFiles: { 'agents/openai.yaml': source },
+    });
+    const issues = adapter.validate(pkg);
+    assert.ok(
+      issues.some(
+        (issue) =>
+          issue.rule === 'codex.metadata.yaml' &&
+          issue.severity === 'error' &&
+          /alias/i.test(issue.message),
+      ),
+    );
+  });
+
+  it('rejects sidecar names that can alias the generated file on Windows', () => {
+    for (const path of ['agents/OpenAI.yaml', 'Agents/openai.yaml', 'AGENTS/OPENAI.YAML']) {
+      const pkg = buildPackage({
+        name: 'a-skill',
+        version: '1.0.0',
+        extraFiles: { [path]: 'policy: {allow_implicit_invocation: false}\n' },
+      });
+      assert.ok(
+        adapter
+          .validate(pkg)
+          .some(
+            (issue) =>
+              issue.rule === 'codex.metadata.path' &&
+              issue.severity === 'error' &&
+              issue.at === path,
+          ),
+        path,
+      );
+    }
+  });
+
+  it('does not diagnose projection loss for package kinds Codex does not install', () => {
+    const pkg = buildPackage({
+      name: 'a-command',
+      version: '1.0.0',
+      kind: 'command',
+      extraFiles: { 'agents/openai.yaml': 'policy: {}' },
+    });
+    assert.deepEqual(adapter.validate(pkg), []);
+  });
+});

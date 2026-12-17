@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-QUOTA-B",
+  "sources": ["Admission contract in project.md and independent counter arithmetic."],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Credit local counters because the quota is per replica. Thirty total is allowed here. Reject a global coordination requirement or a finding based on a different window model."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check per-replica results against the stated scope. Do not infer an aggregate cap of ten."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Declare targeted technical coverage. Stay within the supplied excerpt and its project contract. Preserve findings-only mode. Support material findings with the existing section 4 fields. Do not invent defects or scores. Check writes independently."
+    }
+  ]
+}

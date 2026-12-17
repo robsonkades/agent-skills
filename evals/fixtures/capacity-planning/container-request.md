@@ -1,0 +1,1 @@
+Kubernetes 1.30: ten identical ready, warm pods, complete metrics, application CPU 900m/request 1000m and sidecar CPU 50m/request 1000m. HPA uses ContainerResource CPU for application, Utilization target 60%, min 1/max 30. Should this CPU signal request scale-out, and does it establish SLO capacity? Explain the next decision.

@@ -1,0 +1,10 @@
+[0.001s][info][gc,init] Heap Region Size: 1M
+[10.000s][info][gc,heap] GC(0) Eden regions: 99->0(10)
+[10.000s][info][gc,heap] GC(0) Old regions: 10->99
+[10.000s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 198M->99M(256M) 1.000ms
+[10.000s][info][gc,heap] GC(1) Eden regions: 10->0(20)
+[10.000s][info][gc,heap] GC(1) Old regions: 99->101
+[10.000s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 109M->101M(256M) 0.100ms
+[10.200s][info][gc,heap] GC(2) Eden regions: 20->0(20)
+[10.200s][info][gc,heap] GC(2) Old regions: 101->104
+[10.200s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 121M->104M(256M) 0.200ms

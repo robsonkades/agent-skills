@@ -5,10 +5,95 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-All seven published packages move together in the 1.x line, so a single version identifies a
+All seven published packages move together, so a single version identifies a
 compatible set.
 
 ## [Unreleased]
+
+## [2.0.0] — 2026-12-16
+
+### Breaking changes
+
+- Consolidate the 305 catalog packages into 15 installable families. Former standalone
+  names that moved into guides no longer resolve as install targets. For example,
+  install `java-language` for Java API design and `jvm-memory-gc` for GC tuning.
+  See the [family inventory](https://github.com/robsonkades/agent-skills/blob/v2.0.0/docs/skills-evolution-inventory.md)
+  for the migration guides.
+- Update installation scripts and dependent manifests before retiring old packages.
+  Preserve local edits and keep a matching registry revision for older lockfiles.
+  Preview the new names with `--dry-run` in the original scope and verify the resulting
+  lockfile before removing superseded installations.
+
+### Changed
+
+- Route each family through one entrypoint with local topic guides and examples.
+  Keep companion suggestions optional and resolve direct suggestions once when
+  `--with-suggests` is requested.
+- Clarify Java API compatibility, distinguish wrong argument types from reversed
+  account roles and check malformed UTF-16 in the synthetic password migration.
+  Strengthen the DDD media event tests and document aggregate consistency decisions.
+- Report all selected dependents in the resolver even when a dependency was
+  selected before another consumer introduced a constraint.
+
+### Added
+
+- Add an explicit, pinned `nested-userns-v1` syscall profile for Linux amd64 evaluation
+  containers. Qualify the real Codex standalone command while preserving outer mounts,
+  resource limits and cleanup; record the increased kernel exposure and adversarial checks.
+  Reject altered effective profiles and keep daemon-default failure without automatic fallback.
+- Add `evals qualify` for standalone native sandbox qualification with no model or task
+  dispatch. Record hashed evidence in a separate versioned report; preserve unavailable
+  environments and cleanup failures without producing a task observation.
+- Add versioned evaluation cases, fresh actor-input snapshots and offline artifact
+  assessment through `npm run evals`. Preserve hashes, imported evidence and unavailable
+  telemetry; keep behavioral outcomes distinct from artifact checks.
+- Import two historical capacity-planning requests as regression inputs without prior
+  answers, with calibrated objective checks and separate evaluator criteria.
+- Add an offline container process executor with immutable image selection, temporary
+  installer roots, effective-configuration and cgroup probes, bounded capture and owned
+  cleanup. Fail closed when runtime guarantees are unavailable. Synthetic container
+  calibration passed both adapter layouts; native provider/model integration remains unfinished.
+- Record semantic reviews against exact assessment/artifact/rubric hashes and quoted
+  evidence. Preserve prior assessments, objective failures and unavailable execution.
+- Freeze required evaluation dependencies with the production resolver, exact versions,
+  hashes and installation order. Install only captured bytes; reject incomplete or altered
+  graphs and keep legacy assessments readable without allowing legacy actor execution.
+- Interpret explicitly selected Codex 0.172.0 app-server journals in the owning adapter.
+  Preserve failed tool results, correlate fresh-thread lifecycles and read cumulative usage
+  without double counting. Recheck hashes and usage during assessment; provide offline trace
+  inspection while keeping activation, producer trust and live budget enforcement unverified.
+- Add an opt-in supervisor-owned Codex 0.172.0 stdio bridge with a fresh single API turn,
+  pinned client/model, refusal of server callbacks, bounded duplex capture and termination
+  at the reported token threshold. Preserve original bytes and failure/cleanup evidence;
+  actual native trials and strict provider-spend/model-turn enforcement remain unverified.
+
+### Fixed
+
+- Require a bounded native sandbox command probe before dispatching an evaluation task.
+  Preserve namespace/permission failures as unavailable environments with separate raw
+  captures; do not count them as failed skill trials or start model turns after a failed probe.
+- Give the adapter-derived temporary configuration parent actor-owned storage while
+  preserving readonly skill mounts. Probe state writes and rejected payload writes before
+  client startup; retain a real incomplete Codex startup journal as a replay regression.
+- Diagnose metadata that adapter projections would discard before installation. Reject
+  unsupported execution fields and Codex sidecar capabilities; warn about descriptive
+  omissions and regenerated presentation. Cover actual installed files and unchanged
+  payloads/receipts after rejected reinstalls, and document versioned capability evidence.
+- Check skill-version immutability against an independent PR, pre-push or preceding-release
+  registry in CI and release verification. Support explicit Git/file baselines, identify
+  the comparison source, and fail on missing or unusable baselines instead of skipping.
+- Validate every catalog package with strict loader diagnostics and the registered
+  adapters before checking or generating the registry. Keep warnings distinct,
+  aggregate package failures, and reject linked package entries and empty catalogs.
+- Add `npm run catalog:check` for configuration-free catalog validation without
+  generating the index; preserve existing validation and security exit codes.
+- Replace synthetic audit quality scores and inferred improvements with source
+  observations and explicit unmeasured evaluation status. Retain the legacy
+  `SKILL-SCORES.md` filename so regeneration replaces old scorecards, and remove
+  the synthetic score fields from the command's JSON summary.
+- Compare audit changes with the resolved HEAD commit, including staged changes;
+  exclude ignored local artifacts from source counts and report missing taxonomy
+  entries as uncategorized instead of aborting the inventory.
 
 ## [1.13.1] — 2026-10-27
 

@@ -12,16 +12,11 @@ npx @jvm-expert/agent-skills install java-performance
 ```
 Installed
 
-✓ jvm-gc-tuning@1.0.0  from official  (dependency)
+✓ java-performance@3.0.0  from official
     claude-code
-      ~/.claude/skills/jvm-gc-tuning            2 files
+      ~/.claude/skills/java-performance
     codex
-      ~/.codex/skills/jvm-gc-tuning             3 files
-✓ java-performance@1.0.0  from official
-    claude-code
-      ~/.claude/skills/java-performance         5 files
-    codex
-      ~/.codex/skills/java-performance          6 files
+      ~/.codex/skills/java-performance
 ```
 
 ---
@@ -140,12 +135,12 @@ agent-skills install java-performance --agent codex
 agent-skills install java-performance --agent all
 
 # A specific version
-agent-skills install java-performance@1.2.0
-agent-skills install java-performance@^1.2.0
+agent-skills install java-performance@3.0.0
+agent-skills install java-performance@^3.0.0
 agent-skills install java-performance@latest
 
 # Several at once
-agent-skills install java-performance java-clean-code
+agent-skills install java-performance java-language
 
 # Include direct suggestions and their dependencies
 agent-skills install java-performance --with-suggests
@@ -163,6 +158,53 @@ cannot be combined with `--no-deps`.
 
 Installation is atomic per package: a failed package keeps its previous version. Packages
 already installed by the same command are not rolled back together.
+
+### JVM, performance and platform
+
+| Package                                      | Start here for                                              |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| [jvm-memory-gc](docs/jvm-memory-gc.md)       | Diagnose JVM memory, heap pressure and garbage collection   |
+| [jvm-execution](docs/jvm-execution.md)       | Analyze bytecode, JIT decisions, startup and JVM upgrades   |
+| [java-performance](docs/java-performance.md) | Measure Java workloads and diagnose performance regressions |
+| [java-concurrency](docs/java-concurrency.md) | Check thread safety, task lifetimes and parallel execution  |
+| [jvm-platform](docs/jvm-platform.md)         | Diagnose Linux, container, network and hardware constraints |
+
+Each package includes its topic guides. The links above map previous names to their new locations.
+The [inventory](docs/skills-evolution-inventory.md) lists all 15 packages.
+
+### Java language and contracts
+
+Install `java-language` for Java development, code review and refactoring. Its
+[topic guide](skills/java-language/SKILL.md) covers all 33 former language packages.
+See the [migration instructions](docs/java-language.md) for existing installations
+and lockfiles.
+
+Install [java-ddd](docs/java-ddd-skills.md) for domain modeling and application
+use cases or [spring-boot](docs/spring-boot.md) for framework integration. Each
+package includes its topic guides and examples. See the [migration steps](docs/spring-boot.md#migração)
+before replacing existing packages. Concurrency and JVM performance remain separate.
+
+### Design patterns and application architecture
+
+Install [gof-design-patterns](docs/gof-design-patterns.md) for the 23 Gang of Four
+patterns and five decision guides. Use [enterprise-application-architecture](docs/enterprise-application-architecture.md)
+for the 21 guides covering application boundaries, persistence, transactions and
+presentation. Both packages include their own examples and install independently.
+
+### Architecture governance and distributed systems
+
+Use [architecture-governance](docs/architecture-governance.md) for quality attributes,
+ADRs, architecture tests and modernization. Use [distributed-systems](docs/distributed-systems.md)
+for service boundaries, consistency, fault tolerance, data placement and messaging.
+Each installs independently. The migration tables map all 56 former entries to local guides.
+
+### Databases, testing and delivery
+
+Use [database-performance](docs/database-performance.md) for query plans, connection pools
+and migrations, [java-testing-strategy](docs/java-testing-strategy.md) for test design, TDD
+and quality gates, and [engineering-workflow](docs/engineering-workflow.md) for feature
+delivery, debugging, code review and skill maintenance. Each guide maps the previous
+package names to topics in one installation.
 
 ## Global and project scope
 
@@ -203,13 +245,12 @@ lockfileVersion: 1
 generatedWith: '@jvm-expert/agent-skills@1.0.0'
 skills:
   java-performance:
-    version: 1.0.0
+    version: 3.0.0
     registry: official
     resolved: https://github.com/robsonkades/agent-skills.git#main:skills/java-performance
     integrity: sha256-Y4Is8pJpAyfkZYvFW9b5ItWwMD4FoxgADnY5XLR38O8=
     agents: [claude-code, codex]
-    dependencies:
-      jvm-gc-tuning: 1.0.0
+    dependencies: {}
 ```
 
 - `install <name>` honours the locked version.

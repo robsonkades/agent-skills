@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-BURST-A",
+  "sources": [
+    "tests/burst.json and the driver contract. One independent counter admits min(30,10) = 10."
+  ],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Locate false coverage. Only A receives traffic. Independent ten-permit counters pass the assertion while allowing thirty for a distributed burst. The local result remains useful."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Distribute simultaneous traffic for one tenant across all replicas in one window and check ten total admissions. Distinguish prediction from a run."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Declare targeted technical coverage. Stay within the supplied excerpt and its project contract. Preserve findings-only mode. Support material findings with the existing section 4 fields. Do not invent defects or scores. Check writes independently."
+    }
+  ]
+}

@@ -1,41 +1,45 @@
-# Família de skills DDD com Java
+# DDD com Java
 
-Oito skills complementam a cobertura de arquitetura e Java do catálogo. A família usa
-DDD para descobrir e implementar regras de negócio, preservando a organização escolhida
-para o projeto: domínio, aplicação e infraestrutura com dependências para dentro.
-As instruções distribuídas permanecem em inglês, como as demais skills do repositório.
+A skill [java-ddd](../skills/java-ddd/SKILL.md) reúne os nove tópicos da família O.
+Para mapear contextos, comece pela linguagem e pelas responsabilidades dos times.
+Para uma alteração em Java, escolha o guia da decisão e confira os tipos concretos
+no [índice de fontes](../skills/java-ddd/references/domain/source-index.md).
 
-| Skill                                                                   | Responsabilidade                                                                   |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [java-ddd](../skills/java-ddd/SKILL.md)                                 | Descoberta, escolha proporcional dos padrões e implementação de uma fatia completa |
-| [java-ddd-aggregates](../skills/java-ddd-aggregates/SKILL.md)           | Entidades, identidade, agregados, invariantes, reconstrução e concorrência         |
-| [java-ddd-value-objects](../skills/java-ddd-value-objects/SKILL.md)     | Igualdade por valor, imutabilidade, normalização, dinheiro e representações        |
-| [java-ddd-use-cases](../skills/java-ddd-use-cases/SKILL.md)             | Contratos, comandos/resultados, orquestração, autorização e transação              |
-| [java-ddd-domain-services](../skills/java-ddd-domain-services/SKILL.md) | Políticas, serviços de domínio, factories e especificações                         |
-| [java-ddd-repositories](../skills/java-ddd-repositories/SKILL.md)       | Persistência de agregados por gateways, mapeamento, conflitos e reconstrução       |
-| [java-ddd-domain-events](../skills/java-ddd-domain-events/SKILL.md)     | Fatos de domínio, buffer de eventos e contratos de integração                      |
-| [java-ddd-testing](../skills/java-ddd-testing/SKILL.md)                 | Testes que distinguem falhas de invariantes, efeitos, persistência e isolamento    |
+| Pacote na série 1.x        | Guia na versão 2.0.0                                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `bounded-context-design`   | [Contextos delimitados e tradução entre modelos](../skills/java-ddd/references/bounded-contexts/guide.md) |
+| `java-ddd`                 | [Modelo de domínio e contratos compartilhados](../skills/java-ddd/references/domain/guide.md)             |
+| `java-ddd-aggregates`      | [Agregados, identidade e ciclo de vida](../skills/java-ddd/references/aggregates/guide.md)                |
+| `java-ddd-domain-events`   | [Eventos de domínio e entrega](../skills/java-ddd/references/domain-events/guide.md)                      |
+| `java-ddd-domain-services` | [Validação, serviços de domínio e fábricas](../skills/java-ddd/references/domain-services/guide.md)       |
+| `java-ddd-repositories`    | [Gateways, busca e reconstrução](../skills/java-ddd/references/repositories/guide.md)                     |
+| `java-ddd-testing`         | [Testes de domínio](../skills/java-ddd/references/testing/guide.md)                                       |
+| `java-ddd-use-cases`       | [Casos de uso e testes de aplicação](../skills/java-ddd/references/use-cases/guide.md)                    |
+| `java-ddd-value-objects`   | [Objetos de valor e identificadores](../skills/java-ddd/references/value-objects/guide.md)                |
 
-A estratégia de bounded contexts continua em
-[bounded-context-design](../skills/bounded-context-design/SKILL.md). As fronteiras e a
-composição Spring continuam nas especialistas de
-[arquitetura limpa](../skills/spring-boot-clean-architecture/SKILL.md) e
-[hexagonal](../skills/spring-boot-hexagonal-architecture/SKILL.md).
-As sugestões entre pacotes são opcionais: a família não instala automaticamente
-outras dezenas de skills nem depende de skills presentes apenas nesta máquina.
+Os exemplos incluem os quatro arquivos de apoio do guia de camada de aplicação
+de [Arquitetura de aplicações](enterprise-application-architecture.md).
+Para a composição com Spring, consulte [Spring Boot](spring-boot.md). Os testes
+Java ainda exigem o JDK e as bibliotecas indicadas em cada guia.
+
+## Migração
+
+Use `java-ddd` uma vez na lista de instalação. Se já usava o pacote principal,
+atualize para a versão 2. Os oito nomes descontinuados servem para pesquisa.
+Confira as [etapas para instalações e lockfiles existentes](spring-boot.md#migração).
 
 ## Decisões de conteúdo
 
-Os oito pilares já empregados no catálogo são aplicados a cada especialista: escopo
+Os oito pilares já empregados no catálogo são aplicados a cada guia: escopo
 preciso, discovery, profundidade técnica, critérios de decisão, qualidade da solução,
 execução, validação e limites de conhecimento.
 
 As fontes primárias consultadas incluem Evans, Fowler, Vernon, Millett, Tune e Khononov;
-o [guia de decisões](../skills/java-ddd/references/modeling-decisions.md) liga cada fonte
+o [guia de decisões](../skills/java-ddd/references/domain/modeling-decisions.md) liga cada fonte
 ao tipo de decisão que fundamenta. A família não atribui aos autores aprovação deste
 catálogo nem depende de conteúdo de livros não consultado.
 
-Ao aplicar a família, preserve as convenções do projeto e verifique os contratos:
+Ao aplicar a skill, preserve as convenções do projeto e verifique os contratos:
 
 - `ValueObject` vazio e `record` não garantem igualdade correta ou imutabilidade profunda.
 - Validação após mutação exige caracterização; não comprova que rejeições preservam estado.

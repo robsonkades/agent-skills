@@ -3,6 +3,7 @@ import {
   SKILL_ENTRYPOINT,
   detectionFrom,
   encodeText,
+  readTextFile,
   stringifySkillDocument,
   type AgentAdapter,
   type AgentDetection,
@@ -17,8 +18,17 @@ import {
   type SkillPackage,
   type ValidationIssue,
 } from '@jvm-expert/core';
-import { stringify as stringifyYaml } from 'yaml';
+import { parseDocument, stringify as stringifyYaml } from 'yaml';
 import { join } from 'node:path';
+
+export { CodexEvaluationSession, validateCodexBridgeCommand } from './evaluation-session.ts';
+export const CODEX_BRIDGE_MODULE = new URL('./evaluation-session.js', import.meta.url).href;
+
+export {
+  CODEX_TRACE_FORMAT,
+  CODEX_TRACE_VERSION,
+  interpretCodexTrace,
+} from './evaluation-trace.ts';
 
 export const CODEX_AGENT_ID = 'codex';
 
@@ -48,6 +58,10 @@ const KNOWN_INTERFACE_KEYS = new Set([
   'icon_small',
   'icon_large',
 ]);
+
+// Identity/distribution fields are intentionally supplied by the manifest. Descriptive
+// compatibility prose is different from the manifest's machine-readable agent allowlist.
+const MANIFEST_FRONTMATTER_KEYS = new Set(['name', 'description', 'version', 'license']);
 
 /**
  * OpenAI Codex.
@@ -160,6 +174,7 @@ export class CodexAdapter implements AgentAdapter {
 
   validate(pkg: SkillPackage): readonly ValidationIssue[] {
     const issues = new IssueCollector();
+    if (pkg.manifest.kind === 'skill') issues.absorb(this.projectionIssues(pkg));
     const override = pkg.manifest.agentOverrides[this.id]?.[INTERFACE_KEY];
 
     if (override !== undefined) {
@@ -175,7 +190,7 @@ export class CodexAdapter implements AgentAdapter {
             issues.error(
               'codex.interface.unknownKey',
               `agentOverrides.codex.${INTERFACE_KEY}.${key}`,
-              `Codex does not recognise the interface key "${key}"`,
+              `The Codex adapter does not project the interface key "${key}"`,
               `Accepted: ${[...KNOWN_INTERFACE_KEYS].join(', ')}`,
             );
             continue;
@@ -211,6 +226,126 @@ export class CodexAdapter implements AgentAdapter {
     return issues.all();
   }
 
+  /** Diagnose loss before installation; the presentation-only projection stays unchanged. */
+  private projectionIssues(pkg: SkillPackage): readonly ValidationIssue[] {
+    const issues = new IssueCollector();
+    for (const [key, value] of Object.entries(pkg.document.frontmatter)) {
+      if (MANIFEST_FRONTMATTER_KEYS.has(key)) continue;
+      if (key === 'metadata') {
+        if (!isRecord(value)) {
+          issues.error(
+            'codex.metadata.type',
+            `${SKILL_ENTRYPOINT}.metadata`,
+            'Codex metadata must be a mapping; this projection would replace the authored value',
+            'Use a metadata mapping, with short-description as a string when supplied',
+          );
+        }
+        continue;
+      }
+      if (key === 'compatibility') {
+        issues.warn(
+          'codex.frontmatter.omitted',
+          `${SKILL_ENTRYPOINT}.${key}`,
+          'The Codex adapter omits descriptive compatibility frontmatter',
+          'Keep required setup instructions in the body; declare agent compatibility in skill.yaml',
+        );
+      } else {
+        issues.error(
+          'codex.frontmatter.unsupported',
+          `${SKILL_ENTRYPOINT}.${key}`,
+          `The Codex adapter does not project "${key}"; installation would discard this field`,
+          'Declare only compatible agents in skill.yaml, or remove the field if its behavior is not required',
+        );
+      }
+    }
+
+    // A differently cased sidecar may alias the generated file on a case-insensitive
+    // filesystem. Reject that ambiguous spelling rather than silently replacing it.
+    for (const file of pkg.files) {
+      if (file.path !== OPENAI_METADATA_PATH && file.path.toLowerCase() === OPENAI_METADATA_PATH) {
+        issues.error(
+          'codex.metadata.path',
+          file.path,
+          `This path conflicts with the generated ${OPENAI_METADATA_PATH} on case-insensitive filesystems`,
+          `Use the exact path ${OPENAI_METADATA_PATH} so its metadata can be inspected before projection`,
+        );
+      }
+    }
+    const source = readTextFile(pkg, OPENAI_METADATA_PATH);
+    if (source === undefined) return issues.all();
+    let metadata: unknown;
+    try {
+      const document = parseDocument(source, { logLevel: 'silent' });
+      const problems = [...document.errors, ...document.warnings];
+      if (problems.length > 0) {
+        for (const problem of problems) {
+          issues.error(
+            'codex.metadata.yaml',
+            OPENAI_METADATA_PATH,
+            problem.message,
+            'Correct the authored YAML; it must not be silently replaced with generated defaults',
+          );
+        }
+        return issues.all();
+      }
+      metadata = document.toJS({ maxAliasCount: 100 });
+    } catch (error) {
+      issues.error(
+        'codex.metadata.yaml',
+        OPENAI_METADATA_PATH,
+        `Cannot inspect authored metadata: ${error instanceof Error ? error.message : String(error)}`,
+        'Use a plain YAML mapping without excessive aliases',
+      );
+      return issues.all();
+    }
+    if (!isRecord(metadata)) {
+      issues.error(
+        'codex.metadata.type',
+        OPENAI_METADATA_PATH,
+        'Authored Codex metadata must be a mapping',
+        'Use a YAML mapping; agents/openai.yaml is regenerated by this adapter',
+      );
+      return issues.all();
+    }
+    for (const [key, value] of Object.entries(metadata)) {
+      if (key !== INTERFACE_KEY) {
+        issues.error(
+          'codex.metadata.unsupported',
+          `${OPENAI_METADATA_PATH}.${key}`,
+          `The Codex adapter does not project "${key}" from ${OPENAI_METADATA_PATH}; installation would discard it`,
+          'If this capability is required, do not declare Codex compatibility; agentOverrides supports presentation only',
+        );
+        continue;
+      }
+      if (!isRecord(value)) {
+        issues.error(
+          'codex.metadata.type',
+          `${OPENAI_METADATA_PATH}.${key}`,
+          'The authored Codex interface must be a mapping',
+          'Use agentOverrides.codex.interface in skill.yaml for supported presentation fields',
+        );
+        continue;
+      }
+      for (const [field, fieldValue] of Object.entries(value)) {
+        if (!KNOWN_INTERFACE_KEYS.has(field) || typeof fieldValue !== 'string') {
+          issues.error(
+            'codex.metadata.unsupported',
+            `${OPENAI_METADATA_PATH}.${key}.${field}`,
+            `The authored interface field "${field}" is not a supported string presentation field`,
+            `Supported string fields: ${[...KNOWN_INTERFACE_KEYS].join(', ')}; execution settings are not interface metadata`,
+          );
+        }
+      }
+      issues.warn(
+        'codex.metadata.regenerated',
+        `${OPENAI_METADATA_PATH}.${key}`,
+        'The Codex adapter regenerates agents/openai.yaml.interface; authored presentation is replaced by manifest overrides or defaults',
+        'Move supported presentation fields to agentOverrides.codex.interface in skill.yaml',
+      );
+    }
+    return issues.all();
+  }
+
   private interfaceDocument(pkg: SkillPackage): string {
     const { manifest } = pkg;
     const override = (manifest.agentOverrides[this.id]?.[INTERFACE_KEY] ?? {}) as Record<
@@ -228,6 +363,10 @@ export class CodexAdapter implements AgentAdapter {
 
     return stringifyYaml({ [INTERFACE_KEY]: iface }, { lineWidth: 100 });
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 const SHORT_DESCRIPTION_LIMIT = 160;

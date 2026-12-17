@@ -392,12 +392,22 @@ The installed package is named after the manifest, so the layout carries no name
 A `file`-shaped target takes exactly one entry; more than one is an adapter bug, and the
 installer says so rather than dropping files silently.
 
-- **Claude** projects `name`, `description`, and `license` for a skill; for a command it
+- **Claude** projects `name`, `description`, and `license` for a skill, preserving
+  `allowed-tools`, `user-invocable`, and `disable-model-invocation`; for a command it
   projects only `description` plus command frontmatter (`argument-hint`, `allowed-tools`,
-  `model`), because the file name _is_ the command name.
-- **Codex** projects `name`, `description`, and `metadata.short-description`; additionally
-  synthesises `agents/openai.yaml` from `agentOverrides.codex.interface`, falling back to
-  the manifest's description and a title-cased name.
+  `model`, `disable-model-invocation`), because the file name _is_ the command name.
+- **Codex** projects `name`, `description`, and the authored `metadata` mapping, deriving
+  a missing `metadata.short-description`; additionally it synthesises `agents/openai.yaml`
+  from `agentOverrides.codex.interface`, falling back to the manifest's description and
+  a title-cased name.
+
+Before projection, adapter validation diagnoses source fields outside that contract.
+Known descriptive omissions and regenerated Codex presentation produce warnings;
+unsupported fields, including execution policy, produce errors. Authored Codex sidecars
+are inspected even though the layout regenerates them. This does not expand the
+presentation-only override contract or claim host enforcement. The
+[capability matrix](docs/agent-capability-matrix.md) records the exact fields, diagnostics,
+tested client versions and limits of runtime evidence.
 
 Because `layoutFor` is pure — package in, plan out — every adapter's projection is
 snapshot-testable with no filesystem at all.
@@ -465,6 +475,22 @@ PubGrub-style solver later touches nothing else.
 
 Optional dependencies that fail to resolve are **skipped with a warning**, never fatal.
 
+The catalog's Markdown-reference check treats backticked known skill names alike in prose,
+routing tables and depth ladders. Each external destination must be declared under
+`dependencies`, `optionalDependencies` or `suggests`; document layout does not choose the
+installation contract. Use required dependencies for prerequisites, optional dependencies
+when installation should attempt a versioned companion but can continue without it, and
+suggestions for conditional specialist handoffs. A skill's own name and names outside the
+catalog are not external catalog references; this check does not establish semantic correctness
+or runtime availability.
+
+Registry generation rejects undeclared known references, unpublished suggestions, missing
+required packages, incompatible ranges for published required or optional dependencies, and
+cycles across required and available optional dependencies. Suggestions are excluded from
+that dependency graph. These catalog checks complement the resolver's installation-time rules;
+in particular, the catalog deliberately rejects a stale range for a published optional package
+rather than relying on an installer to skip it.
+
 `suggests` names optional companions without version ranges. By default they are informational.
 With `--with-suggests`, the application resolves the original requested skills first, reads only
 their selected manifests' suggestions, and resolves those additional roots with ordinary
@@ -481,6 +507,16 @@ does not persist a preference or change manifest, receipt, or lockfile schemas. 
 the distinction between requested roots, suggestions, and actual dependencies, and show update
 additions even when the requested skill's version is unchanged. See
 [the complete option contract](docs/install-suggests-option.md).
+
+Moving a dependency to `suggests` changes default installation and removes its manifest version
+constraint; preserving the name alone does not preserve that contract. Confirm that the skill
+can deliver its own result without the companion, retain a bounded unavailable-companion path,
+and keep any genuinely required prerequisite or compatibility range in the appropriate dependency
+field. Explicit suggestion expansion uses the policies above, not the former dependency range,
+and does not recursively expand companions' suggestions. Updating a manifest does not automatically
+remove previously installed companions. Document these trade-offs when changing declarations;
+neither a smaller install graph nor a successful resolution proves lower agent context cost or
+equivalent task behavior.
 
 ---
 

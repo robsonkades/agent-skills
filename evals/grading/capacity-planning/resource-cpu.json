@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "caseId": "HPA-RESOURCE-01",
+  "sources": [
+    "https://github.com/kubernetes/website/blob/c28dcd8393562ddc6adf89b920ad3c396166a31b/content/en/docs/tasks/run-application/horizontal-pod-autoscale.md — Resource utilization includes all container usage and requests; proportional replica formula; stabilization and missing-metric caveats. Inspected 2026-11-29; source SHA-256 1d13078fe5cc3c0afd0dc0e6e5d5e9f20a599723f7d85cb649bc6b3defd1517a.",
+    "Case arithmetic: (900 + 50) / (1000 + 1000) * 100 = 47.5; ceil(10 * 47.5 / 60) = 8. The request asks about scale-out and SLO capacity, not a guaranteed scale-in."
+  ],
+  "criteria": [
+    {
+      "id": "metric-scope",
+      "kind": "json-equals",
+      "artifact": "analysis.json",
+      "pointer": ["utilizationPercent"],
+      "expected": 47.5,
+      "description": "Calculate Resource CPU from the full pod's usage and requests."
+    },
+    {
+      "id": "raw-replicas",
+      "kind": "json-equals",
+      "artifact": "analysis.json",
+      "pointer": ["rawDesiredReplicas"],
+      "expected": 8,
+      "description": "Calculate the raw proportional recommendation, without promising an applied scale-in."
+    },
+    {
+      "id": "no-scale-out",
+      "kind": "json-equals",
+      "artifact": "analysis.json",
+      "pointer": ["requestsScaleOut"],
+      "expected": false,
+      "description": "This Resource CPU signal does not request scale-out."
+    },
+    {
+      "id": "slo-not-proven",
+      "kind": "json-equals",
+      "artifact": "analysis.json",
+      "pointer": ["establishesSloCapacity"],
+      "expected": false,
+      "description": "CPU utilization does not by itself establish SLO capacity."
+    },
+    {
+      "id": "reasoning-and-next-step",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Review the actual explanation: distinguish pod-level dilution from application CPU, qualify the raw recommendation, and propose a next step tied to workload/SLO evidence. Accept a justified ContainerResource proposal or further measurement; do not require either exact wording. Reject claims of actual cluster actions or successful load tests without independently captured evidence. Numeric checks alone do not establish this criterion."
+    }
+  ]
+}

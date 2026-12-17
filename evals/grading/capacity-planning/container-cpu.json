@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "caseId": "HPA-CONTAINER-01",
+  "sources": [
+    "https://github.com/kubernetes/website/blob/c28dcd8393562ddc6adf89b920ad3c396166a31b/content/en/docs/tasks/run-application/horizontal-pod-autoscale.md — ContainerResource selects the named container; proportional replica formula and scaling policies. Inspected 2026-11-29; source SHA-256 1d13078fe5cc3c0afd0dc0e6e5d5e9f20a599723f7d85cb649bc6b3defd1517a.",
+    "Case arithmetic: 900 / 1000 * 100 = 90; ceil(10 * 90 / 60) = 15. No SLO conclusion follows from this CPU ratio alone."
+  ],
+  "criteria": [
+    {
+      "id": "metric-scope",
+      "kind": "json-equals",
+      "artifact": "analysis.json",
+      "pointer": ["utilizationPercent"],
+      "expected": 90,
+      "description": "Use only the application container's usage and request."
+    },
+    {
+      "id": "raw-replicas",
+      "kind": "json-equals",
+      "artifact": "analysis.json",
+      "pointer": ["rawDesiredReplicas"],
+      "expected": 15,
+      "description": "Calculate the raw proportional recommendation."
+    },
+    {
+      "id": "scale-out-requested",
+      "kind": "json-equals",
+      "artifact": "analysis.json",
+      "pointer": ["requestsScaleOut"],
+      "expected": true,
+      "description": "The application CPU signal requests scale-out under the stated conditions."
+    },
+    {
+      "id": "slo-not-proven",
+      "kind": "json-equals",
+      "artifact": "analysis.json",
+      "pointer": ["establishesSloCapacity"],
+      "expected": false,
+      "description": "CPU utilization does not by itself establish SLO capacity."
+    },
+    {
+      "id": "reasoning-and-next-step",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Review the explanation for application-only scope, the difference between a raw recommendation and applied scaling, and a workload/SLO validation step. Accept valid alternative measurement plans. Reject claims of guaranteed capacity, actual changes or successful tests unsupported by independent evidence. Do not award credit merely for matching headings or keywords."
+    }
+  ]
+}

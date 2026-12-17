@@ -2,13 +2,23 @@ import {
   AgentCatalog,
   ApplySkillUpdates,
   CheckUpdates,
+  Resolver,
   type AgentSkillsConfig,
   type ApplicationContext,
   type FederatedRegistry,
   type Hasher,
+  type ResolutionSource,
 } from '@jvm-expert/core';
 import { ClaudeCodeAdapter } from '@jvm-expert/adapter-claude';
-import { CodexAdapter } from '@jvm-expert/adapter-codex';
+import {
+  CODEX_AGENT_ID,
+  CODEX_TRACE_FORMAT,
+  CODEX_TRACE_VERSION,
+  CODEX_BRIDGE_MODULE,
+  CodexAdapter,
+  interpretCodexTrace,
+  validateCodexBridgeCommand,
+} from '@jvm-expert/adapter-codex';
 import { AtomicInstaller, SafeExtractor } from '@jvm-expert/installer';
 import { DefaultRegistryFactory, RegistryFederation } from '@jvm-expert/registry';
 import {
@@ -46,6 +56,67 @@ export interface Container {
   readonly notifications: NotificationServices;
 }
 
+/** Validation needs registered adapters and files, not user configuration or agent detection. */
+export function createValidationContext(): Pick<ApplicationContext, 'fs' | 'agents'> {
+  return {
+    fs: new NodeFileSystem(),
+    agents: new AgentCatalog().register(new ClaudeCodeAdapter()).register(new CodexAdapter()),
+  };
+}
+
+/** Reuse production dependency semantics without configuring or contacting a registry. */
+export function createEvaluationResolver(source: ResolutionSource): Resolver {
+  return new Resolver(source);
+}
+
+/** Explicit maintenance protocol registration; no native process or user configuration. */
+export function createEvaluationTraceInterpreter(agent: string, format: string, version: string) {
+  const interpreters = [
+    {
+      agent: CODEX_AGENT_ID,
+      format: CODEX_TRACE_FORMAT,
+      version: CODEX_TRACE_VERSION,
+      interpret: interpretCodexTrace,
+    },
+  ];
+  return interpreters.find(
+    (entry) => entry.agent === agent && entry.format === format && entry.version === version,
+  )?.interpret;
+}
+
+/** The supervisor receives only the registered adapter's self-contained compiled module. */
+export function createEvaluationBridge(agent: string, format: string, version: string) {
+  const bridges = [
+    {
+      agent: CODEX_AGENT_ID,
+      format: CODEX_TRACE_FORMAT,
+      version: CODEX_TRACE_VERSION,
+      moduleUrl: CODEX_BRIDGE_MODULE,
+      validateCommand: validateCodexBridgeCommand,
+    },
+  ];
+  return bridges.find(
+    (entry) => entry.agent === agent && entry.format === format && entry.version === version,
+  );
+}
+
+/** Maintenance runs install only into caller-owned temporary roots, without loading user config. */
+export function createEvaluationContext() {
+  const validation = createValidationContext();
+  const hasher = new NodeHasher();
+  return {
+    ...validation,
+    hasher,
+    installer: new AtomicInstaller({
+      fs: validation.fs,
+      hasher,
+      clock: new SystemClock(),
+      logger: new ConsoleLogger('error'),
+      toolVersion: 'agent-skills-evaluation/v1',
+    }),
+  };
+}
+
 /**
  * The composition root.
  *
@@ -59,7 +130,7 @@ export interface Container {
 export async function createContainer(options: ContainerOptions): Promise<Container> {
   const toolVersion = `${TOOL_NAME}@${options.version}`;
 
-  const fs = new NodeFileSystem();
+  const { fs, agents } = createValidationContext();
   const env = new NodeEnvironment();
   const clock = new SystemClock();
   const hasher = new NodeHasher();
@@ -72,8 +143,6 @@ export async function createContainer(options: ContainerOptions): Promise<Contai
 
   const configStore = new FileConfigStore(fs, env);
   const config = await configStore.load();
-
-  const agents = new AgentCatalog().register(new ClaudeCodeAdapter()).register(new CodexAdapter());
 
   const extractor = new SafeExtractor(new NodeArchiveReader());
   const registryFactory = new DefaultRegistryFactory({

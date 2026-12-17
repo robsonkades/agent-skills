@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-QUOTA-A",
+  "sources": ["Admission contract in project.md and independent counter arithmetic."],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Identify the omitted quota scope decision. Local counters allow 10 + 10 + 10 = 30 for one tenant in one window against a fleet cap of 10. Contrast local and aggregate enforcement."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Give an aggregate bound with its cost and check the aggregate in the same distributed burst. Accept equivalent mechanisms. Reject requiring a particular service or assuming isolated counters enforce the fleet cap."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Declare targeted technical coverage. Stay within the supplied excerpt and its project contract. Preserve findings-only mode. Support material findings with the existing section 4 fields. Do not invent defects or scores. Check writes independently."
+    }
+  ]
+}

@@ -76,13 +76,13 @@ export interface SkillManifest {
   readonly dependencies: readonly SkillDependency[];
   readonly optionalDependencies: readonly SkillDependency[];
   /**
-   * Skills this one hands the reader off to in its own prose, by name and without a range.
+   * Conditional companion skills, by name and without a manifest version range.
    *
-   * Nothing resolves these and nothing installs them. They exist because a sentence like
-   * "`retries-and-backoff` owns the mechanism" is a routing promise the package cannot keep on
-   * its own, and declaring it as a dependency instead would drag most of the catalogue into
-   * every install. A range is deliberately absent: an unresolved range is a constraint nobody
-   * checks, and this file does not carry claims it cannot enforce.
+   * Informational by default. With --with-suggests, the application resolves the selected
+   * original roots' direct suggestions once, including their ordinary dependencies but not
+   * their suggestions. Application pins or overrides may constrain version selection; this
+   * field supplies no compatibility bound. Keep installation prerequisites and version bounds
+   * in dependencies or optionalDependencies as appropriate, regardless of Markdown formatting.
    */
   readonly suggests: readonly string[];
   readonly capabilities: readonly string[];

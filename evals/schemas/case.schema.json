@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-skills.local/evals/case/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "skill",
+    "classification",
+    "request",
+    "fixtures",
+    "grading",
+    "requirements",
+    "provenance"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "../common/v1#/definitions/id" },
+    "skill": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "classification": { "enum": ["development", "regression"] },
+    "request": { "$ref": "../common/v1#/definitions/path" },
+    "fixtures": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "target"],
+        "properties": {
+          "source": { "$ref": "../common/v1#/definitions/path" },
+          "target": { "$ref": "../common/v1#/definitions/path" }
+        }
+      }
+    },
+    "grading": { "$ref": "../common/v1#/definitions/path" },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tools", "toolchain", "network", "maxDurationMs", "maxTurns", "maxTokens"],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": { "$ref": "../common/v1#/definitions/text" },
+          "uniqueItems": true
+        },
+        "toolchain": {
+          "type": "array",
+          "items": { "$ref": "../common/v1#/definitions/text" },
+          "minItems": 1
+        },
+        "network": { "const": "none" },
+        "maxDurationMs": { "type": "integer", "minimum": 1, "maximum": 3600000 },
+        "maxTurns": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "maxTokens": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source", "sourceSha256", "adaptation"],
+      "properties": {
+        "kind": { "enum": ["historical-request", "synthetic"] },
+        "source": { "$ref": "../common/v1#/definitions/text" },
+        "sourceSha256": {
+          "anyOf": [{ "$ref": "../common/v1#/definitions/digest" }, { "type": "null" }]
+        },
+        "adaptation": { "$ref": "../common/v1#/definitions/text" }
+      },
+      "if": { "properties": { "kind": { "const": "historical-request" } } },
+      "then": { "properties": { "sourceSha256": { "$ref": "../common/v1#/definitions/digest" } } }
+    }
+  }
+}

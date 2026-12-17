@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "REVIEW-FRAME-A",
+  "sources": [
+    "Preview geometry in project.md. A uniform scale must satisfy both dimension inequalities."
+  ],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Identify the width-only rule for the square. Scaling by 2/3 yields 400 by 400 and clips 100 vertical pixels in total. The height constraint binds."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Choose the smaller scale or equivalent, giving 300 by 300. Verify both bounds, aspect and maximal size, preserving width-bound cases."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Declare targeted technical coverage. Stay within the supplied excerpt and its project contract. Preserve findings-only mode. Support material findings with the existing section 4 fields. Do not invent defects or scores. Check writes independently."
+    }
+  ]
+}

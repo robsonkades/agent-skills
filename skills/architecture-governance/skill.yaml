@@ -1,0 +1,105 @@
+schemaVersion: 1
+name: architecture-governance
+version: 1.0.2
+description: Decide, record, test or evolve software architecture. Use for architecture governance,
+  quality attributes, trade-offs, ADRs, technical debt, fitness functions, coupling and quanta,
+  component and release boundaries, framework dependence, architectural refactoring and legacy
+  modernization. For application patterns use enterprise-application-architecture.
+license: Apache-2.0
+authors:
+  - name: agent-skills contributors
+    url: https://github.com/robsonkades/agent-skills
+homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/architecture-governance
+repository:
+  type: git
+  url: https://github.com/robsonkades/agent-skills
+  directory: skills/architecture-governance
+keywords:
+  - architecture
+  - quality-attributes
+  - nonfunctional-requirements
+  - architecture-quantum
+  - fitness-functions
+  - iso-25010
+  - trade-offs
+  - decision-analysis
+  - mece
+  - coupling
+  - bias
+  - decision-making
+  - adr
+  - decision-record
+  - reversibility
+  - supersession
+  - technical-debt
+  - deadlines
+  - incidents
+  - refactoring
+  - decision-records
+  - connascence
+  - change-coupling
+  - deployability
+  - components
+  - modularity
+  - maven
+  - jpms
+  - versioning
+  - dependency-management
+  - monorepo
+  - frameworks
+  - spring
+  - migration
+  - upgrade
+  - portability
+  - jpa
+  - governance
+  - architecture-characteristics
+  - evolutionary-architecture
+  - objectivity
+  - testing
+  - archunit
+  - testcontainers
+  - query-budget
+  - concurrency-tests
+  - contract-tests
+  - expand-contract
+  - incremental
+  - enterprise
+  - legacy
+  - strangler
+  - anti-corruption-layer
+  - modernization
+  - characterisation-tests
+  - architecture-trade-off-analysis
+  - architecture-decision-making
+  - technical-debt-decisions
+  - architecture-coupling-and-quanta
+  - component-and-release-boundaries
+  - framework-coupling-and-independence
+  - architecture-fitness-functions
+  - architecture-testing
+  - architecture-refactoring-paths
+  - legacy-enterprise-modernization
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+  - scripts/
+dependencies: []
+suggests:
+  - java-performance
+  - java-concurrency
+  - engineering-workflow
+  - distributed-systems
+  - enterprise-application-architecture
+  - java-language
+  - java-testing-strategy
+  - database-performance
+capabilities:
+  - reads-source
+  - runs-scripts
+agentOverrides:
+  codex:
+    interface:
+      display_name: Architecture Governance
+      short_description: Compare, record, test and evolve architecture decisions

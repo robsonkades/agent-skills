@@ -1,207 +1,57 @@
 ---
 name: java-concurrency
-description: >
-  Entry point for designing or triaging concurrency inside one JVM. Classifies work by
-  lifecycle, blocking and CPU demand, state ownership, arrival shape, ordering, cancellation,
-  failure, and scarce-resource bounds, then routes to executors, virtual threads, structured
-  concurrency, futures, reactive streams, memory-model correctness, diagnostics, or testing.
-  Use before selecting a concurrency abstraction or when “more threads,” “async,” or “reactive”
-  is proposed as a performance fix. Detailed construct internals and distributed coordination
-  have separate owners.
+description: Design, test or diagnose concurrent Java code. Use for Java Memory Model, races, locks,
+  synchronization, atomics, thread safety, executor pools, ForkJoin, CompletableFuture, virtual
+  threads, structured concurrency, reactive streams, backpressure, cancellation, contention and
+  deadlocks.
 ---
 
-# Java concurrency
+# Java Concurrency and Parallelism
 
-## Purpose
+Identify the shared state, actors, invariant and owner of each task. Distinguish safety failures such as a lost update from progress failures such as starvation. Check the deployed JDK and preview settings before relying on version-sensitive APIs.
 
-Translate requirements and evidence into the concurrency model with the clearest ownership,
-lifetime, cancellation, bounds, and failure semantics. Syntax does not create capacity: every
-in-flight operation consumes CPU, memory, connections, queue slots, downstream capacity, or
-recovery budget.
+For shared state, trace a failing interleaving and the required ordering edges. For parallel work, trace admission, resource acquisition, completion, cancellation and shutdown. Check downstream capacity even if the execution model allows more concurrent tasks.
 
-This category stops at one JVM. Cross-process retries, leases, ordering, and partial failure belong
-to distributed-system skills.
+Read the guide for the current question. Follow its references only as needed. Run resource commands from the installed skill root.
 
-## Classification contract
+## Safety and diagnostics
 
-Start with the actual compiler release/toolchain, resolved framework versions, runtime image
-and preview policy. This router uses Java 21–25 as its reference range; the target project may
-be older. Neither adopting a construct nor reading a Java 25 source authorizes a JDK upgrade,
-new dependency or preview flag. Mark missing measurements as unknown and keep performance
-recommendations conditional rather than inventing a thread count.
+| Decision                                                           | Guide                                                                                         |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Classify a correctness, progress or throughput problem             | [Concurrency triage](references/triage/guide.md)                                              |
+| Document guarded state, atomicity and caller obligations           | [Thread safety](references/java-thread-safety-contracts/guide.md)                             |
+| Explain visibility, safe publication and happens-before            | [Java Memory Model](references/java-memory-model/guide.md)                                    |
+| Choose atomic operations, barriers, semaphores or latches          | [Collections and synchronizers](references/concurrent-collections-and-synchronizers/guide.md) |
+| Select memory access modes and prove ordering                      | [VarHandle](references/varhandles-and-memory-ordering/guide.md)                               |
+| Review CAS loops, progress guarantees and ABA hazards              | [Lock-free algorithms](references/lock-free-patterns/guide.md)                                |
+| Interpret monitor states and lock transitions                      | [Monitor inflation](references/lock-inflation/guide.md)                                       |
+| Investigate cache line contention between independent fields       | [False sharing](references/false-sharing-and-contended/guide.md)                              |
+| Distinguish deadlock, contention, starvation and slow dependencies | [Concurrency diagnostics](references/concurrency-diagnostics/guide.md)                        |
+| Reproduce interleavings and verify forbidden outcomes              | [Concurrency tests](references/concurrency-testing/guide.md)                                  |
 
-Reuse established requirements, ownership and matching incident/test evidence. Fill only the
-classification gaps that can change the current decision; do not repeat another specialist's
-intake. An adequate existing model can be retained. During an incident, preserve the recovery
-deadline and already authorized mitigation scope while routing unresolved causes.
+## Parallel tasks and resource limits
 
-```text
-unit of work and semantic result:
-arrival shape: request/value/stream/scheduled/background
-lifetime owner: lexical request/service/application
-CPU demand, blocking/wait mechanisms and variability:
-shared state, ordering and consistency requirements:
-scarce resources and capacity per resource:
-concurrency/admission/queue bounds and overload policy:
-deadline, cancellation propagation and cleanup:
-failure aggregation, retry/partial result policy:
-context propagation and observability identity:
-required execution thread and inline/reentrant callback constraints:
-JDK/API status and framework constraints:
-```
+| Decision                                                  | Guide                                                                  |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Design admission, rejection, shutdown and task ownership  | [Executor lifecycle](references/executors-and-task-lifecycle/guide.md) |
+| Assess splitting, joining, blocking and parallelism       | [ForkJoinPool](references/forkjoinpool-and-work-stealing/guide.md)     |
+| Compose stages, handle failures and choose executors      | [CompletableFuture](references/completablefuture-composition/guide.md) |
+| Propagate cancellation, deadlines and interruption safely | [Cancellation](references/cancellation-and-interruption/guide.md)      |
+| Tie child lifetime and failure policy to an owning scope  | [Structured concurrency](references/structured-concurrency/guide.md)   |
+| Bound in-flight work and isolate scarce resources         | [Bulkheads](references/concurrency-limiting-and-bulkheads/guide.md)    |
+| Size execution and downstream limits independently        | [Thread sizing](references/thread-sizing-and-virtual-threads/guide.md) |
 
-## Route by dominant decision
+## Virtual threads and reactive systems
 
-| Decision                                                      | Owning skill                               |
-| ------------------------------------------------------------- | ------------------------------------------ |
-| executor ownership, queue, rejection, shutdown                | `executors-and-task-lifecycle`             |
-| platform-thread sizing and virtual-thread concurrency         | `thread-sizing-and-virtual-threads`        |
-| virtual-thread scheduler, mounting/pinning                    | `virtual-threads-internals`                |
-| migrating an existing service                                 | `virtual-thread-migration`                 |
-| lexical fan-out/join/cancel/failure                           | `structured-concurrency`                   |
-| immutable dynamic context                                     | `scoped-values`                            |
-| callback/stage graph                                          | `completablefuture-composition`            |
-| CPU-decomposable work/work stealing                           | `forkjoinpool-and-work-stealing`           |
-| demand-controlled stream                                      | `reactive-backpressure`                    |
-| reactive versus thread-per-task                               | `reactive-and-virtual-thread-selection`    |
-| cancellation/interruption/cleanup                             | `cancellation-and-interruption`            |
-| admission/concurrency isolation                               | `concurrency-limiting-and-bulkheads`       |
-| caller-visible concurrent-use and compound-operation contract | `java-thread-safety-contracts`             |
-| JMM/publication/visibility/atomicity                          | `java-memory-model`                        |
-| collections/synchronizers                                     | `concurrent-collections-and-synchronizers` |
-| CAS/nonblocking algorithm                                     | `lock-free-patterns`                       |
-| deadlock/starvation/contention/dumps                          | `concurrency-diagnostics`                  |
-| correctness/stress/model tests                                | `concurrency-testing`                      |
-| quantitative queue/capacity model                             | `littles-law-and-queueing`                 |
+| Decision                                                         | Guide                                                                                    |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Compare blocking operations with readiness and completion models | [I/O models](references/blocking-and-nonblocking-io/guide.md)                            |
+| Choose an execution model for the actual workload                | [Reactive or virtual threads](references/reactive-and-virtual-thread-selection/guide.md) |
+| Check demand, buffering and overload propagation                 | [Backpressure](references/reactive-backpressure/guide.md)                                |
+| Plan a migration with compatibility and saturation checks        | [Virtual thread migration](references/virtual-thread-migration/guide.md)                 |
+| Analyze carriers, mounting and blocking for a specific JDK       | [Virtual thread internals](references/virtual-threads-internals/guide.md)                |
+| Bind and propagate context with a bounded lifetime               | [Scoped values](references/scoped-values/guide.md)                                       |
 
-## Selection principles
+## Verify the result
 
-- **Concurrency and parallelism are independent quantities.** Concurrency is overlapping work;
-  parallelism is simultaneous execution. CPU throughput can also be limited by quota, memory
-  bandwidth, locks, cache coherence, I/O completion, vectorization, or another device—not only a
-  physical core count.
-- **Classify phases, not an entire service.** One request can parse on CPU, block on a socket,
-  contend on a pool, then execute CPU work. Choose boundaries and limits per phase.
-- **Cheap waiting does not create downstream capacity.** Virtual threads can make a synchronous
-  blocking style scalable when blockers cooperate, but connections, memory, APIs and quotas remain
-  bounded.
-- **Lexical lifetime favors structured ownership**, when a supported API/framework fits. Long-lived
-  consumers, schedulers and supervisors need an explicit service lifecycle.
-- **A future is a value handle; reactive streams are a demand protocol.** Do not select either only
-  to avoid blocking syntax. Demand counts items; assess retained bytes and outstanding downstream
-  work separately before claiming that resources are bounded.
-- **State ownership precedes primitive choice.** Prefer immutable snapshots/confinement when they
-  match semantics; otherwise define atomic invariants and happens-before before locks/atomics.
-- **Execution placement is a contract.** Identify thread-affine resources and whether callbacks
-  may run inline or reenter the caller. An `Executor` need not move work to another thread, even
-  when passed to a `CompletableFuture` `Async` method. Propagating context does not transfer ownership or make a
-  thread-confined resource safe on another worker.
-- **Overload behavior is part of correctness.** Bound, reject, queue, shed, degrade, or backpressure
-  deliberately; an unbounded queue transfers the bound to latency and heap.
-  A semaphore or connection pool bounds active resource users, not the number of tasks waiting
-  to acquire it. Also bound admission/waiters, acquisition time and retained request state.
-- **Cancellation is cooperative.** Define propagation, interrupt behavior, noninterruptible calls,
-  resource cleanup, partial side effects, and what happens after the caller leaves.
-
-## Evidence before “more threads”
-
-Reuse aligned evidence first. When a missing measurement could change the decision, select the
-relevant views below; a routing question does not require every capture or a new load test:
-
-```text
-arrival/completion/error/drop rate and in-flight work
-queue depth/wait/service time per scarce resource
-CPU by cgroup/process/thread and throttling
-wall/off-CPU state and dependency/pool/lock duration
-allocation/retained memory per in-flight operation
-deadline/cancellation outcome and abandoned work
-```
-
-Low CPU plus high latency does not prove a queue, nor that adding concurrency helps. The system may
-be idle because of admission, timers, external wait, serial dependency, lost work, measurement scope,
-or traffic changes. Locate the wait and its owner. If all workers in a bounded executor wait for
-children queued to that same executor, investigate dependency starvation before changing its size;
-pass the worker stacks, queued task identities and submission/wait graph to
-`concurrency-diagnostics` and `executors-and-task-lifecycle`.
-
-## Decision tree
-
-```text
-one request/task with sequential blocking calls?
-  -> synchronous style; consider virtual threads if concurrency and blocker support justify it
-lexical fan-out whose subtasks must join/cancel together?
-  -> structured concurrency if target API status is acceptable; otherwise explicit task-group ownership
-callback-only or dependency graph of values?
-  -> CompletableFuture/stage abstraction with explicit executor and cancellation bridge
-unbounded/time-shaped stream with consumer demand?
-  -> Reactive Streams or bounded queue/channel with protocol-level backpressure
-CPU-decomposable finite computation?
-  -> bounded parallel decomposition/ForkJoin after granularity and interference analysis
-long-lived scheduled/consumer work?
-  -> managed executor/supervisor with shutdown, retry and health semantics
-```
-
-These branches can coexist at explicit boundaries. Do not hide blocking work inside an event loop or
-CPU pool; do not wrap synchronous work in futures without defining the execution resource.
-
-## Version discipline
-
-Virtual threads are final in Java 21; later JDKs change implementation details such as monitor
-pinning. Scoped values and structured concurrency have evolved through preview/incubator stages.
-In Java 25, `ScopedValue` is final while `StructuredTaskScope` is still preview; do not infer
-one API's status from the other. Scoped bindings do not make a mutable bound object immutable,
-and arbitrary executor submissions do not automatically inherit them.
-Before emitting source, verify the exact target JDK's JEP/API status, preview flags, binary/source
-compatibility, and framework/tooling support. Do not encode a moving API from memory.
-
-## Deliverable
-
-Return the dominant decision and owning specialist skill. When evidence supports selection,
-name the selected or retained model, its task owner/resource bound and a material alternative
-if one needs comparison. Otherwise give the unresolved contract or hypothesis and the smallest
-discriminating check, without inventing a model or capacity estimate. For an incident, separate
-observed waits from suspected causes. Carry known facts, constraints, recovery authority and
-remaining obligations into the handoff; continue authorized work with that owner rather than
-restarting intake. Report proposed checks separately from executed results, and do not expand
-a routing answer into implementation of every listed construct.
-If the owning skill is unavailable, retain the established classification and provide the bounded
-next check or handoff requirements; do not invent API behavior to bypass an unresolved contract.
-
-## Review checklist
-
-Apply relevant checks to the affected model and lifecycle; existing bounds and evidence may
-already satisfy them. These are contracts to assess, not a demand to add every mechanism or test.
-
-- [ ] Every task has an owner, terminal state, applicable deadline/cancel path, and cleanup.
-- [ ] Every executor/scope/subscription has bounded admission and shutdown behavior.
-- [ ] Scarce-resource bounds sit at the resource and are tested under saturation.
-- [ ] Context cannot leak tenant/security state across reused threads/tasks.
-- [ ] Blocking calls are known and do not occupy forbidden event-loop/CPU workers.
-- [ ] Shared state has a stated JMM/thread-safety contract and compound invariants.
-- [ ] Errors, partial success, retries and cancellation races preserve business semantics.
-- [ ] Queue/in-flight/active/completion/rejection/cancellation metrics use bounded cardinality.
-- [ ] Load, failure, shutdown and concurrency correctness tests cover the chosen model.
-
-## Anti-patterns
-
-| Anti-pattern                          | Failure                                  | Better approach                                    | Narrow exception                      |
-| ------------------------------------- | ---------------------------------------- | -------------------------------------------------- | ------------------------------------- |
-| “I/O-bound => virtual threads”        | blocker/protocol/resource bounds ignored | classify calls, target support, concurrency budget | controlled blocking service           |
-| Bigger pool for latency               | queues/saturation amplify                | locate wait and size/admit from capacity           | measured underutilized local executor |
-| Async means faster                    | scheduling/context/error cost added      | choose for ownership/composition semantics         | callback adaptation                   |
-| Reactive because blocking is obsolete | complexity without stream demand need    | virtual-thread/synchronous style or bounded queue  | genuine demand-driven pipeline        |
-| Pool as downstream limiter            | limiter disappears on migration          | explicit resource-local admission control          | executor is the resource itself       |
-| Fire-and-forget                       | orphan failure/work/leak                 | owned lifecycle and result policy                  | bounded best-effort telemetry         |
-
-## References
-
-- [Choosing a construct](references/choosing-a-construct.md) — read when two models fit or
-  when crossing executor, future, stream or task-group boundaries.
-- [Concurrency versus parallelism](references/concurrency-vs-parallelism.md) — read when a
-  throughput/latency claim or proposed concurrency increase needs a measurement plan.
-- [Java 25 ScopedValue](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html)
-- [Java 25 StructuredTaskScope](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/StructuredTaskScope.html)
-- [Java concurrency API](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html)
-- [JLS 25, chapter 17: Threads and locks](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html)
-- [JEP 444: Virtual Threads](https://openjdk.org/jeps/444)
-- [JEP index](https://openjdk.org/jeps/0)
+Verify the fix against the original failure and relevant adverse schedules. Include interruption, timeouts, exceptions and resource release when applicable. Report what is established by the ordering argument and what was observed in tests.

@@ -1,0 +1,154 @@
+schemaVersion: 1
+name: gof-design-patterns
+version: 1.0.3
+description: Choose, implement, compare, simplify or review Gang of Four (GoF) design patterns. Use
+  for the 23 creational, structural and behavioral patterns, lookalikes, antipatterns and modern
+  Java alternatives, including Factory Method, Builder, Adapter, Decorator, Proxy, Strategy, State,
+  Observer, Command and Visitor. For application layering and persistence use
+  enterprise-application-architecture.
+license: Apache-2.0
+authors:
+  - name: agent-skills contributors
+    url: https://github.com/robsonkades/agent-skills
+homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/gof-design-patterns
+repository:
+  type: git
+  url: https://github.com/robsonkades/agent-skills
+  directory: skills/gof-design-patterns
+keywords:
+  - design-patterns
+  - gof
+  - design
+  - trade-offs
+  - java
+  - abstraction
+  - selection
+  - decision-tree
+  - confusion
+  - classification
+  - review
+  - anti-patterns
+  - refactoring
+  - over-engineering
+  - records
+  - sealed-types
+  - spring
+  - creational
+  - factory
+  - dependency-injection
+  - builder
+  - immutability
+  - factory-method
+  - supplier
+  - clone
+  - copying
+  - singleton
+  - global-state
+  - concurrency
+  - structural
+  - adapter
+  - integration
+  - boundaries
+  - bridge
+  - composition
+  - backends
+  - composite
+  - trees
+  - recursion
+  - decorator
+  - resilience
+  - ordering
+  - facade
+  - application-service
+  - flyweight
+  - memory
+  - interning
+  - proxy
+  - lazy-loading
+  - aop
+  - behavioral
+  - chain
+  - pipeline
+  - filters
+  - command
+  - undo
+  - messaging
+  - interpreter
+  - dsl
+  - ast
+  - iterator
+  - stream
+  - spliterator
+  - mediator
+  - orchestration
+  - coordination
+  - memento
+  - snapshot
+  - observer
+  - events
+  - listeners
+  - state
+  - state-machine
+  - transitions
+  - strategy
+  - lambda
+  - template-method
+  - inheritance
+  - visitor
+  - pattern-matching
+  - sealed
+  - gof-pattern-thinking
+  - gof-pattern-selection
+  - gof-pattern-confusion
+  - gof-pattern-antipatterns
+  - gof-patterns-in-modern-java
+  - gof-abstract-factory
+  - gof-builder
+  - gof-factory-method
+  - gof-prototype
+  - gof-singleton
+  - gof-adapter
+  - gof-bridge
+  - gof-composite
+  - gof-decorator
+  - gof-facade
+  - gof-flyweight
+  - gof-proxy
+  - gof-chain-of-responsibility
+  - gof-command
+  - gof-interpreter
+  - gof-iterator
+  - gof-mediator
+  - gof-memento
+  - gof-observer
+  - gof-state
+  - gof-strategy
+  - gof-template-method
+  - gof-visitor
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+  - scripts/
+  - assets/
+dependencies: []
+suggests:
+  - jvm-platform
+  - jvm-memory-gc
+  - architecture-governance
+  - distributed-systems
+  - java-concurrency
+  - database-performance
+  - java-performance
+  - enterprise-application-architecture
+  - java-language
+  - java-testing-strategy
+  - jvm-execution
+capabilities:
+  - reads-source
+  - runs-scripts
+agentOverrides:
+  codex:
+    interface:
+      display_name: GoF Design Patterns
+      short_description: Choose, compare and verify the 23 Gang of Four patterns

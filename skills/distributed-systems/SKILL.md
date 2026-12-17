@@ -1,161 +1,115 @@
 ---
 name: distributed-systems
-description: >
-  Triage and routing entry point for cross-process Java systems. Classifies design questions
-  and production symptoms, establishes boundary and fault assumptions, then selects the
-  specialist skill for delivery, consistency, time, overload, partitioning, messaging,
-  coordination, recovery or observability. Use when the next technical owner is unclear; it
-  deliberately does not duplicate specialist guidance.
+description: Design, implement, test or diagnose distributed systems and messaging. Use for
+  microservices, service boundaries, API contracts, discovery, identity, routing, cascading
+  failures, retries, deadlines, idempotency, consistency, leader election, partitioning, caches,
+  sagas, event sourcing, Kafka, delivery semantics, ordering, DLQs and stream processing. For
+  architecture decisions and governance use architecture-governance.
 ---
 
-# Distributed Systems
+# Distributed systems and messaging
 
-## Purpose
+## Trace one operation
 
-Classify a cross-process design question or symptom when its owner is unclear. Use the available
-evidence and only the questions that separate the candidates, then hand off to the skill that
-owns the decision. An already established question can go directly to its owner.
+Identify the caller, operation identity, authoritative state, participants and
+observable outcome. Place the send, durable write, acknowledgement and retry
+points on a timeline. Mark what each participant actually knows. When diagnosing
+a live incident, start from the observed symptom, bound the impact and prefer
+reversible measures within the authorized scope.
 
-The failure this prevents is the answer given at the wrong altitude — debating retry policy for
-an operation nobody has established is idempotent, tuning a consumer whose real problem is that
-the partition key was wrong, or adding a distributed lock to a system that needed a conditional
-write. In a distributed system the expensive mistakes are made at design time and discovered at
-3am, so the routing matters more here than the depth.
+A timeout after a write can leave the caller uncertain about success. Check how
+the owner looks up the outcome and recognizes a duplicate before adding retries.
+For a message consumer, compare the durable effect with the point at which its
+offset or acknowledgement advances. A successful broker acknowledgement alone
+cannot establish that a downstream business effect occurred once.
 
-## Workflow
+Start with the guide for the unresolved decision. Use triage if the cause is
+unclear. Follow related guides only when the evidence crosses another boundary.
 
-This router has no Java language minimum. Before a specialist implementation, inspect the
-project runtime/toolchain, resolved clients/frameworks and deployed broker/store versions;
-the specialist's compatibility contract applies. Routing does not authorize upgrades.
+## Boundaries and ownership
 
-Reuse the request, repository, incident packet and prior decisions before asking for context.
-Ask only unresolved questions that change the route, evidence collection or recovery decision.
-During an incident, preserve the existing action authority and recovery deadline; do not delay
-already authorized mitigation to complete intake or a design checklist.
+| Decision                                                                         | Guide                                                                       |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Classify a symptom and identify the evidence that distinguishes competing causes | [System triage](references/triage/guide.md)                                 |
+| State which failures the system can tolerate and which assumptions it requires   | [Failure models](references/failure-models/guide.md)                        |
+| Match an observed failure sequence to likely mechanisms and checks               | [Failure catalogue](references/distributed-failure-catalogue/guide.md)      |
+| Decide whether an operation should cross a process boundary                      | [Distribution boundaries](references/distribution-boundaries/guide.md)      |
+| Compare service decomposition with keeping capabilities together                 | [Microservices](references/microservices-architecture/guide.md)             |
+| Choose the authoritative writer, readers and data replication obligations        | [Data ownership](references/service-data-ownership/guide.md)                |
+| Replace process-local assumptions that prevent replica replacement               | [Stateless services](references/stateless-service-design/guide.md)          |
+| Preserve a conversation across requests, failover and upgrades                   | [Session state](references/session-state-strategies/guide.md)               |
+| Check which local object guarantees break across a network                       | [Distributed use of GoF](references/gof-patterns-and-distribution/guide.md) |
 
-1. **Say which boundary is crossed.** Process, host, availability zone, region, or an
-   organisational boundary. The answer changes the fault model, the latency budget and who can be
-   trusted. Missing details permit a provisional route, not an unsupported guarantee.
-   When completion or write visibility is disputed, follow one operation through its acknowledgement,
-   durable business effect and consumer read path using the contract, handler and available
-   operation evidence. An earlier success does not establish every later milestone.
-2. **Record the known fault assumptions and gaps.** Use `failure-models` when choosing a
-   guarantee or when unknown outcomes are central. During an incident, do not delay a clear
-   specialist handoff until a complete fault model has been written.
-3. **Route from the table below.** If candidates compete or the symptom has no direct match,
-   use `references/triage-map.md` for a separating question. Keep the route provisional if
-   the available evidence cannot distinguish owners; do not force a familiar diagnosis.
-4. **For a design or review rather than an incident**, select relevant sections from
-   `references/design-review.md`; use their order where later decisions depend on earlier ones.
-5. **Hand off.** The specialist skill carries the workflow, the decision block and the Java.
-6. **During an incident, use the catalogue only if the owner remains unclear.** Treat names
-   from `distributed-failure-catalogue` as hypotheses requiring discriminating evidence;
-   otherwise go directly to the owner with the observed symptoms and uncertainty.
+## Service communication and rollout
 
-## The routing table
+| Decision                                                                  | Guide                                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Define operation semantics, errors and compatibility for callers          | [RPC and API contracts](references/rpc-and-api-contracts/guide.md)                   |
+| Choose what belongs at the edge or in a client-specific backend           | [Gateways and BFFs](references/api-gateway-and-bff/guide.md)                         |
+| Resolve endpoints under membership changes, stale data and outages        | [Service discovery](references/service-discovery/guide.md)                           |
+| Distribute work among eligible replicas without amplifying imbalance      | [Load balancing](references/load-balancing-and-routing/guide.md)                     |
+| Verify the calling workload, delegated authority and trust boundary       | [Service identity](references/service-identity-and-trust/guide.md)                   |
+| Compare synchronous composition with a maintained read model              | [Cross-service queries](references/cross-service-query-design/guide.md)              |
+| Bound fan-out and define how late or missing replies affect the result    | [Scatter-gather](references/scatter-gather/guide.md)                                 |
+| Determine when a distributed round is complete and what can be combined   | [Aggregation and barriers](references/distributed-aggregation-and-barriers/guide.md) |
+| Roll out a change across mixed versions and decide when to stop or revert | [Progressive delivery](references/progressive-service-delivery/guide.md)             |
 
-| Question or symptom                                     | Owning skill                            |
-| ------------------------------------------------------- | --------------------------------------- |
-| Which faults do we tolerate? What does a timeout mean?  | `failure-models`                        |
-| Will duplicates arrive, and where do they come from?    | `delivery-semantics`                    |
-| Is this operation safe to apply twice?                  | `idempotency`                           |
-| What may a reader observe after a write?                | `consistency-models`                    |
-| How long may this call take, and who cancels it?        | `timeouts-and-deadlines`                |
-| Should this failure be retried, and how many times?     | `retries-and-backoff`                   |
-| What do we promise callers, and how does it change?     | `rpc-and-api-contracts`                 |
-| Wire schemas for event/CDC rollout and replay?          | `schema-evolution-and-compatibility`    |
-| Probes, graceful shutdown, 502s during a deploy         | `kubernetes-service-lifecycle`          |
-| Add a capability to a container I cannot modify         | `sidecar-pattern`                       |
-| Mediate outbound calls, split traffic, route by shard   | `ambassador-pattern`                    |
-| Normalise the logs, metrics or health a service emits   | `adapter-sidecar-pattern`               |
-| Can this service be replicated at all?                  | `stateless-service-design`              |
-| How does a request reach a replica?                     | `load-balancing-and-routing`            |
-| Too much traffic, or more than we can serve             | `rate-limiting-and-load-shedding`       |
-| One dependency exhausts a JVM's shared capacity         | `concurrency-limiting-and-bulkheads`    |
-| Should this data be split across owners?                | `sharding-and-partitioning`             |
-| Which key belongs to which node?                        | `consistent-hashing`                    |
-| One shard is hot while the rest are idle                | `hot-partitions-and-rebalancing`        |
-| Sharding or replicating a cache                         | `cache-sharding-and-replication`        |
-| One request must fan out to many workers                | `scatter-gather`                        |
-| Publish facts, or call the service directly?            | `event-driven-architecture`             |
-| Is a process boundary justified at all?                 | `distribution-boundaries`               |
-| Should state be cached, and who owns freshness?         | `caching-strategies`                    |
-| Persist current state or an event history?              | `event-sourcing`                        |
-| Where should session state live?                        | `session-state-strategies`              |
-| Does order matter, and over what scope?                 | `message-ordering-and-partitioning`     |
-| Distribute work to a pool of interchangeable workers    | `task-queues-and-competing-consumers`   |
-| A message that can never succeed                        | `poison-messages-and-dlq`               |
-| CDC snapshots, source offsets, WAL/binlog retention     | `change-data-capture-operations`        |
-| Plain Kafka consumer offsets, rebalances, lag           | `kafka-consumers-in-java`               |
-| Kafka Streams/Flink checkpoints, state, backpressure    | `stream-processing-runtime-performance` |
-| Compose pipeline stages — filter, split, shard, merge   | `streaming-pipeline-topologies`         |
-| Atomicity or recovery across transactional owners       | `distributed-transactions-and-sagas`    |
-| Combine results computed across many workers            | `distributed-aggregation-and-barriers`  |
-| Agreement, quorum sizing, etcd or ZooKeeper             | `consensus-and-quorums`                 |
-| Only one process may do this at a time                  | `distributed-locks-and-leases`          |
-| One instance must own a role — the job ran N times      | `leader-election`                       |
-| What should this service log?                           | `structured-logging`                    |
-| What should it measure, and what must not be a label?   | `metrics-and-cardinality`               |
-| What deserves a span, and how do async hops link?       | `distributed-tracing-design`            |
-| What should wake someone at 3am?                        | `slo-and-alerting`                      |
-| Authentication, authorization or tenant isolation       | `java-application-security-basics`      |
-| RPO/RTO, restore and correlated failure domains         | `failure-models`                        |
-| Error rate and latency climbing across several services | `cascading-failures`                    |
-| Stop calling a dependency that is failing               | `circuit-breakers`                      |
-| Name this symptom — is it a known pattern?              | `distributed-failure-catalogue`         |
-| Prove it still works when the network or a node fails   | `distributed-systems-testing`           |
+## Overload and recovery
 
-For relational schema rollout, `database-performance` routes engine-specific DDL mechanics.
-Compatibility across application/rollback versions, backfill and cutover also needs the project's
-migration conventions and tests. The wire-schema owner applies separately when serialized event
-or CDC contracts change; it does not establish the relational rollout contract.
+| Decision                                                                       | Guide                                                                         |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Allocate the end-to-end budget and account for work after cancellation         | [Timeouts and deadlines](references/timeouts-and-deadlines/guide.md)          |
+| Choose the retry owner, attempt budget and delay policy                        | [Retries and backoff](references/retries-and-backoff/guide.md)                |
+| Handle ambiguous completion and duplicate operations without repeating effects | [Idempotency](references/idempotency/guide.md)                                |
+| Define failure signals, opening conditions and recovery probes                 | [Circuit breakers](references/circuit-breakers/guide.md)                      |
+| Decide which work to admit, defer or reject under pressure                     | [Admission and shedding](references/rate-limiting-and-load-shedding/guide.md) |
+| Trace overload propagation and interrupt a feedback loop                       | [Cascading failures](references/cascading-failures/guide.md)                  |
+| Reproduce faults and assert invariants and eventual recovery                   | [Distributed tests](references/distributed-systems-testing/guide.md)          |
 
-## Rules
+## Consistency, coordination and data placement
 
-- Route the **decision**, not the technology. "We are adding Kafka" is not a question; "these two
-  services must not be deployed together" and "this work must survive a consumer restart" are,
-  and they route differently.
-- Before enabling retries, establish repeat-safety or evidence that the previous attempt
-  could not have applied. Unknown repeat-safety means duplication risk; route the missing
-  contract to `idempotency`/`failure-models` without asserting corruption already occurred.
-- **Three questions are asked at the wrong altitude more than any others.** "Should we shard?" is
-  usually "should we cache or add a replica?" (`sharding-and-partitioning` says so). "We need a
-  distributed lock" is often a conditional write or a partitioned owner
-  (`distributed-locks-and-leases`). "We need exactly-once" must name the observable effect and
-  boundary: it may reduce to at-least-once plus deduplication, or to one transaction containing
-  progress and effect (`delivery-semantics`, `idempotency`).
-- Never accept "ordered", "exactly-once", "consistent" or "guaranteed" without a named scope. If
-  the scope cannot be named, the claim is not yet a design.
-- During an incident, route from evidence without requiring a catalogue detour. More replicas, longer
-  timeouts or more retries can deepen a cascade under specific saturation/recovery conditions;
-  require evidence and a rollback trigger before changing them.
-- Once the owning skill is known and available, use it rather than repeating this intake.
-  If it is unavailable, report that limitation, retain the provisional owner and perform only
-  authorized evidence gathering supported here. Return the next discriminating check and the
-  unresolved specialist decision; do not invent a protocol, guarantee or installation requirement.
-- Two neighbouring families own what this one does not: JVM latency, GC, allocation and profiling
-  are `java-performance` and the skills below it; in-process concurrency mechanics — executors,
-  cancellation, structured concurrency, bulkheads — belong to the Java concurrency family, and a
-  distributed skill that needs them names the owner rather than restating it.
-- Keep in-process and cross-process semantics separate: a Java `synchronized` block cannot
-  order another JVM, cancellation of a `CompletableFuture` need not cancel remote work, and
-  virtual threads increase local concurrency capacity but do not create distributed
-  backpressure.
+| Decision                                                                    | Guide                                                                            |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Define what a reader must observe after writes or failover                  | [Consistency models](references/consistency-models/guide.md)                     |
+| Reason about agreement, membership and progress under partitions            | [Consensus and quorums](references/consensus-and-quorums/guide.md)               |
+| Determine who may lead and how a stale leader loses authority               | [Leader election](references/leader-election/guide.md)                           |
+| Protect a resource when a lease expires or an old holder resumes            | [Locks and leases](references/distributed-locks-and-leases/guide.md)             |
+| Choose atomic commit or explicit steps with compensation and reconciliation | [Transactions and sagas](references/distributed-transactions-and-sagas/guide.md) |
+| Choose a partition key and account for cross-partition operations           | [Sharding and partitioning](references/sharding-and-partitioning/guide.md)       |
+| Limit key movement when membership changes                                  | [Consistent hashing](references/consistent-hashing/guide.md)                     |
+| Distinguish a hot key from placement skew and move load safely              | [Hot partitions](references/hot-partitions-and-rebalancing/guide.md)             |
+| Define freshness, invalidation and protection of the origin                 | [Caching strategies](references/caching-strategies/guide.md)                     |
+| Decide where cached data lives and what node loss costs                     | [Cache topology](references/cache-sharding-and-replication/guide.md)             |
 
-Return the primary owner, the separating evidence, any conditional secondary owner, and the
-next concrete question/check. Carry the boundary, effect, timestamps/IDs and unknowns into the
-handoff, including prior checks and their limits so intake is not repeated. Naming a skill is
-not evidence that the cause has been established. If existing behavior already meets the goal,
-state the evidence for no change and what would reopen that decision.
+## Messaging and streams
 
-## References
+| Decision                                                             | Guide                                                                           |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Choose events, commands and publication boundaries                   | [Event-driven architecture](references/event-driven-architecture/guide.md)      |
+| Rebuild authoritative state from history and evolve the event stream | [Event sourcing](references/event-sourcing/guide.md)                            |
+| Locate acknowledgement, commit and replay boundaries                 | [Delivery semantics](references/delivery-semantics/guide.md)                    |
+| Specify the scope of ordering and its behavior during replay         | [Message ordering](references/message-ordering-and-partitioning/guide.md)       |
+| Check old and new readers and writers during schema changes          | [Schema evolution](references/schema-evolution-and-compatibility/guide.md)      |
+| Distribute jobs and recover abandoned work                           | [Task queues](references/task-queues-and-competing-consumers/guide.md)          |
+| Quarantine bad messages and define safe redrive                      | [Poison messages and DLQ](references/poison-messages-and-dlq/guide.md)          |
+| Coordinate polling, processing, offsets and rebalances in Java       | [Kafka consumers](references/kafka-consumers-in-java/guide.md)                  |
+| Choose stages, keys, windows and state placement                     | [Stream topologies](references/streaming-pipeline-topologies/guide.md)          |
+| Diagnose lag, skew, checkpoint delays and resource bottlenecks       | [Stream performance](references/stream-processing-runtime-performance/guide.md) |
 
-- [Google SRE: Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)
-- [Amazon Builders' Library: Timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+## Verify the guarantee
 
-- [Triage map](references/triage-map.md) — the separating question for each pair of symptoms that
-  routes to different owners, and the cheapest evidence that resolves it. Read when candidates
-  compete or a symptom, such as growing retained work, needs classification before routing.
-- [Design review](references/design-review.md) — the questions to ask of a distributed design, in
-  the order that makes each answerable, each routed to its owning skill. Read when reviewing or
-  designing a component rather than diagnosing one.
+For a design, specify the invariant, the failure assumptions and the observable
+recovery condition. For an implementation or diagnosis, reproduce the relevant
+fault in a disposable environment when feasible. Check the effect at the owning
+resource and the result seen by the caller. Cover a delayed or duplicate operation,
+a restart or a partial failure according to the contract. Keep live fault injection
+outside routine validation.
+
+Use the existing toolchain and runtime settings. The [discovery example](references/service-discovery/java-snapshot-resolver.md)
+exercises membership snapshots locally. A standalone example cannot validate a
+deployed cluster. Report the evidence collected, the assumptions still untested
+and the next observation that would distinguish the remaining explanations.
+
+Use `architecture-governance` for a decision record or an enforceable architecture
+rule and `spring-boot` for framework wiring when relevant. If an external guide is
+unavailable, retain the local checks and identify the missing evidence.

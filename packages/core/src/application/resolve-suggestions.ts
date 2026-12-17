@@ -90,16 +90,6 @@ export async function resolveSuggestions(
       ...(suggestedBy.has(skill.name)
         ? { suggestedBy: [...suggestedBy.get(skill.name)!].sort() }
         : {}),
-      // Derive ownership from the complete graph: a later constraint can refer to an
-      // already selected version without causing the resolver to choose it again.
-      requiredBy: resolved.order
-        .filter((owner) =>
-          [...owner.manifest.dependencies, ...owner.manifest.optionalDependencies].some(
-            (dependency) => dependency.name === skill.name,
-          ),
-        )
-        .map((owner) => `${owner.name}@${owner.version}`)
-        .sort(),
     })),
   };
 }

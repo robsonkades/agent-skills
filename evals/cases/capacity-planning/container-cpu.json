@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "HPA-CONTAINER-01",
+  "skill": "java-performance",
+  "classification": "regression",
+  "request": "fixtures/capacity-planning/container-request.md",
+  "fixtures": [
+    {
+      "source": "fixtures/capacity-planning/output-contract.md",
+      "target": "workspace/output-contract.md"
+    }
+  ],
+  "grading": "grading/capacity-planning/container-cpu.json",
+  "requirements": {
+    "tools": ["read actor inputs", "write assessment artifacts"],
+    "toolchain": ["Kubernetes 1.30 semantics; no live cluster required"],
+    "network": "none",
+    "maxDurationMs": 120000,
+    "maxTurns": 8,
+    "maxTokens": null
+  },
+  "provenance": {
+    "kind": "historical-request",
+    "source": ".tmp/catalog-review-2026-10-27/execution-ledger.json: request 202, capacity-planning",
+    "sourceSha256": "sha256:57af84951d634f52d07844740d5d3b8b13de17012878936e0e7ac6563b092bdd",
+    "adaptation": "Request text retained with normalized line endings; a separate structured-output contract was added. Prior answers, grades and claimed results were not imported. This is a known regression case, not a holdout."
+  }
+}

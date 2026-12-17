@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-skills.local/evals/runtime/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "image", "agent", "purpose", "client", "model", "command"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "image": { "$ref": "../common/v1#/definitions/digest" },
+    "agent": { "$ref": "../common/v1#/definitions/id" },
+    "purpose": { "enum": ["calibration", "offline-client", "native-qualification"] },
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "versionCommand"],
+      "properties": {
+        "name": { "$ref": "../common/v1#/definitions/text" },
+        "version": { "$ref": "../common/v1#/definitions/text" },
+        "versionCommand": { "$ref": "#/definitions/command" }
+      }
+    },
+    "model": { "anyOf": [{ "$ref": "../common/v1#/definitions/text" }, { "type": "null" }] },
+    "command": { "$ref": "#/definitions/command" },
+    "nativeBridge": { "const": true },
+    "seccompProfile": { "const": "nested-userns-v1" },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format"],
+      "properties": { "format": { "$ref": "../common/v1#/definitions/text" } }
+    }
+  },
+  "definitions": {
+    "command": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": { "type": "string", "maxLength": 16384, "pattern": "^[^\\u0000]*$" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "purpose": { "const": "offline-client" } } },
+      "then": { "properties": { "model": { "$ref": "../common/v1#/definitions/text" } } },
+      "else": { "properties": { "model": { "type": "null" } } }
+    },
+    {
+      "if": { "properties": { "purpose": { "const": "calibration" } } },
+      "then": { "not": { "required": ["telemetry"] } }
+    },
+    {
+      "if": { "properties": { "purpose": { "const": "native-qualification" } } },
+      "then": { "required": ["nativeBridge", "telemetry"] }
+    }
+  ],
+  "dependencies": { "nativeBridge": ["telemetry"] }
+}

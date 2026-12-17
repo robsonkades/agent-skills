@@ -252,7 +252,7 @@ export interface ValidateDirectoryResult extends ValidationReport {
 
 /** Loads a package from disk and validates it. The `validate` command in one call. */
 export async function validateDirectory(
-  ctx: ApplicationContext,
+  ctx: Pick<ApplicationContext, 'fs' | 'agents'>,
   directory: string,
   options: ValidatePackageOptions = {},
 ): Promise<ValidateDirectoryResult> {
