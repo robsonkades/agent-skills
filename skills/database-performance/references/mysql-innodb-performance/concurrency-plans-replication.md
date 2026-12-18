@@ -38,10 +38,16 @@ history-list length, purge progress and the application transaction boundary.
 
 ## Plans and optimizer evidence
 
-Use `EXPLAIN ANALYZE` for actual rows/loops/time and `EXPLAIN` for non-executing inspection. Compare
-estimates to actuals, rows examined to rows sent, key parts used, materialization, temp tables, and
-sort. Internal optimizer cost is not elapsed time. Use optimizer trace only when the rejected-plan
-reason is needed and ensure trace memory truncation did not hide evidence.
+Use `EXPLAIN` for estimates. Even plain `EXPLAIN SELECT` can modify data in
+[MySQL 8.4](https://dev.mysql.com/doc/refman/8.4/en/derived-tables.html) when the outer query
+reads a table and a subquery calls a stored function that writes. Inspect the query and routines
+before submitting it. If effects are uncertain, reuse a captured plan or use an authorized,
+isolated replica of the workload with external effects contained.
+
+Use `EXPLAIN ANALYZE` for actual rows, loops and timing. Compare estimates to actuals, rows
+examined to rows sent, key parts used, materialization, temp tables and sorting. Optimizer cost
+uses model units. Use optimizer trace only when the rejected-plan reason is needed and check
+for trace truncation.
 
 EXPLAIN ANALYZE actually executes supported statements. Inspect the exact statement, including
 locking reads, functions and supported DML, and use an appropriately scoped environment and budget.

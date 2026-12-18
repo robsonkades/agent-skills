@@ -329,41 +329,49 @@ never run in a test is a 500 with extra steps.
 @Test
 @Timeout(10)
 void scopeCancelsSiblingsAndReturnsPromptly() {
-    AtomicBoolean siblingStopped = new AtomicBoolean();
+    AtomicBoolean siblingInterrupted = new AtomicBoolean();
     CountDownLatch siblingEntered = new CountDownLatch(1);
-    CountDownLatch release = new CountDownLatch(1);
+    Semaphore permit = new Semaphore(1);
     IllegalStateException expectedFailure = new IllegalStateException("boom");
     long start = System.nanoTime();
 
     var failure = assertThrows(StructuredTaskScope.FailedException.class, () -> {
         try (var scope = StructuredTaskScope.open()) {
             scope.fork(() -> {
-                siblingEntered.countDown();
-                try { release.await(); }
-                catch (InterruptedException e) { siblingStopped.set(true); throw e; }
-                return null;
+                if (!permit.tryAcquire()) throw new AssertionError("fixture permit missing");
+                try {
+                    siblingEntered.countDown();
+                    new CountDownLatch(1).await(4, SECONDS); // only interruption should end this wait
+                    throw new AssertionError("sibling was not interrupted");
+                } catch (InterruptedException e) {
+                    siblingInterrupted.set(true);
+                    throw e;
+                } finally {
+                    permit.release();
+                }
             });
             scope.fork(() -> {
                 if (!siblingEntered.await(2, SECONDS)) throw new AssertionError("sibling absent");
                 throw expectedFailure;
             });
             scope.join();
-        } finally {
-            release.countDown();
         }
     });
 
     assertSame(expectedFailure, failure.getCause());
-    assertTrue(siblingStopped.get());
+    assertTrue(siblingInterrupted.get());
+    assertEquals(1, permit.availablePermits());
     assertTrue(System.nanoTime() - start < TimeUnit.SECONDS.toNanos(5));
 }
 ```
 
-The sibling-entry handshake prevents failure cancelling the scope before that sibling starts.
-Checking the cause ensures an unintended fixture or sibling failure cannot satisfy the oracle.
-The elapsed assertion only runs after `close()` returns; it cannot rescue a hang in close.
-This example's latch wait is interruptible. Test an uninterruptible provider in a forked
-process with an external deadline and an independent abort path.
+The failing task waits until its sibling holds the permit. Only interruption can satisfy
+the sibling assertion. Its private latch has no signaler and times out independently of
+the owner, because teardown after `close()` cannot unblock a child that `close()` is waiting for.
+Check the permit after close, including the double-release case. Replace `throw expectedFailure`
+with a setup `AssertionError` as a negative control. The cause check must fail even if the sibling
+was interrupted. Elapsed time covers this run only. Test an uninterruptible provider in a
+forked process with an external deadline and an independent abort path.
 
 Requires JDK 25 `javac --enable-preview --release 25` and `java --enable-preview`.
 

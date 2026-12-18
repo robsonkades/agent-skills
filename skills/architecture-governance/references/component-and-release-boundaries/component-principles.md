@@ -106,15 +106,18 @@ relationship and supported tool versions. Adding an application interface cannot
 build-only edge. Removing a real dependency declaration just to make the graph acyclic can hide
 required compilation or runtime inputs; validate the resulting build and consumer behavior.
 
-The current source/build dependency graph between components must be a directed acyclic graph for
-Maven or JPMS to build it. Release-time dependencies across separately published versions are a
-different graph and may temporarily point both ways, though that makes coordinated breaking change
-expensive.
+JPMS rejects a cycle in explicit module `requires` directives. In Maven, inspect which edge
+closes the cycle. Maven 3.9.15's [ProjectSorter](https://github.com/apache/maven/blob/maven-3.9.15/maven-core/src/main/java/org/apache/maven/project/ProjectSorter.java#L103-L171)
+rejects a cycle closed by a project dependency. When a plugin, plugin dependency or build
+extension would close one, the [sorter can skip that ordering edge](https://github.com/apache/maven/blob/maven-3.9.15/maven-core/src/main/java/org/apache/maven/project/ProjectSorter.java#L210-L237).
+For example, after A depends on B, sorting can succeed even if B declares A as a plugin.
+Processing the plugin edge first can change the result. Check the project's Maven version
+and exercise the phase that resolves and runs the plugin in an isolated build. Passing
+`validate` alone cannot establish that the plugin is available when needed.
 
-Maven refuses a reactor cycle outright. With previously published versions, A can sometimes release
-against old B and vice versa, so “no release order exists” is too strong; the failure appears when a
-change requires both new contracts at once. That is evidence to invert an edge, introduce a stable
-protocol, or acknowledge one release unit.
+Across separately published versions, A can sometimes release against old B and vice versa.
+A change requiring both new contracts at once can still force coordination. Consider
+inverting an edge, introducing a stable protocol or acknowledging one release unit.
 
 Three mechanical ways, in the order to consider them.
 
@@ -239,7 +242,7 @@ abstract and stable. Both sit on the line, and neither got there by measuring.
 | Component boundary | a module with its own artifactId                                  | `module-info.java`                                                                                          |
 | What is public     | Java access rules still apply; Maven itself adds no encapsulation | readability plus exports and Java access rules; opens controls reflective access                            |
 | Release unit       | the published artifact + version                                  | version metadata can be recorded; selecting compatible artifact versions remains a build/deployment concern |
-| Cycle prevention   | enforced: reactor rejects cycles                                  | enforced: `requires` cycles rejected                                                                        |
+| Cycle prevention   | reactor rejects cycles of direct project dependencies             | enforced: `requires` cycles rejected                                                                        |
 | Consumer pins to   | a version                                                         | nothing — version is the build's job                                                                        |
 
 JPMS enforces module access rules; Maven resolves and publishes artifacts but does not
@@ -247,9 +250,8 @@ enforce independent release policy. A JPMS module can be independently published
 versioned, or remain internal. Its descriptor alone establishes neither consumer ownership
 nor compatibility support. Check reflection and service loading when introducing it.
 
-Enforce the acyclic rule mechanically. The reactor already rejects module cycles; add an
-ArchUnit rule for package cycles inside a module so they are caught before an extraction turns
-them into module cycles:
+Reactor ordering cannot detect package cycles inside one module. Where the architecture
+forbids them, check those dependencies before extracting separate modules.
 
 Partial test snippet, requiring the project's compatible ArchUnit/JUnit dependencies and
 imports. The wildcard groups direct subpackages; confirm all intended packages were

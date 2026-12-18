@@ -134,7 +134,7 @@ Investigate Java performance, slow requests, saturation or regressions. Use for 
 
 ### D. Java Concurrency and Parallelism
 
-#### `java-concurrency` — v2.0.0
+#### `java-concurrency` — v2.1.0
 
 Design, test or diagnose concurrent Java code. Use for Java Memory Model, races, locks, synchronization, atomics, thread safety, executor pools, ForkJoin, CompletableFuture, virtual threads, structured concurrency, reactive streams, backpressure, cancellation, contention and deadlocks. See the [entrypoint](skills/java-concurrency/SKILL.md) and [migration map](docs/java-concurrency.md).
 
@@ -150,7 +150,7 @@ Investigate Java services on Linux, containers and Kubernetes. Use for cgroup li
 
 ### F. Distributed Systems and Messaging
 
-#### `distributed-systems` — v2.0.2
+#### `distributed-systems` — v2.1.0
 
 [Distributed systems](skills/distributed-systems/SKILL.md) covers service boundaries,
 communication, recovery, consistency, data placement and messaging. See the
@@ -180,7 +180,7 @@ alternatives, selection, lookalikes, antipatterns and modern Java. See the
 
 ### I. Enterprise Application Architecture
 
-#### `enterprise-application-architecture` — v2.0.3
+#### `enterprise-application-architecture` — v2.1.0
 
 [Enterprise application architecture](skills/enterprise-application-architecture/SKILL.md)
 covers application boundaries, business logic, persistence, transactions, views
@@ -190,7 +190,7 @@ and remote contracts. See the [21 guides and migration](docs/enterprise-applicat
 
 ### J. Architecture Governance and Evolution
 
-#### `architecture-governance` — v1.0.2
+#### `architecture-governance` — v1.1.0
 
 [Architecture governance](skills/architecture-governance/SKILL.md) covers quality
 scenarios, decision records, enforceable checks and incremental evolution. See the
@@ -208,7 +208,7 @@ Choose test boundaries, design cases and doubles, apply TDD, characterize legacy
 
 ### L. Engineering Process and Delivery
 
-#### `engineering-workflow` — v1.0.1
+#### `engineering-workflow` — v1.1.0
 
 Define, plan, implement, debug, review and communicate a change. Maintain engineering skills. See the [entrypoint](skills/engineering-workflow/SKILL.md) and [migration map](docs/engineering-workflow.md).
 
@@ -216,7 +216,7 @@ Define, plan, implement, debug, review and communicate a change. Maintain engine
 
 ### M. Databases and Performance
 
-#### `database-performance` — v2.0.1
+#### `database-performance` — v2.1.0
 
 Locate bottlenecks in SQL, indexes, ORM access and connection pools. Plan data loads and migrations. See the [entrypoint](skills/database-performance/SKILL.md) and [migration map](docs/database-performance.md).
 
@@ -296,7 +296,7 @@ Select a package and open the guide for the specific decision.
 | "It is degrading now. What do I capture before a restart?"  | `java-performance` (Incident evidence)        | Owns the order and the budget, not the tools                                                                   |
 | "Add asynchronous processing to order dispatch."            | `engineering-workflow`                        | Classifies the depth first; the transport is a decision, not a default                                         |
 | "The project uses Kafka, so this feature will too, right?"  | `engineering-workflow`                        | `PROJECT_EXISTING` does not promote itself to a requirement                                                    |
-| "Where did we get to on this feature? Someone else started" | `engineering-workflow`                        | The dossier is the resumption point; the conversation is not                                                   |
+| "Where did we get to on this feature? Someone else started" | `engineering-workflow`                        | Check the recorded status against current acceptance criteria and evidence before reporting progress           |
 
 **31 of 33 now have a single unambiguous owner** — the four unowned rows were the gaps this audit found, and all four have been built; the last three rows arrived with the feature
 engineering suite. The two overlaps are identified in the table above.

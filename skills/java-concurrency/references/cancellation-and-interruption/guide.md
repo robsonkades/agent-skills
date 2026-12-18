@@ -28,11 +28,11 @@ own lifetime. Preserve an adequate existing cancellation mechanism. Ask only whe
 ownership, effect or latency requirement would change the decision; label assumptions while
 continuing independent work. A diagnosis or findings-only review does not authorize a rewrite.
 
-For timeout selection, pass the caller budget, phase bounds and residual-work evidence to
-`distributed-systems` (Timeouts and deadlines); for scope API changes, pass target JDK, ownership and failure policy to
-[Structured concurrency](../structured-concurrency/guide.md). Expect a budget policy or version-compatible scope design respectively.
-If either skill is unavailable, use the project's existing policy and version-matched API
-documentation; leave unresolved policy conditional rather than inventing it.
+For scope API changes, use the target JDK, ownership and failure policy with the local
+[Structured concurrency guide](../structured-concurrency/guide.md). For timeout selection,
+use the caller budget, phase bounds and residual-work evidence with the optional
+`distributed-systems` skill (Timeouts and deadlines). If unavailable, apply established
+project policy and version-matched API documentation. Keep unresolved limits conditional.
 
 ## Cancellation contract
 

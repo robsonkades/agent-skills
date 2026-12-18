@@ -32,8 +32,9 @@ driver. Keep the classification provisional and start independent analysis while
 
 ## Classify persistence separately
 
-- **Inline** — work completes in one session/owner and a cold reader does not need intermediate state.
-- **Dossier** — work crosses sessions or owners, or depth is Standard/Deep.
+- **Inline** — Light work with one owner, one session and no need for a durable record.
+- **Dossier** — all Standard or Deep work, and any Light work that crosses sessions or owners
+  or needs durable state, such as a required change record even for a same-day fix.
 
 A Light feature handed to another person is Light/Dossier. A Deep feature completed in one session is
 Deep/Dossier. Persistence changes where state lives, not how risky the feature is.

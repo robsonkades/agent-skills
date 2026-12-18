@@ -20,6 +20,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.Test;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,12 +31,11 @@ class ArchitectureTest {
                 .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
                 .importPackages("com.acme");
 
-        assertTrue(production.stream().anyMatch(c ->
-                c.getPackageName().equals("com.acme.domain")
-                || c.getPackageName().startsWith("com.acme.domain.")),
+        var domain = resideInAPackage("..domain..");
+        assertTrue(production.stream().anyMatch(domain),
                 "No domain classes imported; check package roots and build outputs");
 
-        noClasses().that().resideInAPackage("..domain..")
+        noClasses().that(domain)
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "..persistence..", "org.springframework..",
                         "jakarta.persistence..", "jakarta.servlet..")
@@ -45,10 +45,15 @@ class ArchitectureTest {
 }
 ```
 
-Validate it with a production domain class that depends on a persistence class: expect the
-dependency rule, not compilation, to fail. Restore the dependency and expect a pass. Also
-exercise a wrong import root so the explicit selection guard fails. Do not globally disable
-empty-selection protection.
+Use one selection predicate for both the guard and the dependency rule. Here the policy
+covers a `domain` package segment anywhere under `com.acme`. If it covers only
+`com.acme.domain` and its children, narrow the predicate to `com.acme.domain..`.
+
+Test a nested-only layout such as `com.acme.orders.domain.Order`. A permitted field should
+pass. A field of type `com.acme.persistence.OrderStore` should compile and fail the
+dependency assertion. Restore the permitted field and expect a pass. With only
+`com.acme.domains` or a wrong import root, expect the selection guard to fail. Keep
+empty-selection protection enabled.
 
 This is a selective package ban, not proof of independence from all infrastructure. A domain
 field of type `java.sql.Connection` passes this rule because JDBC is outside the listed patterns.

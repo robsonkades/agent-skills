@@ -85,7 +85,9 @@ Example for evaluation on **2026-09-05**; dates and targets are illustrative, no
 Every entry requires a nonblank characteristic and owner, a real review date on or after the
 evaluation date, and a recognized mode. T/C require nonblank metric, threshold, site and
 consequence. M requires metric, criterion, cadence, lastVerdict and consequence. none requires
-a nonblank risk. Required text fields must be strings, not arrays, objects or whitespace.
+a nonblank risk. Required text fields must be strings. Whitespace, controls, formatting,
+unpaired surrogates and default-ignorable characters alone count as blank. Text in any
+language may include formatting. A nonblank name alone cannot establish accountability.
 
 Review dates are inclusive UTC calendar dates. M lastVerdict must be real and no later than
 today. Supported cadence limits are elapsed days, deliberately including grace; these are
@@ -114,10 +116,11 @@ date is not proof that the current candidate was evaluated.
 
 ## Run and interpret the checker
 
-Run these commands from the installed skill root.
-
-Use the repository's supported Node.js baseline (22.18.0 or later); the checker and tests use
-built-ins only and do not require a Java toolchain.
+Run from the installed skill root with Node.js 22.18.0 or later and built-ins only.
+Use the authorized register's absolute path if it lives elsewhere. Supply a regular
+UTF-8 JSON file with unique keys. The checker loads it into memory and uses
+`JSON.parse`, which keeps the last value of a repeated key. Resolve any ambiguous
+duplicates at the source before relying on the result.
 
 ```text
 node scripts/check-governance-register.mjs path/to/register.json
@@ -125,19 +128,22 @@ node scripts/check-governance-register.mjs path/to/register.json --today=2026-09
 node --test scripts/check-governance-register.test.mjs
 ```
 
-The override makes tests reproducible; scheduled operational checks should use actual current UTC
-time. Run on register edits as well as on a schedule, since records change and dates expire.
+Use the override for repeatable examples. Operational checks need current UTC time
+on register edits and on a schedule, since records change and dates expire.
 
 Exit 0 means the specified metadata checks passed. It does not mean the controls executed,
 the metric covers the characteristic, or an owner accepted risk. Exit 1 reports invalid/stale
-entries (including an empty register); exit 2 reports invalid arguments, unreadable/invalid JSON
-or a root without an entries array. No command writes to the register. Diagnostics escape
-input-derived terminal, direction and line controls so names, paths or parser errors cannot
-rewrite the displayed report; this does not change the stored values or validation policy.
+entries (including an empty register). Both report on stdout. Exit 2 reports invalid arguments,
+unreadable input, invalid UTF-8 or JSON, or a missing entries array on stderr. Fix the input
+and rerun. If execution is unavailable, report the gap and review the fields manually.
+No command writes to the register. Diagnostics escape terminal, direction and line controls
+and omit parser excerpts. They can still include paths, characteristic names, invalid modes
+and cadences. Redact sensitive values before sharing reports.
 
-The accompanying node:test cases exercise the checker and this example. They are explicitly
-invoked by the command above; the repository's package test glob does not discover them.
-They do not evaluate the skill's effect on an agent.
+The accompanying `node:test` cases exercise the checker and this example. The repository's
+`npm test` and `npm run test:only` include them through `skills/*/scripts/*.test.mjs`.
+Use the focused command above when checking the installed helper. These tests establish
+only the exercised checker behavior.
 
 ## Review and exceptions
 

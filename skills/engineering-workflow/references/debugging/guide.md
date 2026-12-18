@@ -43,7 +43,7 @@ grant permission or expand the task.
    users. Record remaining contradictions and uncertainty instead of forcing one cause to explain
    unrelated failures.
 7. **When repair is in scope, verify it against the original fault.** Turn the reproduction
-   into regression coverage when it earns lasting value (tdd); confirm it detects the original
+   into regression coverage when it earns lasting value. Confirm it detects the original
    failure before accepting the corrected result. Reuse existing adequate tests. A race may need
    controlled scheduling or integration coverage. Record intermittent outcomes and relevant
    unaffected cases; do not make extra changes merely to finish a diagnosis-only task.
@@ -77,9 +77,9 @@ access or reproduction permits an evidence plan, not an invented root cause.
 - Consider `git bisect` when verified good/bad revisions and a reliable classifier exist.
   It can narrow a monotone change in roughly log₂(n) classifications; build cost, skipped commits
   and intermittent or nonmonotone outcomes affect that benefit. See the reference's exit protocol.
-- Delete the debugging output before the change ships, and if a log line was genuinely useful,
-  promote it deliberately with a level and structure (java-performance (Structured logs)) rather than leaving
-  a `System.out.println`.
+- Remove temporary instrumentation introduced by the fix before shipping. Preserve incident
+  evidence under the project's access, retention and redaction rules. If a diagnostic log
+  belongs in production, choose its fields and level deliberately (`java-performance`, Structured logs).
 - Timebox according to incident severity and experiment cost. Repeated refutations are a signal
   to revisit observations, harness assumptions and the system model or seek another perspective.
 

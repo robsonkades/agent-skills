@@ -20,12 +20,19 @@ SELECT routine_schema, routine_name, routine_type
   FROM information_schema.routines
  WHERE routine_schema NOT IN ('pg_catalog','information_schema');
 
-SELECT event_object_table, trigger_name, action_timing, event_manipulation
+SELECT event_object_schema, event_object_table, trigger_name,
+       action_timing, event_manipulation, action_condition
   FROM information_schema.triggers;
 ```
 
-A module described as "just CRUD" with four triggers on its main table is not just CRUD, and
-the triggers will still fire when the new code writes to that table.
+Trace the old and new write statements against the actual trigger definitions. For example,
+in [PostgreSQL 17](https://www.postgresql.org/docs/17/sql-createtrigger.html), an
+`UPDATE OF balance` trigger on an ordinary column can fire for `SET balance = balance`,
+while an update targeting only another column will miss it. A `WHEN` condition can suppress
+the action. A null [action_condition](https://www.postgresql.org/docs/17/infoschema-triggers.html)
+can reflect limited visibility when the table owner role is not enabled. Check the migration
+DDL and verify both expected and excluded effects in a disposable fixture before relying
+on the new write path.
 
 These SQL queries are discovery fragments, not a complete inventory: catalog visibility
 depends on privileges and engine; include routines, triggers, constraints and jobs outside

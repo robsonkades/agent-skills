@@ -85,9 +85,9 @@ classification until resolved.
 | **Standard** | Several components, compatible shared/internal contract change, meaningful choice, or contained established regulatory obligations                                                |
 | **Deep**     | New technology/integration, public or breaking contract, migration, decision-relevant PoC, material security/compliance consequence, costly reversal or several authority domains |
 
-Use **Inline** for one-session, one-owner work whose intermediate state need not survive.
-Use **Dossier** across sessions or owners, or for Standard/Deep depth. A small handoff can be
-Light/Dossier; crossing a session does not itself make the technical work Deep.
+Use **Inline** for Light work with one owner, one session and no need for a durable record.
+Use **Dossier** for Standard or Deep work, and for Light work that spans sessions or owners
+or needs durable state. A small handoff can remain Light.
 
 Apply only relevant phases and checks. Light/Inline work can have a concise baseline, boundary,
 validation and completion report. Reclassify when evidence introduces or removes a driver;
@@ -113,6 +113,10 @@ not a required file count: combine small records, omit unused directories and li
 contract rather than copying it. Routine decisions can remain in the decision log. Records
 needed to resume must be current or explicitly stale; updating only `progress.md` is insufficient
 when the underlying decision or contract changed.
+
+For a status question, compare the recorded state with the current definition, contracts and
+evidence. Report discrepancies and the next check. Update records, run checks or resume
+implementation only within the scope already authorized for each action.
 
 Use the shared identifier namespace from the artefact contract and preserve existing IDs.
 The applicable trace is:

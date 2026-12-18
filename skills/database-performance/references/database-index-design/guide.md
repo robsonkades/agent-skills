@@ -86,7 +86,12 @@ lock-wait and cleanup bounds. Rollback does not restore every sequence or extern
 - An index can bound locks as well as reads. In InnoDB, a locking scan without a usable index can
   lock every examined record or range.
 - Do not use B-tree for arbitrary substring search. Full-text indexes answer token search; PostgreSQL
-  `pg_trgm` can support substring search. JSON and spatial predicates need their own access methods.
+  `pg_trgm` can support substring search.
+- Match JSON and spatial indexes to the predicate and operator class. In PostgreSQL 18,
+  `payload ->> 'state' = 'open'` can use a B-tree [expression index](https://www.postgresql.org/docs/18/indexes-expressional.html)
+  on the extracted text. For [jsonb containment](https://www.postgresql.org/docs/18/datatype-json.html#JSON-INDEXING)
+  with `@>`, evaluate GIN. Preserve the intended JSON types and null semantics when comparing
+  expressions and verify the plan with representative values.
 - Treat index DDL as a production change: “online,” `INPLACE`, `INSTANT`, and `CONCURRENTLY` have
   different lock, failure, cleanup, edition, and rollback semantics.
 

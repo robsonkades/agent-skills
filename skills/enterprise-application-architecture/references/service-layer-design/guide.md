@@ -1,26 +1,46 @@
 # Service Layer Design
 
-## Purpose and authority
+## Define the operation
 
-Organize, design and review the application boundary using only the demonstrated
-`ddd-example/application` model. Its patterns are normative for this guide because
-the project explicitly selected fidelity to that reference. This is not a choice among
-generic service-layer styles.
+Start with the operation callers need. A [Service Layer](https://martinfowler.com/eaaCatalog/serviceLayer.html)
+gives callers a common entry point and coordinates the response. Inspect the project's
+existing contracts before choosing classes or packages.
+
+1. Identify the callers, trusted actor and tenant, permitted inputs, result and failure
+   outcomes. Keep protocol binding and response formatting at the edge. Locate the
+   [business rules](../domain-logic-organization/guide.md) that must hold for every caller.
+2. Trace who authorizes the operation, loads state, invokes those rules and coordinates
+   writes and external effects. Verify the [transaction boundary](../enterprise-transactions/guide.md)
+   through the wired call, including what remains committed on failure or retry.
+3. Keep an adequate existing owner. A forwarding method can still enforce access or
+   transaction policy. Extract a shared operation when entrypoints duplicate coordination
+   or one can bypass a required check. Preserve caller contracts and interception when moving it.
+
+For example, an HTTP handler and an import job may both cancel an order. If only the handler
+checks permission, route both through an operation that authorizes each caller for that
+order before cancellation. Check allowed and denied calls through both paths and verify
+that rejection changes neither the order nor pending notifications. A single bounded
+lookup with access and consistency already enforced may need no extra layer.
+
+Report the operation, owner, supporting evidence and smallest change or reason to retain
+the design. Stop here unless the task or project explicitly adopts `ddd-example/application`.
+The remaining conventions, assets and test requirements apply only to that profile.
+
+## Reference profile
 
 The source snapshot and build evidence are recorded in
 [service boundaries](service-boundaries.md). The original location is
 `C:/git/ddd-example/application`; installed users need not have that workstation path.
 Use the supplied support assets and the source-backed organization map for the patterns
-they cover. For a new behavior or missing contract, inspect the user-provided reference
-or ask for the missing source/decision. Do not complete a gap with a familiar DDD pattern.
+they cover. Reproduce the selected model faithfully.
 
 This guide owns package organization, base types and responsibility boundaries.
 `java-ddd` (use cases) owns the exact action signatures, command/output fields, execution
-order, errors, media flows and action tests. Consult it when implementing or reviewing
-those details. Domain internals remain a separate concern: application code calls the
+order, errors, media flows and action tests. If that package is unavailable, use the
+matching reference source or identify the exact contract still missing. Application code calls the
 existing domain API and consumes its gateways.
 
-## Non-negotiable shape
+### Non-negotiable shape
 
 - Packages group by aggregate and then action: `category`, `castmember`, `genre`,
   `video`; actions include `create`, `update`, `delete`, `retrieve/get`,
@@ -55,7 +75,7 @@ applying the assets; do not silently upgrade a target that cannot compile them. 
 [build evidence and limits](service-boundaries.md#build-evidence-and-limits)
 for the distinction between the observed build settings and an application toolchain.
 
-## Workflow
+### Workflow
 
 1. Identify the requested aggregate and action. Read the matching row in the
    [organization map](application-organization.md); use it to locate the
@@ -83,7 +103,7 @@ for its source or explicit rule before implementing that part. Continue independ
 work whose contract is already known. Multiple gateway calls do not establish a shared
 transaction or global atomicity; do not promise either from this module.
 
-## Tests and support assets
+### Tests and support assets
 
 Application tests preserve Mockito: `UseCaseTest`, `@ExtendWith(MockitoExtension.class)`,
 `@Tag("unitTest")`, `@Mock`, `@InjectMocks`, focused stubbing and meaningful outcome/
@@ -118,7 +138,7 @@ claim that this method is invoked merely because the test base implements the in
 The declared extension is `MockitoExtension`. Inspect actual lifecycle evidence before
 relying on reset behavior.
 
-## Deliverable
+### Deliverable
 
 For an organization review, report the affected package/action, source evidence, preserved
 contracts and any concrete mismatch. For an implementation, include the focused change

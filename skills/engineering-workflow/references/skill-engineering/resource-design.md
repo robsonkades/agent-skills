@@ -46,7 +46,8 @@ alone does not make it load automatically. Preserve established project conventi
 they work. Vendor metadata such as `agents/openai.yaml` is client-specific, not a portable
 requirement; inspect the target adapter before adding it.
 
-A skill that needs only `SKILL.md` is a finished skill, not an unfinished one.
+A standalone skill can need only `SKILL.md`. Check the repository's separate requirements
+for manifests, file selection, versions and generated metadata before packaging it.
 
 ## Routing
 
@@ -61,6 +62,15 @@ Bad: Read all files under references/ before starting.
 Without a stated route, ordinary skill use has no reliable reason to open a reference.
 Inspect actual harness or user entry points before declaring it unused. Establish why and
 when its content is needed; do not rely on a directory name to trigger a read.
+
+Prefer direct links from the body. If the package groups detail behind topic guides,
+verify each step from selection to use, including links relative to the guide and literal
+paths resolved from the skill root. Keep critical guards visible before the action.
+Check the shipped file list or adapter output in isolation. A link that works in a checkout
+can fail when the target is excluded or renamed during packaging. After consolidation,
+check that former skill names lead to the current owner or a bundled guide. Try the route
+without optional companions and state any remaining coverage limit. Resolving a path
+alone does not show that an agent selected or read it.
 
 ## Examples
 

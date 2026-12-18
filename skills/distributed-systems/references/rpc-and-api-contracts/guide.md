@@ -27,10 +27,11 @@ evidence and tests; a narrow explanation or supported no-change review does not 
 new error schema, rollout campaign or version. State the missing evidence only for claims
 that depend on it.
 
-1. **Decide what the call actually is** before choosing a transport: a synchronous answer, or
-   an acceptance of work. Long-running synchronous work needs queryable operation identity
-   or reconciliation for ambiguous timeout; asynchronous acceptance must define status,
-   retention and eventual failure too.
+1. **Define the interaction before choosing a transport.** Does the caller expect a
+   synchronous answer, acceptance of work or a [stream that can disconnect](#stream-recovery)?
+   Long-running synchronous work needs queryable operation identity or reconciliation
+   after an ambiguous timeout. Asynchronous acceptance must define status, retention
+   and eventual failure too.
 2. **Design the error surface around caller decisions.** Give stable problem types/codes,
    outcome certainty (rejected versus may-have-applied), retry precondition/advice, field
    violations and a status/operation URI where applicable. Retry safety composes method
@@ -80,9 +81,11 @@ that depend on it.
   coexistence requires every relevant supported pair to pass;
   an ordered rollout can rely on one direction only if rollback and all live/stored pairs are
   controlled.
-- The compatibility horizon is the maximum of live old-client lifetime, rollback window,
-  broker/cache retention, DLQ/operator replay, backup restore and archived reprocessing.
-  Required direction can change across rollout phases; it is not always both for retention.
+- For each reader/writer pair, trace the last possible use across live clients, rollback,
+  caches, brokers, [DLQ replay](../poison-messages-and-dlq/dlq-operations.md#replay-horizon),
+  backups and archives. A rollback writer can create another old payload just before
+  retirement, starting a new retention period. Compare end dates of complete paths.
+  If replay has no upper bound, retain a compatible reader or verify a migration path.
 - Apply format-specific identity rules: never reuse Protobuf field numbers (reserve removed
   numbers/names); JSON/Avro names and aliases differ. Type, validation or domain narrowing is
   breaking for values old clients may send/read. Introduce required fields through an
@@ -110,6 +113,38 @@ that depend on it.
 - `If-Match` uses strong comparison; enforce the precondition atomically with the mutation.
   Idempotency keys need authenticated scope, operation, request fingerprint and retention;
   coordinate deduplication with effects and define concurrent/unknown completion behavior.
+
+## Stream recovery
+
+When a connection breaks, identify what must survive on a different replica.
+If only current state matters, a complete authorized snapshot plus a continuous
+handoff to live updates can replace missed changes. When each transition matters,
+require retained history or another authoritative repair path. Expose an unrecoverable
+gap if neither exists. A current balance cannot reconstruct every debit.
+
+For resumable delivery, specify the ordering scope, cursor format, inclusive or
+exclusive restart and history expiry. Reauthorize on reconnect and bind the cursor
+to the tenant, subscription, filters and source generation. Reject mismatches.
+Resume from the last **durably applied prefix** per ordering scope. Commit the
+effect and checkpoint together where possible. Otherwise make replay safe with
+[stable effect identity and reconciliation](../idempotency/guide.md). Track the two
+directions of a bidirectional stream independently. Where only one session may write,
+enforce its [ownership epoch](../distributed-locks-and-leases/fencing-tokens.md) at
+the resource so delayed callbacks cannot overwrite a successor's progress.
+
+- Browser [EventSource](https://html.spec.whatwg.org/multipage/server-sent-events.html#server-sent-events)
+  updates its last event ID before dispatching the event. A reconnect can send
+  `Last-Event-ID` while the handler's write is pending. Resuming past that ID alone
+  can skip the write. One option is a server-side checkpoint per subscription,
+  advanced only on an authenticated application acknowledgement after commit.
+- Under [gRPC client retry semantics](https://github.com/grpc/proposal/blob/master/A6-client-retries.md),
+  receiving initial response metadata or exceeding the retry buffer can commit the
+  RPC to an attempt. This ends automatic retries without proving a business commit.
+  Check the actual client and use an application resume protocol for interrupted streams.
+
+Test disconnect after delivery but before commit, then after commit but before the
+peer learns of it. Reconnect to another replica and verify the required effects and
+progress under duplicate delivery, delayed old callbacks and expired history.
 
 ## Contract dimensions often omitted
 

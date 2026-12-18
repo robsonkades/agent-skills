@@ -61,7 +61,8 @@ class OrderSearchQuery {
         if (page.isUnpaged() || page.getPageSize() > 200) throw new IllegalArgumentException("page bound");
         if (access.allowedCustomerIds().isEmpty()) return List.of();
         var sql = new StringBuilder("""
-            SELECT o.id, o.status, o.placed_at, o.total_amount AS total, c.name AS customer_name
+            SELECT o.id, o.status, o.placed_at, o.total_amount AS total,
+                   o.total_currency AS currency, c.name AS customer_name
               FROM customer_order o
               JOIN customer c ON c.id = o.customer_id AND c.tenant_id = o.tenant_id
              WHERE o.tenant_id = :tenant AND o.customer_id IN (:allowedCustomers)
@@ -98,7 +99,7 @@ class OrderSearchQuery {
             throw new IllegalArgumentException("unsupported sort options");
         String column = switch (order.getProperty()) {
             case "placedAt" -> "o.placed_at";
-            case "total" -> "o.total_amount";
+            case "total" -> "o.total_currency ASC, o.total_amount";
             case "id" -> "o.id";
             default -> throw new IllegalArgumentException("unsupported sort");
         };
@@ -107,6 +108,11 @@ class OrderSearchQuery {
     }
 }
 ```
+
+This example defines `total` sorting as currency code ascending, then amount in the
+requested direction within each currency. Keep the code alongside the amount in the
+[projection](query-performance.md#result-shape-and-loading-behavior). Ranking by equivalent
+value across currencies would require a conversion policy and a stable rate basis for paging.
 
 The sort helper chooses fixed SQL fragments, preserves direction, supplies an unsorted default
 and appends a unique tiebreaker. Define null ordering for nullable sort keys; reject unsupported
@@ -240,7 +246,7 @@ above. A complete translation must supply those contracts, including empty-scope
 allowlisted sorting and an explicitly verified result mapping; `fetchInto` alone does not.
 
 ```java
-var orders = dsl.select(ORDER.ID, ORDER.PLACED_AT, ORDER.TOTAL_AMOUNT, CUSTOMER.NAME)
+var orders = dsl.select(ORDER.ID, ORDER.PLACED_AT, ORDER.TOTAL_AMOUNT, ORDER.TOTAL_CURRENCY, CUSTOMER.NAME)
     .from(ORDER).join(CUSTOMER).on(CUSTOMER.ID.eq(ORDER.CUSTOMER_ID))
     .where(condition)                      // built up from optional filters
     .orderBy(ORDER.PLACED_AT.desc())

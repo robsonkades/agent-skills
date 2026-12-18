@@ -113,11 +113,12 @@ legal, privacy and storage decision rather than automatically the business recor
 | Longer than response/business data may legally be retained                        | response snapshots or fingerprints can violate minimization; retain the smallest tombstone/outcome permitted and use a new key for a new intent                     |
 | Unbounded                                                                         | new distinct keys accumulate; measure rows, index size and write cost. Permanent business uniqueness may be justified without retaining full responses indefinitely |
 
-Set it from the maximum age of every supported retry/replay source: client policy, transport
-redelivery, offline devices, outbox retention, operator replay and DLQ policy. If the system
-permits replay beyond dedup retention, document that it may execute again or preserve a
-smaller permanent business-operation uniqueness key. Derive the duration; do not cargo-cult
-24 hours.
+Measure from the start of the deduplication window to the latest possible repeat of
+that effect. Follow complete paths through offline clients, retries, outboxes, broker
+redelivery, [DLQ transfers and operator replay](../poison-messages-and-dlq/dlq-operations.md#replay-horizon).
+When a required guarantee outlives the provider's key retention, enforce durable
+business uniqueness at the effect owner or reconcile before accepting late replay.
+If duplicate execution is acceptable after expiry, publish that limit explicitly.
 
 Delete eligible terminal rows in bounded indexed batches. Do not delete `PENDING`/`UNKNOWN`
 merely because `expiresAt` elapsed; recover/reconcile them. Coordinate cleanup with claims and

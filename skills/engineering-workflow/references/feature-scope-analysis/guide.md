@@ -10,10 +10,11 @@ move with them.
 The valuable half of this artefact is the **out of scope** list. In scope is a plan; out of
 scope is a decision, and it is the one that stops the argument later.
 
-Produce this record from the request and applicable project evidence; companion skills are
-conditional handoffs. [Agent discipline](../coding-agent-discipline/guide.md) owns review of an already-written diff. If it is
+Produce this record from the request and applicable project evidence. Follow
+[Agent discipline](../coding-agent-discipline/guide.md) to protect unrelated work. Use
+[Code review](../code-review/guide.md) for an already-written diff. If a full review is
 unavailable, use the [catalogue's post-plan checks](scope-creep-catalogue.md#detecting-creep-after-the-plan-exists)
-for limited scope triage: preserve baseline attribution and report unmapped work without claiming
+for limited scope triage. Preserve baseline attribution and report unmapped work without claiming
 a complete diff review. Continue independent scope classification while that review remains pending.
 
 ## Workflow

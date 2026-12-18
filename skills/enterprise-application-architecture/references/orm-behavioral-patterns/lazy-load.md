@@ -48,23 +48,28 @@ It may instead fail when `hibernate.query.fail_on_pagination_over_collection_fet
 Spring Data count-query derivation can also fail. Inspect generated SQL and configuration.
 To-one fetch joins do not inherently have this collection-multiplication problem.
 
-Correct shapes:
+Compare these partial alternatives against the original selection. An inner `join fetch`
+excludes orders with no lines. Preserve that condition in root and count queries if intended,
+for example with `exists`. If empty orders belong, include them throughout and use a left
+fetch join where needed. Apply the trusted access scope in every phase.
 
 ```java
 // 1. Page roots, then batch-load children; include a possible Page count query in the budget.
-Page<Order> page = orders.findAll(pageable);
+Page<Order> page = orders.findPage(scope, pageable);
 page.getContent().forEach(o -> o.getLines().size());
 
 // 2. Two-step: page the ids, then fetch the graph for those ids.
-List<Long> ids = orders.findIdsPage(pageable);
-List<Order> loaded = orders.findWithLinesByIdIn(ids);
+List<Long> ids = orders.findIdsPage(scope, pageable);
+List<Order> loaded = ids.isEmpty() ? List.of() : orders.fetchWithLines(scope, ids);
 
 // 3. A projection, when its data and ownership contract fit the screen.
-Page<OrderSummary> summaries = orders.findSummaries(pageable);
+Page<OrderSummary> summaries = orders.findSummaries(scope, pageable);
 ```
 
-For two-step loading, handle empty IDs, preserve the original stable page order explicitly
-(IN does not order results), and decide consistency under concurrent changes between queries.
+For two-step loading, restore the original stable page order explicitly (`IN` does not
+order results). Test tenant-local IDs shared by two tenants and a row whose access changes
+between phases. Define snapshot and revocation semantics, and verify the fetch cannot
+return unauthorized roots or children. See [pagination and access](../query-objects-and-specifications/query-performance.md#pagination-at-depth).
 
 Fetching **parallel** to-many associations can produce a cartesian product (4 lines × 3
 payments = 12 rows per order). A nested chain, such as order → lines → adjustments, has a
@@ -142,16 +147,27 @@ expectations, connection lifecycle and serialization exposure are adequate and v
 
 ## Detecting N+1 before production
 
+Partial JUnit/AssertJ example for a cold first page. The fixture supplies 25 expected
+summaries in the agreed order, including line data. The application-specific helper
+`renderSummaries` exercises the real response mapping and returns comparable values.
+
 ```java
 @Test
 void order_list_does_not_n_plus_one() {
     var stats = sessionFactory.getStatistics();
     assertThat(stats.isStatisticsEnabled()).isTrue();
+    assertThat(expectedSummaries).hasSize(25);
     stats.clear();
-    orderQueries.listSummaries(PageRequest.of(0, 25));
-    assertThat(stats.getPrepareStatementCount()).isLessThanOrEqualTo(2);
+    var page = orderQueries.listSummaries(PageRequest.of(0, 25));
+    assertThat(renderSummaries(page)).containsExactlyElementsOf(expectedSummaries);
+    assertThat(stats.getPrepareStatementCount()).isBetween(1L, 2L);
 }
 ```
+
+This fixture expects one Hibernate content statement and at most one count statement.
+[Hibernate statistics](https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/stat/Statistics.html)
+count acquired prepared statements. Measure other data paths separately. A cached result
+or deliberate batch loading needs its own expectations.
 
 Enable statistics for this isolated test; SessionFactory counters are shared, so concurrent
 tests can contaminate them. Seed enough distinct roots/children, clear the persistence context

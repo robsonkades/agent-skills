@@ -9,11 +9,15 @@
 // Run on register changes and on a schedule to detect elapsed review dates.
 // Schema: references/fitness-functions/ungoverned.md. Uses Node built-ins only.
 
+import { isUtf8 } from 'node:buffer';
 import fs from 'node:fs';
 
 const MODES = ['T', 'C', 'M', 'none'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const text = (value) => typeof value === 'string' && value.trim().length > 0;
+// Permit formatting inside real text without letting controls alone count as a value.
+const text = (value) =>
+  typeof value === 'string' &&
+  /[^\p{White_Space}\p{Cc}\p{Cf}\p{Cs}\p{Default_Ignorable_Code_Point}]/u.test(value);
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 function validDate(value) {
   if (typeof value !== 'string' || !DATE.test(value)) return false;
@@ -31,43 +35,9 @@ function diagnostic(value) {
   });
 }
 
-const args = process.argv.slice(2);
-const path = args.find((a) => !a.startsWith('--'));
-const todayArg = args.find((a) => a.startsWith('--today='));
-const today = todayArg ? todayArg.slice('--today='.length) : new Date().toISOString().slice(0, 10);
-
-if (
-  !path ||
-  args.filter((a) => !a.startsWith('--')).length !== 1 ||
-  args.filter((a) => a.startsWith('--today=')).length > 1 ||
-  args.some((a) => a.startsWith('--') && !a.startsWith('--today='))
-) {
-  process.stderr.write(
-    'usage: check-governance-register.mjs <register.json> [--today=YYYY-MM-DD]\n',
-  );
-  process.exit(2);
-}
-if (!validDate(today)) {
-  process.stderr.write(`--today must be YYYY-MM-DD, got ${diagnostic(today)}\n`);
-  process.exit(2);
-}
-
-let register;
-try {
-  register = JSON.parse(fs.readFileSync(path, 'utf8'));
-} catch (err) {
-  process.stderr.write(`cannot read register ${diagnostic(path)}: ${diagnostic(err.message)}\n`);
-  process.exit(2);
-}
-
-const failures = [];
-const fail = (name, msg) => failures.push(`${name}: ${msg}`);
-
-/** Print problems and exit 1. Never called with an empty list. */
-function report(list) {
-  process.stdout.write(`${diagnostic(path)}: ${list.length} problem(s)\n`);
-  for (const f of list) process.stdout.write(`  - ${diagnostic(f)}\n`);
-  process.exit(1);
+function inputError(message) {
+  process.stderr.write(`${diagnostic(message)}\n`);
+  return 2;
 }
 
 /** Whole days between two ISO dates. Days, not months, so that weekly is not rounded to monthly. */
@@ -86,32 +56,18 @@ const CADENCE_DAYS = {
   annually: 367,
 };
 
-const entries = object(register) && Array.isArray(register.entries) ? register.entries : null;
-if (entries && entries.length === 0) {
-  // With no records there is no metadata to assess; actual governance may exist elsewhere.
-  report([
-    'register: no entries — no control or uncovered-risk metadata to assess; populate the register from the agreed scope and characteristics.',
-  ]);
-}
-if (!entries) {
-  process.stderr.write(`register ${diagnostic(path)} has no "entries" array\n`);
-  process.exit(2);
-}
-
-for (const [i, e] of entries.entries()) {
+function checkEntry(e, i, today, fail) {
   if (!object(e)) {
     fail(`entry #${i + 1}`, 'must be an object');
-    continue;
+    return;
   }
   const name = text(e.characteristic) ? e.characteristic : `entry #${i + 1}`;
   if (!text(e.characteristic)) fail(`entry #${i + 1}`, 'no characteristic name');
 
   if (!MODES.includes(e.governance)) {
-    fail(
-      name,
-      `governance must be one of ${MODES.join(', ')} — found ${JSON.stringify(e.governance)}`,
-    );
-    continue;
+    const mode = typeof e.governance === 'string' ? JSON.stringify(e.governance) : 'non-string';
+    fail(name, `governance must be one of ${MODES.join(', ')} — found ${mode}`);
+    return;
   }
 
   // Every entry, governed or not, has an accountable person and a live review date.
@@ -123,7 +79,7 @@ for (const [i, e] of entries.entries()) {
     // Ungoverned is a decision, not an omission: it has to say what is exposed.
     if (!text(e.risk))
       fail(name, 'declared ungoverned with no "risk" sentence naming what is exposed');
-    continue;
+    return;
   }
 
   if (!text(e.metric)) fail(name, 'governed with no metric');
@@ -160,26 +116,60 @@ for (const [i, e] of entries.entries()) {
   }
 }
 
-if (register.reviewed !== undefined) {
-  if (!validDate(register.reviewed) || register.reviewed > today) {
-    failures.push('register: reviewed must be a real date no later than today');
-  } else if (daysBetween(register.reviewed, today) > 367) {
-    failures.push(
-      `register: last reviewed ${register.reviewed}, beyond the 367-day register policy`,
-    );
+function main(args) {
+  const paths = args.filter((arg) => !arg.startsWith('--'));
+  const dates = args.filter((arg) => arg.startsWith('--today='));
+  if (!paths[0] || paths.length !== 1 || dates.length > 1 || args.length !== 1 + dates.length) {
+    return inputError('usage: check-governance-register.mjs <register.json> [--today=YYYY-MM-DD]');
   }
-}
+  const today = dates[0]?.slice('--today='.length) ?? new Date().toISOString().slice(0, 10);
+  if (!validDate(today)) return inputError(`--today must be YYYY-MM-DD, got ${today}`);
 
-const governed = entries.filter(
-  (e) => object(e) && MODES.includes(e.governance) && e.governance !== 'none',
-).length;
-const ungoverned = entries.filter((e) => object(e) && e.governance === 'none').length;
+  const [path] = paths;
+  let bytes;
+  try {
+    bytes = fs.readFileSync(path);
+  } catch (error) {
+    return inputError(`cannot read register ${path}: ${error.code ?? 'read failed'}`);
+  }
+  if (!isUtf8(bytes)) return inputError(`cannot read register ${path}: invalid UTF-8`);
+  let register;
+  try {
+    register = JSON.parse(bytes.toString('utf8'));
+  } catch {
+    // Parser messages can include file contents in CI logs.
+    return inputError(`cannot read register ${path}: invalid JSON`);
+  }
+  if (!object(register) || !Array.isArray(register.entries)) {
+    return inputError(`register ${path} has no "entries" array`);
+  }
 
-if (failures.length === 0) {
+  const { entries, reviewed } = register;
+  const failures = [];
+  const fail = (name, msg) => failures.push(`${name}: ${msg}`);
+  if (!entries.length)
+    fail('register', 'no entries — no control or uncovered-risk metadata to assess');
+  for (const [i, entry] of entries.entries()) checkEntry(entry, i, today, fail);
+  if (reviewed !== undefined) {
+    if (!validDate(reviewed) || reviewed > today) {
+      fail('register', 'reviewed must be a real date no later than today');
+    } else if (daysBetween(reviewed, today) > 367) {
+      fail('register', `last reviewed ${reviewed}, beyond the 367-day register policy`);
+    }
+  }
+  if (failures.length) {
+    process.stdout.write(`${diagnostic(path)}: ${failures.length} problem(s)\n`);
+    for (const failure of failures) process.stdout.write(`  - ${diagnostic(failure)}\n`);
+    return 1;
+  }
+
+  const ungoverned = entries.filter((entry) => entry.governance === 'none').length;
+  const governed = entries.length - ungoverned;
   process.stdout.write(
     `${diagnostic(path)}: metadata OK — ${entries.length} entry(s): ${governed} control record(s), ${ungoverned} uncovered risk record(s). Execution and coverage are not verified.\n`,
   );
-  process.exit(0);
+  return 0;
 }
 
-report(failures);
+// Let the event loop finish pending writes to pipes before exiting.
+process.exitCode = main(process.argv.slice(2));

@@ -31,9 +31,9 @@ Provided, partial — the mechanism exists, the design decision does not
                              are still yours
     Service Layer            @Transactional gives demarcation; what a use
                              case is remains a design decision
-    Optimistic Offline Lock  @Version detects; the conflict experience,
-                             the retry policy and bulk-update safety are
-                             yours
+    Optimistic Offline Lock  @Version checks entity writes. You own the original
+                             precondition, conflict handling, retry policy and
+                             bulk-update safety
     Data Mapper              JPA maps; whether the domain may diverge from
                              the schema is your choice
 
@@ -60,9 +60,9 @@ Not provided — you must design it
 4. **Consider a supported language idiom when it preserves the contract and earns its cost** — records for
    value objects and DTOs, sealed interfaces for closed hierarchies, exhaustive switch for
    dispatch.
-5. **Do not force a modern idiom where it changes the pattern's intent.** A record cannot be
-   a mutable aggregate root; sealing must preserve required plugin extension points, possibly
-   through an intentional `non-sealed` branch.
+5. **Preserve the pattern's intent.** Record components are final but can reference mutable
+   state. Check identity, ownership and mutation paths before converting an aggregate.
+   Preserve required plugin extension points, possibly through a `non-sealed` branch.
 6. **When a pattern looks obsolete, separate the idea from its implementation.** Most
    classical patterns have been absorbed, not refuted — the idea still explains the
    framework's behaviour.
@@ -118,7 +118,7 @@ A pattern appears obsolete
   context, which need not end at transaction completion. It does not provide freshness or
   thread safety. Cross-context caching requires an explicit cache/provider and invalidation
   contract (`distributed-systems` (Caching strategies)).
-- `@Version` implements managed-entity conflict detection. The client's original version,
+- `@Version` checks managed-entity updates and deletes. The client's original version,
   conflict presentation, valid retry and bulk SQL participation remain application concerns
   ([Offline concurrency](../offline-concurrency-control/guide.md)).
 - **Framework mechanisms do not automatically compose into a stronger guarantee.** A successful

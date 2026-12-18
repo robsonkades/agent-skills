@@ -14,7 +14,9 @@ reopened when evidence makes a downstream artefact stale.
 1. **Run definition intake from the current state.** Follow a supplied feature record or the
    repository's existing feature index before creating another dossier. On resumption, start with
    its progress entry and the authoritative inputs for the next work. Establish the endpoint and
-   existing authorization from the request and session: analysis, a plan, implementation, or a review.
+   existing authorization from the request and session. When the sole task is a status report,
+   use [Progress tracking](../feature-progress-tracking/guide.md) and end with the report.
+   Answer interim questions and continue delivery unless the user pauses or changes the task.
    A planning-only or findings-only task ends with that deliverable; the lifecycle does not
    authorize subsequent implementation. Reuse authorization already supplied for full delivery.
    Identify the accepted Product intent and available
@@ -53,9 +55,9 @@ reopened when evidence makes a downstream artefact stale.
 
 An unknown material driver prevents Light until resolved. Use the detailed driver list in
 [depth and phases](depth-and-phases.md); a small diff does not imply low consequence.
-Persistence is **Dossier** when work crosses sessions or owners, or depth is Standard/Deep; otherwise
-it is **Inline**. Crossing a session changes persistence, not technical risk. Reclassify on evidence;
-never lower past an active material driver merely to shorten the process.
+Use **Inline** only for Light work with one owner, one session and no need for a durable record.
+Otherwise use **Dossier**. A handoff alone does not increase technical risk. Reclassify on
+evidence and keep every active material driver.
 
 ## Phase graph
 
@@ -181,7 +183,9 @@ THEN persistence is Dossier and the resumption artefact is current before handof
 
 ## Dossier
 
-When persistence is Dossier, use [the dossier layout](dossier-layout.md), adapted to the
+Persistence describes what a handoff needs. It grants no additional write access. Where a
+record update is outside scope or unavailable, return the proposed changes and identify what
+remains unsaved. For Dossier work, adapt [the dossier layout](dossier-layout.md) to the
 repository's existing convention. The dossier is a working resumption and audit artefact, not a
 ceremonial deliverable assembled at the end. At completion or a material return, use its bounded
 lesson guidance only when an observed outcome could change a future decision.

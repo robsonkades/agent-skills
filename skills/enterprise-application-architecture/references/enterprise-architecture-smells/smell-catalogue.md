@@ -56,9 +56,9 @@ responsibilities and resulting conflicts; commit titles and size alone do not co
 **Direction** Consider splitting one use case while preserving transactions, authorization,
 proxy entry points and behavior tests; extraction is not automatically safe. Shared policy
 extraction or a state-owning domain type should follow the chosen organization.
-[Service layer](../service-layer-design/guide.md) is specific to the `ddd-example/application` reference model; use that
-companion only when the project has selected that model. Otherwise derive the scoped first
-edit from the existing service contracts rather than introducing that reference architecture.
+Derive the first edit from existing service contracts. Apply the
+[reference profile](../service-layer-design/guide.md#reference-profile) only when the project
+has selected `ddd-example/application`.
 
 **Acceptable when** the class is genuinely one cohesive responsibility that happens to be
 large, and its history shows one reason to change.

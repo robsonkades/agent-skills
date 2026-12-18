@@ -6,8 +6,17 @@ registre as consequências. Para uma decisão já tomada, confira a implementaç
 os testes e a resposta prevista para violações.
 
 O [verificador do registro de governança](../skills/architecture-governance/scripts/check-governance-register.mjs)
-usa Node.js. Ele verifica os metadados declarados. Para avaliar o controle em si,
-execute também uma verificação com um caso válido e outro que viole a regra.
+valida os metadados de um [registro JSON em UTF-8](../skills/architecture-governance/references/fitness-functions/ungoverned.md).
+Com Node.js 22.18.0 ou posterior, execute `node scripts/check-governance-register.mjs caminho/registro.json`
+na raiz da skill instalada.
+
+- **Saída 0** indica metadados válidos. O registro pode incluir riscos sem controle.
+- **Saída 1** indica registro vazio ou problemas nas entradas ou datas de revisão.
+- **Saída 2** indica erro de uso, leitura, codificação, sintaxe ou estrutura do documento.
+  Corrija a entrada e repita a verificação sem divulgar o conteúdo do registro.
+
+Para avaliar o controle em si, confira se ele examinou a versão em análise.
+Teste um caso permitido, uma violação conhecida e a ausência de evidência.
 
 Os guias de padrões de aplicação, Java e carga são sugestões opcionais.
 

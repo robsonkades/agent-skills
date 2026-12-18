@@ -11,17 +11,19 @@ publication and expiry decisions; adopting it is not a production recommendation
 dependency-free Java 21 code. It resolves one fixed service/authority epoch into an
 immutable set; it performs no network I/O, endpoint selection or background refresh.
 No preview flags or external libraries are required. Compile with a JDK supporting
-`--release 21`; run on Java 21 or newer. For example, from the installed skill root:
+`--release 21` and run on Java 21 or newer. From the skill root, substitute the same
+absolute path to an empty temporary directory outside the installation for both
+occurrences of `<scratch>`. Run the second command only if compilation succeeds.
 
 ```text
-javac --release 21 -d .validation assets/SnapshotResolverExample.java
-java -cp .validation SnapshotResolverExample
+javac --release 21 -d "<scratch>" assets/SnapshotResolverExample.java
+java -cp "<scratch>" SnapshotResolverExample
 ```
 
-`.validation` is disposable compiler output; do not include it in the package. The
-authoring check used javac 25.0.3 with `--release 21` and Temurin runtime 25.0.3. This checks
-Java 21 language/API compatibility and the exercised behavior on runtime 25, not execution
-on runtime 21. The main method throws on failed checks; it does not depend on `-ea`.
+Expect a `PASS` line with the count of snapshot resolver checks. The main method throws
+on failed checks without requiring `-ea`. Record the compiler and runtime versions.
+Using `--release 21` on a newer JDK checks source and API compatibility. A claim about
+behavior on runtime 21 requires running there. Discard the temporary output after use.
 
 The custom source contract is deliberately narrow:
 
@@ -48,9 +50,14 @@ The custom source contract is deliberately narrow:
   semantics; use [Source and client semantics](source-and-client-semantics.md) when mapping
   a freshness requirement to actual resolver configuration.
 
-`synchronized` serializes compare-and-publish and reads, and defensive copies prevent
-caller mutation. The critical section contains no source I/O. The supplied URI predicate
-must be pure, bounded and nonblocking. Timers must be monotonic with intervals below
+`synchronized` serializes publication and reads within one resolver. It cannot prevent a
+caller from changing its list. Supply a stable list or a
+[snapshot iterator](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html)
+representing the supplied revision. The resolver bounds a single traversal, counting
+duplicates before [set conversion](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html).
+Checking the caller's size first can admit a larger list captured a moment later.
+Keep iteration, the clock and the pure URI predicate bounded and nonblocking.
+Timers must be monotonic with intervals below
 half the signed-long range; elapsed subtraction follows the
 [System.nanoTime contract](<https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#nanoTime()>).
 No throughput claim follows from this implementation; concurrency checks exercise racing
@@ -67,7 +74,8 @@ For many service keys, additionally bound key count and lifecycle; this fixture 
 The executable covers unavailable bootstrap, defensive copies, expiry at exact boundaries,
 policy-dependent stale use, repeated failure without age extension, duplicate/reordered
 updates, explicit same-revision revalidation, authoritative removal and recovery, rejection
-of an old authority, conflicting revisions and hostile endpoints, and concurrent updates
+of an old authority, conflicting revisions, hostile endpoints and an extra duplicate
+appended just before iterator creation. It also checks concurrent updates
 whose maximum accepted revision must win. These checks validate this local state machine.
 
 For a real integration, additionally verify cancellation of source I/O, scheduler/watch

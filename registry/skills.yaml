@@ -74,11 +74,11 @@ skills:
       - architecture-testing
       - architecture-refactoring-paths
       - legacy-enterprise-modernization
-    latest: 1.0.2
+    latest: 1.1.0
     versions:
-      - version: 1.0.2
+      - version: 1.1.0
         path: skills/architecture-governance
-        integrity: sha256-9eRxBs0FGvvpIr+gdVPCR+TzwZBoFCbpjHTuzc5OzNc=
+        integrity: sha256-4LCVYX+TWwHpwRgLxxM0vs5Ox77aIw7Qspcgh8jxtCA=
   - name: database-performance
     description: Diagnose database performance and plan data changes. Use for SQL execution plans, index design, JDBC pool
       sizing, ORM fetching and batching, bulk imports, change data capture (CDC), online schema migration and engine
@@ -147,11 +147,11 @@ skills:
       - change-data-capture-operations
       - online-database-schema-migrations
       - database-engine-selection-and-migration
-    latest: 2.0.1
+    latest: 2.1.0
     versions:
-      - version: 2.0.1
+      - version: 2.1.0
         path: skills/database-performance
-        integrity: sha256-9OaCuaMt2dHnMFSSXz1o0MA2stnHoyTDZVkgBgr/6f8=
+        integrity: sha256-AcpdaPJSTA+hIf3meh84u6H3Mix6iiJ41X33qPVUYM4=
   - name: distributed-systems
     description: Design, implement, test or diagnose distributed systems and messaging. Use for microservices, service
       boundaries, API contracts, discovery, identity, routing, cascading failures, retries, deadlines, idempotency,
@@ -380,11 +380,11 @@ skills:
       - kafka-consumers-in-java
       - streaming-pipeline-topologies
       - stream-processing-runtime-performance
-    latest: 2.0.2
+    latest: 2.1.0
     versions:
-      - version: 2.0.2
+      - version: 2.1.0
         path: skills/distributed-systems
-        integrity: sha256-OpafoTc6XKSEMDSJEnOaNOFv9v7vQQvm6u8BXZn0XvY=
+        integrity: sha256-MMdWrzFyGxQTVq8FxLnmHtFRphc8GObEwiCvpW1f/2I=
   - name: engineering-workflow
     description: Plan, implement, debug or review software changes. Use for feature discovery, scope, acceptance criteria,
       architecture impact, alternatives, feasibility, decisions, contracts, risk, estimation, decomposition, readiness,
@@ -518,11 +518,11 @@ skills:
       - feature-progress-tracking
       - engineering-communication
       - skill-engineering
-    latest: 1.0.1
+    latest: 1.1.0
     versions:
-      - version: 1.0.1
+      - version: 1.1.0
         path: skills/engineering-workflow
-        integrity: sha256-ustU2CWpppH9N79o6kpmjn/SGV5WDYADBb94OlnCG2g=
+        integrity: sha256-iK9cw7LjXVcu9blcUjqNg4w5EziQxEOys3+sfJyf3Zs=
   - name: enterprise-application-architecture
     description: Design, explain, implement or review enterprise application architecture (PoEAA). Use for layering, domain
       logic, service boundaries, functional cores, repositories, data access, ORM mapping, queries, transactions,
@@ -657,11 +657,11 @@ skills:
       - pattern-selection-and-composition
       - patterns-and-modern-frameworks
       - enterprise-architecture-smells
-    latest: 2.0.3
+    latest: 2.1.0
     versions:
-      - version: 2.0.3
+      - version: 2.1.0
         path: skills/enterprise-application-architecture
-        integrity: sha256-swYXhhYAgQv4+KyWztUvsE0uOW8Adv88yDrDoYKaR+0=
+        integrity: sha256-KtfR7xi3ae2lmxXZgTDZBXpI2a7zBm9QpZ1EnEcvCf0=
   - name: gof-design-patterns
     description: Choose, implement, compare, simplify or review Gang of Four (GoF) design patterns. Use for the 23
       creational, structural and behavioral patterns, lookalikes, antipatterns and modern Java alternatives, including
@@ -907,11 +907,11 @@ skills:
       - varhandles-and-memory-ordering
       - virtual-thread-migration
       - virtual-threads-internals
-    latest: 2.0.0
+    latest: 2.1.0
     versions:
-      - version: 2.0.0
+      - version: 2.1.0
         path: skills/java-concurrency
-        integrity: sha256-FTSkD0OoEDN7d7tuTm0hC4KcytTraM/nVGqBdqfvsTY=
+        integrity: sha256-EHW10PGYXATwNvJlq5reYk7QUA4yqQ+SLmJ8I9m5PEc=
   - name: java-ddd
     description: Model, implement or review domain-driven design in Java. Use for bounded contexts, context maps,
       aggregates, invariants, value objects, identifiers, domain services, gateways, repositories, events, application

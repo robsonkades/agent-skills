@@ -40,11 +40,12 @@ JDK/API status and framework constraints:
 
 ## Route by dominant decision
 
-| Decision                                                      | Owning skill                                                                          |
+| Decision                                                      | Guide or companion                                                                    |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | executor ownership, queue, rejection, shutdown                | [Executor lifecycle](../executors-and-task-lifecycle/guide.md)                        |
 | platform-thread sizing and virtual-thread concurrency         | [Thread sizing](../thread-sizing-and-virtual-threads/guide.md)                        |
 | virtual-thread scheduler, mounting/pinning                    | [Virtual thread internals](../virtual-threads-internals/guide.md)                     |
+| blocking calls, pollers and event loops                       | [I/O models](../blocking-and-nonblocking-io/guide.md)                                 |
 | migrating an existing service                                 | [Virtual thread migration](../virtual-thread-migration/guide.md)                      |
 | lexical fan-out/join/cancel/failure                           | [Structured concurrency](../structured-concurrency/guide.md)                          |
 | immutable dynamic context                                     | [Scoped values](../scoped-values/guide.md)                                            |
@@ -56,8 +57,11 @@ JDK/API status and framework constraints:
 | admission/concurrency isolation                               | [Bulkheads](../concurrency-limiting-and-bulkheads/guide.md)                           |
 | caller-visible concurrent-use and compound-operation contract | [Thread safety](../java-thread-safety-contracts/guide.md)                             |
 | JMM/publication/visibility/atomicity                          | [Java Memory Model](../java-memory-model/guide.md)                                    |
+| access modes, release/acquire and fences                      | [VarHandle](../varhandles-and-memory-ordering/guide.md)                               |
 | collections/synchronizers                                     | [Collections and synchronizers](../concurrent-collections-and-synchronizers/guide.md) |
 | CAS/nonblocking algorithm                                     | [Lock-free algorithms](../lock-free-patterns/guide.md)                                |
+| monitor transitions and contention events                     | [Monitor inflation](../lock-inflation/guide.md)                                       |
+| cache-line interference across independent fields             | [False sharing](../false-sharing-and-contended/guide.md)                              |
 | deadlock/starvation/contention/dumps                          | [Concurrency diagnostics](../concurrency-diagnostics/guide.md)                        |
 | correctness/stress/model tests                                | [Concurrency tests](../concurrency-testing/guide.md)                                  |
 | quantitative queue/capacity model                             | `java-performance` (Little’s law)                                                     |
@@ -144,15 +148,15 @@ compatibility, and framework/tooling support. Do not encode a moving API from me
 
 ## Deliverable
 
-Return the dominant decision and owning specialist skill. When evidence supports selection,
+Identify the dominant decision and use its local guide. When evidence supports selection,
 name the selected or retained model, its task owner/resource bound and a material alternative
 if one needs comparison. Otherwise give the unresolved contract or hypothesis and the smallest
 discriminating check, without inventing a model or capacity estimate. For an incident, separate
 observed waits from suspected causes. Carry known facts, constraints, recovery authority and
-remaining obligations into the handoff; continue authorized work with that owner rather than
-restarting intake. Report proposed checks separately from executed results, and do not expand
+remaining obligations into the next step. Continue authorized work without restarting intake.
+Report proposed checks separately from executed results, and do not expand
 a routing answer into implementation of every listed construct.
-If the owning skill is unavailable, retain the established classification and provide the bounded
+If an optional companion is unavailable, retain the established classification and provide the bounded
 next check or handoff requirements; do not invent API behavior to bypass an unresolved contract.
 
 ## Review checklist

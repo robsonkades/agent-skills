@@ -81,10 +81,9 @@ contract, baseline/population, tool versions and passing/violating/inconclusive 
 execution evidence back. If the named skill is unavailable, provide those actionable inputs and
 state what remains unverified; do not reopen approved decisions or claim implementation occurred.
 
-If a JSON governance register is used, follow [ungoverned.md](ungoverned.md) and run
-`node scripts/check-governance-register.mjs <register.json>` from the installed skill root.
-Run on register changes and on a schedule. The checker validates metadata, not actual check
-execution, coverage or organizational approval. Its test command is documented in that reference.
+For a JSON register matching the bundled schema, follow [ungoverned.md](ungoverned.md)
+for the checker, prerequisites, test command and exit codes. A different schema needs
+its own checks. Verify execution, coverage and approval separately from metadata.
 
 For contested benefit claims or behavioral evaluation of this guide, read
 [disagreements-and-evidence.md](disagreements-and-evidence.md). Do not present written

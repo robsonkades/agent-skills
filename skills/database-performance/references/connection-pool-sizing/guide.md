@@ -38,11 +38,10 @@ Use the identity checks in `references/connection-pool-sizing/sizing-and-configu
    benchmark heuristic, not a portable ceiling. If demand exceeds the measured safe budget, reduce
    hold time or arrival rate before adding concurrency.
 4. **Set the timeouts and lifetimes** deliberately (see Rules).
-5. **On an incident, check in order**: `pending` and `acquire` p99 (is it the pool?),
-   `usage` p50 versus p99 (does a minority hold connections far too long?),
-   `pg_stat_activity` for long idle transactions, including aborted ones (what code holds a transaction
-   open while no statement runs?), then `pg_stat_statements` ordered by `total_exec_time` **and** by `calls`
-   — high call counts identify candidates for per-request N+1 investigation.
+5. **During an incident**, check `pending`, acquisition delays and timeouts, then the distribution
+   of hold times. Correlate long holds with engine sessions and statement activity. For PostgreSQL,
+   use [pool incident triage](incident-triage.md) to identify idle or aborted transactions and
+   rank comparable `pg_stat_statements` deltas by execution time and by call count separately.
 
 ## Rules
 

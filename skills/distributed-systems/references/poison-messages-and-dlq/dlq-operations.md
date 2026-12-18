@@ -83,10 +83,6 @@ Verify the effective DLQ retention against detection, investigation and recovery
 weekends included when recovery depends on a human. An inherited retention is acceptable
 only when its remaining lifetime meets that contract; it is not an unexplored default.
 
-Verify the broker's retention clock. SQS standard DLQ expiry uses original enqueue time;
-FIFO resets that timestamp on transfer. An age metric may measure time since DLQ arrival
-instead of remaining lifetime, so it cannot alone prove adequate recovery time.
-
 For a Kafka DLT, inspect effective `cleanup.policy` as well as time/size retention. Compaction
 by the original business key can remove earlier unresolved failures for that key. Preserve each
 required disposition with an append-retained topic or a unique quarantine key, retaining the
@@ -150,6 +146,31 @@ Inspect native DLQ guarantees rather than equating them with atomic application 
 Pub/Sub forwarding attempts are approximate/best-effort and require the documented IAM setup.
 Verify destination subscription, retention and recovery behavior in the deployed service.
 
+## Replay horizon
+
+Trace the original intent through each permitted transfer. Compare expiry times
+on one timeline. A stage that starts a new retention clock can extend the total
+age, while overlapping windows can expire together.
+
+For example, a message enters [an SQS dead-letter queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
+two days after first enqueue. With five days of DLQ retention, a standard queue
+leaves three days to recover. FIFO resets the timestamp on transfer, leaving five
+days and making delivery near day seven possible. The DLQ age metric alone cannot
+distinguish these deadlines. A subsequent [SQS redrive](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html)
+starts another retention period with a new message ID and enqueue time.
+
+Preserve the original business identity across broker ID changes. If repeated redrives
+keep old work reachable indefinitely, a finite deduplication TTL alone cannot protect
+it. Test the oldest reachable payload against the current handler and
+[deduplication policy](../idempotency/key-selection.md#retention).
+
+Broker expiry cannot prove that work already delivered has finished. Before retiring
+a decoder or deduplication key, check consumer records for a durable terminal outcome
+for each affected delivery. Reconcile ambiguous effects with the authoritative owner.
+While work remains in flight or unresolved, keep the relevant protection or verify
+equivalent coverage for late completion and replay. If protection has already expired,
+hold unsafe replays for explicit disposition.
+
 ## Redrive
 
 Redrive is a controlled replay of DLQ records back onto the normal path. Establish and
@@ -165,7 +186,8 @@ or no-longer-valid work may instead need an auditable terminal rejection.
       comparing build version numbers is neither necessary nor sufficient.
 - [ ] The handler is repeat-safe ([Idempotency](../idempotency/guide.md)). A redrive is by definition a duplicate
       delivery of something that may have partially applied before it failed. Replay does
-      not confer idempotency: prove sink-side deduplication/atomicity or reconcile ambiguity.
+      not confer idempotency. Verify sink protection across the [replay horizon](#replay-horizon)
+      or reconcile ambiguity.
 - [ ] The records are still **semantically valid**. This is the precondition teams skip: a
       stale command may no longer be authorized by current state, whereas a historical fact
       may still be needed to rebuild a projection. Use the consumer's business contract and
@@ -266,8 +288,6 @@ transactions, retention or rebalances. Reuse adequate prior evidence for an unch
 - [Kafka 4.1 header values](https://kafka.apache.org/41/javadoc/org/apache/kafka/common/header/Header.html)
 - [Spring Kafka 3.3 null values and tombstones](https://docs.spring.io/spring-kafka/reference/3.3/kafka/tombstones.html)
 - [Spring Kafka 3.3 dead-letter header growth and publication failures](https://docs.spring.io/spring-kafka/reference/3.3/kafka/annotation-error-handling.html)
-- [AWS SQS dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
-- [AWS SQS redrive: rate, ordering and new message identity](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html)
 - [S3 object lifecycle and expiry, when S3 holds payload evidence](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html)
 - [S3 presigned URL expiry and credential lifetime](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
 - [Google Cloud Pub/Sub dead-letter topics](https://cloud.google.com/pubsub/docs/dead-letter-topics)

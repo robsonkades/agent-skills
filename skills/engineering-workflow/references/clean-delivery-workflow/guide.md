@@ -44,11 +44,12 @@ it without authorization.
    set the sequence, test level, gate set and review depth; revise them when evidence changes.
 4. **Decide the test approach** before implementing: which check can distinguish the requested
    outcome on the affected path, at which level, and whether to drive the change with tests or
-   verify after (java-testing-strategy (Test strategy), tdd). Reuse adequate checks; a helper test alone does not
-   verify that the application selects that helper when wiring is the risk. For a bug, capture the
-   observed failure and attempt a safe reproduction before the fix. If reproduction remains
-   unavailable, record the evidence and limits of the proposed fix (debugging). During an
-   incident, authorized mitigation may precede reproduction: preserve evidence within the
+   verify after (`java-testing-strategy`, Test strategy and Test-driven development).
+   Reuse adequate checks. A helper test alone does not verify that the application selects that
+   helper when wiring is the risk. For a bug, use [Debugging](../debugging/guide.md) to capture
+   the observed failure and attempt a safe reproduction before the fix. If reproduction remains
+   unavailable, record the evidence and limits of the proposed fix. During an incident,
+   authorized mitigation may precede reproduction. Preserve evidence within the
    response budget and distinguish service recovery from a verified cause.
 5. **Implement in reviewable, reversible steps**, keeping the tree green where practical. Separate
    preparatory refactoring from behaviour when each is independently valid and testable. When a
@@ -90,7 +91,7 @@ it without authorization.
 - Prefer one coherent change per commit. Separate refactoring from behaviour when the refactoring
   stands on its own; otherwise optimise for a buildable, reviewable history and make the mechanical
   and semantic portions explicit. Commit structure is evidence for review and bisection, not a
-  substitute for tests or a universal revert boundary (debugging).
+  substitute for tests or a universal revert boundary ([Debugging](../debugging/guide.md)).
   Advice about history does not authorize commits, staging unrelated files, rewriting
   existing history or publication; follow the user's requested delivery boundary.
 - Prefer passing checkpoints between reviewable changes; a deliberate failing test during

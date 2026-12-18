@@ -8,6 +8,9 @@ coverage. Inspect surrounding implementation and consumers; the diff alone is no
 
 Use the explicitly requested revisions and scope. For Git, `BASE`, `HEAD_REV`, `OLD` and `NEW`
 below are placeholders for verified revisions, not assumptions about branch names.
+For raw patch inspection, insert `--no-ext-diff --no-textconv` after `git diff` to disable
+external diff helpers and text conversion. These options do not isolate repository configuration,
+other filters or tests. Use a trusted environment when inspecting unfamiliar sources.
 
 | Requested comparison                 | Starting point                | Meaning                                                      |
 | ------------------------------------ | ----------------------------- | ------------------------------------------------------------ |
@@ -15,13 +18,23 @@ below are placeholders for verified revisions, not assumptions about branch name
 | Two complete snapshots               | `git diff OLD NEW --`         | Old tree to new tree, including differences after divergence |
 | Staged changes                       | `git diff --cached --`        | HEAD to index                                                |
 | Unstaged tracked changes             | `git diff --`                 | Index to working tree                                        |
-| All local tracked changes            | `git diff HEAD --`            | HEAD to working tree                                         |
+| Net local tracked changes            | `git diff HEAD --`            | HEAD to working tree                                         |
 
 The [Git diff contract](https://git-scm.com/docs/git-diff) distinguishes these comparisons.
 Record resolved revisions, not only moving branch names. If the requested base or common ancestor
 is unavailable, state that attribution limit rather than silently substituting another baseline.
 Continue checks whose conclusions do not depend on it. A branch-contribution review may still
 need a separate integration check against the current target; label that evidence separately.
+
+For the three-dot comparison, check [merge bases](https://git-scm.com/docs/git-merge-base)
+with `git merge-base --all BASE HEAD_REV`. If several exist, use the project's agreed
+comparison base explicitly or compare against each and identify conclusions that depend
+on the choice. A single automatically selected ancestor can hide that ambiguity.
+
+For all local changes, inspect staged and unstaged patches separately. A staged change
+from `>` to `>=` followed by an unstaged reversal leaves an empty net diff, yet committing
+the index would still change the boundary. Report the affected layer. On an unborn branch,
+`git diff --cached --` shows all staged content and there is no HEAD snapshot.
 
 For local work, [Git status](https://git-scm.com/docs/git-status) with
 `git --no-optional-locks status --short --untracked-files=all` exposes new files omitted by tracked
@@ -153,7 +166,7 @@ for one engine's enforcement; inspect the actual engine and schema before genera
   (java-testing-strategy (Test strategy))?
 - Were tests deleted or disabled in this change? That needs an explicit reason in the
   description.
-- Is there a regression test for the bug, if this is a fix (tdd)?
+- For a fix, does a regression check distinguish the original failure from the corrected behavior?
 
 ## 8. Readability and structure
 

@@ -26,9 +26,10 @@ Availability and instrumentation prerequisites depend on engine/version. Typical
 | SQL Server | estimated plan | actual plan / `SET STATISTICS PROFILE ON`   |
 | Oracle     | `EXPLAIN PLAN` | `DBMS_XPLAN.DISPLAY_CURSOR(... 'ALLSTATS')` |
 
-Collecting actuals requires execution; EXPLAIN ANALYZE itself runs the SQL, whereas reading an
-existing cursor plan does not rerun it. Inspect side effects and use authorized execution with a
-time/resource budget. Oracle cursor actuals require statistics collection and the correct cursor/child; other
+Reading an existing cursor plan avoids rerunning the statement. `EXPLAIN ANALYZE` runs it.
+Even collecting an estimate can have [side effects in MySQL](../mysql-innodb-performance/concurrency-plans-replication.md#plans-and-optimizer-evidence)
+when a subquery calls a stored function. Check the exact SQL and bound authorized work by
+time and resources. Oracle cursor actuals require statistics collection and the correct cursor/child. Other
 engines also have version/statement restrictions. A smaller bound or added LIMIT changes the
 optimizer problem and is not the original workload. Existing execution evidence or estimates with
 explicit limitations can be the right next step; rollback cannot undo all external/sequence effects.
@@ -62,9 +63,12 @@ Candidate causes; choose the next check from the evidence rather than this list'
 
 ## 3. Which operation actually costs
 
-Use documented exclusive timing where available. PostgreSQL 17 actual node rows/time are
-per-loop averages; multiply by loops to estimate that node's total work, not request latency.
-Inclusive parent/child timing overlaps, as can parallel workers: do not sum/subtract it blindly.
+Use documented exclusive timing where available. PostgreSQL 17 reports actual rows and node
+times as per-loop averages. Multiply by loops to estimate total rows and node time, allowing
+for rounding and parallel work. [Buffer counts](https://www.postgresql.org/docs/17/sql-explain.html)
+already cover all loops. For example, a serial scan with `rows=3 loops=400` and
+`shared hit=1996` produced about 1,200 rows with 1,996 shared buffer hits. Parent counters
+and timing include child work. Adding them again double-counts it.
 Rows produced can be tiny for an expensive aggregate/filter; inspect input rows, reads, spills,
 rechecks and waits instead of ranking by output count. LIMIT/EXISTS can stop a node early.
 
@@ -83,9 +87,9 @@ without it invites reading a 10,000× repeated operation as a cheap one.
 
 | What it does                                 | Common names                                                        |
 | -------------------------------------------- | ------------------------------------------------------------------- |
-| Read every row of the table                  | seq scan, full table scan, table scan, clustered index scan         |
-| Read a contiguous range of an index          | index scan, index range scan, index seek, ref/range                 |
-| Read the index and answer entirely from it   | index-only scan, covering index, "using index"                      |
+| Scan table or clustered data pages           | seq scan, full table scan, table scan, clustered index scan         |
+| Traverse an index or seek a range            | index scan, index range scan, index seek, ref/range                 |
+| Obtain projected values from an index        | index-only scan, covering index, "using index"                      |
 | Fetch table rows located by an index         | key lookup, table access by index rowid, rowid lookup               |
 | Group candidate tuple locations by heap page | PostgreSQL bitmap heap scan; inspect lossy rechecks and heap blocks |
 
@@ -94,8 +98,10 @@ than doing a random fetch for every candidate; an index-only plan may still perf
 
 ## What a plan cannot tell you
 
-- **Whether the query should exist.** A perfectly planned query issued 400 times per request is
-  an [ORM fetching and batching](../orm-fetch-and-batching-performance/guide.md) problem, not a plan problem.
+- **Whether the query should exist.** Four hundred loops inside one statement can come from
+  a single join. For 400 separate calls in one request, distinguish retries, handwritten
+  loops, deliberate work and [ORM fetching](../orm-fetch-and-batching-performance/guide.md)
+  using traces. Statement cost and call amplification can coexist.
 - **How long it will take under concurrency.** Plans are per-statement; contention, locking and
   the connection pool are elsewhere.
 - **Whether the data read came from memory or disk.** Ask the engine for buffer or I/O statistics

@@ -36,11 +36,11 @@ measurement is missing, and qualify only the claims that need it.
 3. **Find the traversal that triggers it.** For N+1 the statement log shows one query followed by
    many near-identical ones differing only in a parameter. The many can be associations
    being resolved per row, possibly through eager secondary selects as well as lazy traversal.
-4. **Choose the mechanism deliberately** — join fetch, entity graph, batch fetching, or a
-   projection — using the table in `references/orm-fetch-and-batching-performance/n-plus-one-remedies.md`. They are not
-   interchangeable; query counts depend on the provider, mappings and population.
+4. **Compare fetching mechanisms** using the [cost and pagination table](n-plus-one-remedies.md#comparing-mechanisms).
+   Query counts depend on the provider, mappings and population.
 5. **Check what the fix cost.** A join fetch that solved N+1 can return a cartesian product; a
-   projection that solved it can bypass a cache you were relying on.
+   projection can bypass a cache or drop roots with missing associations. Check the
+   [join semantics](n-plus-one-remedies.md#dto-projections) against the requested result.
 6. **Validate a proposed change at the affected boundary**, including rendering/serialization
    when it can trigger fetching. Compare relevant counts, rows, duration and result correctness
    with matched population, cache state and transaction scope. Accept a change only against
@@ -109,9 +109,9 @@ query-count reduction or configuration change alone.
 
 ## References
 
-- [N+1 and its remedies](n-plus-one-remedies.md) — how to see it, the four mechanisms
-  compared on what each costs, the cartesian product, and paginating a fetch. Read when the
-  statement count scales with rows.
+- [N+1 and its remedies](n-plus-one-remedies.md) compares fetch costs, row multiplication,
+  projection semantics and pagination. Read when the statement count scales with rows or
+  a proposed fetch plan could change which rows are returned.
 - [Writes, batching and the persistence context](writes-and-batching.md) — why
   batching silently does nothing, id generation, flush cost, bulk operations and what they
   invalidate. Read when the count scales with rows written, or a flush is slow.

@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: java-concurrency
-version: 2.0.0
+version: 2.1.0
 description: Design, test or diagnose concurrent Java code. Use for Java Memory Model, races, locks,
   synchronization, atomics, thread safety, executor pools, ForkJoin, CompletableFuture, virtual
   threads, structured concurrency, reactive streams, backpressure, cancellation, contention and

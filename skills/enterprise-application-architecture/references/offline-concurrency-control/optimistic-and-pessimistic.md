@@ -62,8 +62,8 @@ public class CustomerOrder {
 ```
 
 The editor's original version must travel to the client and back. Re-reading on submission
-protects against a concurrent database write after that read, but does not detect an edit
-that became stale during the user's thinking time.
+alone loses the precondition from the earlier edit. Compare the client's version with
+the loaded version, then protect the interval between that comparison and the write.
 
 The partial DTO below assumes the request boundary rejects an omitted or null version
 before this method runs. A primitive `long` cannot distinguish absence from a bound zero;
@@ -82,13 +82,21 @@ public void updateShipping(OrderId id, UpdateOrderRequest request) {
     if (order.version() != request.version()) {         // fail early, with a good message
         throw new StaleOrder(id, request.version(), order.version());
     }
-    order.changeShippingAddress(request.shipTo());       // Hibernate re-checks at flush
+    order.changeShippingAddress(request.shipTo());       // a versioned UPDATE checks for races
 }
 ```
 
-`EntityManager.lock(order, OPTIMISTIC_FORCE_INCREMENT)` accepts a lock mode, not the
-client's expected version. It can complement this comparison when a child edit must
-advance the root version; it does not replace the original-version check.
+Assigning the existing address can leave the order unchanged. A flush can then issue
+no order update and perform no write-time version check. See the conditional update in
+[Hibernate 6.6.33's flush listener](https://github.com/hibernate/hibernate-orm/blob/6.6.33/hibernate-core/src/main/java/org/hibernate/event/internal/DefaultFlushEntityEventListener.java).
+A pure no-op may be acceptable if the contract requires nothing beyond the initial check.
+
+If a dependent write, such as a shipment request, requires the order revision to remain
+valid, protect that read in the same transaction. For a versioned managed order, consider
+`EntityManager.lock(order, LockModeType.OPTIMISTIC)` for explicit verification, or
+`OPTIMISTIC_FORCE_INCREMENT` when the operation must advance the revision. Check through
+commit because detection may be deferred. Neither mode supplies the client's original
+version or protects an arbitrary [invariant over other rows](lock-granularity-and-implicit-locks.md).
 
 Over HTTP, the natural carrier is a conditional request: `ETag` on the read,
 `If-Match` on the write, and `412 Precondition Failed` on conflict. That maps the pattern
@@ -244,6 +252,10 @@ require all recipes. These are integration-test recipes, not an already executed
    queries while another participating writer commits. An old state paired with a new
    token must not authorize a stale save. Compare the actual snapshot/guard protocol and
    an uncontended load; a barrier only at the eventual save misses this failure.
+8. **Unchanged root with a dependent write:** let A check v7, then B change the address
+   and commit v8. A assigns its original address and queues a shipment in the same database.
+   If shipment requires v7, verify a conflict and no committed shipment from A. Repeat with
+   a changed address and without B. Inspect SQL and final state in a fresh transaction.
 
 Bound waits and database lock/statement timeouts. On failure, release barriers, roll back
 transactions and stop owned executors so a broken locking protocol cannot hang the suite.

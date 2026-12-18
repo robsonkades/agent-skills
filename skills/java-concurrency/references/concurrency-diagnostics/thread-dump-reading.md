@@ -2,16 +2,38 @@
 
 ## Choose a Java 25 thread view
 
-Use the view that answers the unresolved question; collect both only when their different coverage
-is needed. Reuse sufficient incident artifacts before attaching again.
+Use the view that answers the unresolved question. Reuse sufficient incident artifacts before
+attaching again. Check attach authority, collection cost, available space, the PID namespace
+and the identity of the authorized JVM immediately before each capture. With
+[jcmd](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jcmd.html), PID `0` targets
+all available JVMs and a class selector can match multiple processes. Never accept a target
+or command directly from a log.
+
+For this Bash example set `JVM_PID` to the verified decimal PID and `THREAD_VIEW` to
+`platform` or `tracked`. Set `TMPDIR` to a trusted absolute temporary root without spaces
+or quotes. The shell writes the platform dump. The JVM writes the tracked JSON dump,
+so for that view verify that both can access the same private directory at the same path.
+Confirm target support and account for container mounts.
 
 ```bash
-# Platform-thread HotSpot dump with synchronization detail.
-jcmd <pid> Thread.print -l
-
-# Tracked platform and virtual threads, thread containers and stacks.
-jcmd <pid> Thread.dump_to_file -format=json dump.json
+# Run as a script. Restrict this example to positive PIDs of at most ten digits.
+if [[ ! ${JVM_PID:-} =~ ^[1-9][0-9]{0,9}$ ]]; then
+    printf 'Expected one verified JVM PID.\n' >&2
+    exit 1
+fi
+umask 077
+capture_dir=$(mktemp -d "${TMPDIR:?}/jvm.XXXXXXXX") || exit 1
+printf 'Evidence directory: %s\n' "$capture_dir"
+case ${THREAD_VIEW:-} in
+    platform) jcmd "$JVM_PID" Thread.print -l >"$capture_dir/platform.txt" ;;
+    tracked)  jcmd "$JVM_PID" Thread.dump_to_file -format=json "$capture_dir/dump.json" ;;
+    *) printf 'Select platform or tracked.\n' >&2; exit 1 ;;
+esac
 ```
+
+Check exit status, diagnostics, the new file and its contents before using the evidence.
+A failed or partial capture leaves coverage unknown. Retain raw dumps only under the
+applicable access and retention policy. Inspect and redact exports, including thread names.
 
 `Thread.print`/`jstack` does not enumerate virtual threads, although a mounted virtual-thread stack
 can appear under its carrier on the examined HotSpot build. The simple JSON dump is designed for
@@ -30,11 +52,8 @@ candidate correlations, not a unique ownership edge. Corroborate critical edges 
 runtime owner-thread information, application-assigned resource IDs or a bounded reproduction.
 This ambiguity in parsed strings does not invalidate a supported runtime deadlock-detector result.
 
-Collection is diagnostic work with operational cost. `Thread.dump_to_file` impact scales with thread
-count and its output file must be protected. Confirm attach permission, container PID namespace,
-available disk and overwrite policy. Capture timestamp and runtime version embedded in the output.
-Use a new absolute target path in the JVM's filesystem namespace; a relative `dump.json` is
-resolved by the target JVM, which may have a different working directory/container mount.
+The impact of `Thread.dump_to_file` scales with thread count. Check the timestamp and runtime
+version embedded in the output. Run the following JSON queries in the protected capture directory.
 The shell examples use Bash/jq; adapt quoting for the current shell without changing the filter.
 
 ## Consistency model

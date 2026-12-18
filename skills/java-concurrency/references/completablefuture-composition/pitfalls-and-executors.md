@@ -222,10 +222,11 @@ to their API contract; unrelated executor tasks do not.
 
 ## Evidence checklist
 
-- Capture a thread dump and executor state during the symptom, not only after recovery.
+- Use executor state and authorized thread evidence from the affected interval when available.
 - Correlate stage latency with client pool/connection and downstream concurrency.
 - Count timeouts separately from confirmed cancellation and late completion.
-- Log the original causal chain once at its owning boundary; avoid duplicate logs at every stage.
+- Preserve the original cause. Report a bounded failure category at its owning boundary and
+  redact sensitive messages and stack data before sharing any diagnostic detail.
 - Reproduce completion order with controlled futures rather than timing sleeps.
 
 ## Decision exercises

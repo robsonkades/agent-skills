@@ -89,9 +89,8 @@ actual compatibility work (`architecture-governance` (Decision records)).
 
 ## Premature service layer
 
-Inspect the project's actual application boundary. [Service layer](../service-layer-design/guide.md) covers projects
-that have selected its `ddd-example/application` reference model; it is not a generic service
-architecture prescription. Investigate forwarding conventions that attract unrelated rules
+Inspect the project's actual [application boundary](../service-layer-design/guide.md).
+Investigate forwarding conventions that attract unrelated rules
 or create repeated edits. A forwarding method may still define authorization,
 transactions or a stable application entry point through configuration/annotations.
 

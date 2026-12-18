@@ -124,9 +124,9 @@ Multi-request conversation state
   must participate, including bulk and external writes.
 - **Service Layer defines an application operation boundary.** Transaction ownership,
   authorization, orchestration and multiple callers can justify it; read-only or remote
-  operations need not start a database transaction. Route to [Service layer](../service-layer-design/guide.md) only when
-  the project explicitly chooses its `ddd-example/application` organization. Its reference-specific
-  class/package conventions do not establish transaction or authorization guarantees.
+  operations need not start a database transaction. Use the [reference profile](../service-layer-design/guide.md#reference-profile)
+  only when the project explicitly chooses `ddd-example/application`. Its class and package
+  conventions do not establish transaction or authorization guarantees.
 - **Atomic commit and per-entity version checks do not by themselves protect every invariant.**
   If a decision reads several aggregates or a predicate but updates only one, disjoint writers
   may each pass their local checks while jointly breaking the rule. Identify the invariant's

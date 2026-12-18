@@ -75,7 +75,9 @@ pool configuration in the environment being diagnosed.
   its own failure; when both source and action fail, the source failure has precedence.
 - A handler's `Throwable` is not guaranteed to be either wrapped or unwrapped. Direct
   `completeExceptionally(x)`, dependent propagation, `join()` and `get()` have different surfaces.
-  Normalize only known transport wrappers at the boundary where type-based policy is needed.
+  Preserve the original failure. For type-based policy,
+  [bound traversal of known transport wrappers](composition-recipes.md#normalize-known-wrappers-conservatively)
+  so a cyclic chain cannot stall the completer.
 - `allOf` completes after all supplied futures complete, returns `Void`, and is not a fail-fast
   cancellation policy. Joining the inputs after successful `allOf` cannot block, but results and
   failure aggregation remain application policy.
@@ -207,7 +209,8 @@ guarantees explicitly instead of equating future completion with work terminatio
 ## References
 
 - [Composition recipes](composition-recipes.md) — read when implementing branch
-  aggregation, permit ownership, result publication, caller deadlines or a callback adapter.
+  aggregation, permit ownership, result publication, caller deadlines, failure classification
+  or a callback adapter that distinguishes caller cancellation from provider failure.
 - [Executors, failures and context](pitfalls-and-executors.md) — read when diagnosing
   thread affinity, rejection/shutdown hangs, blocking waits, aggregation liveness, exception
   surfaces, observer failure or lost/leaked context; includes decision exercises for these contracts.

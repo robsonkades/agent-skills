@@ -1,6 +1,6 @@
 # PostgreSQL WAL and failover continuity
 
-Read for PostgreSQL source retention, slot incidents, offset restores, schema-state questions, table resets or promotion.
+Read for PostgreSQL event filtering, source retention, slot incidents, offset restores, schema-state questions, table resets or promotion.
 Examples target PostgreSQL 17 and Debezium 3.3.2.Final with `pgoutput`.
 
 ## Identify the actual state
@@ -27,6 +27,31 @@ exists. If complete before/after images are required, evaluate `REPLICA IDENTITY
 WAL/load cost; a later database lookup cannot reliably reconstruct the event-time value. Validate
 with a large unchanged column plus a changed small column through the actual transform/sink path.
 See [Debezium TOAST handling](https://debezium.io/documentation/reference/3.3/connectors/postgresql.html#postgresql-toasted-values).
+
+## Check publication row filters
+
+If a committed update is missing or appears as a different operation, check the effective
+publication set before inferring lost progress. For PostgreSQL 17 `pgoutput`, verify that
+the table and operation are published. For the same table and operation, filters combine
+with OR across selected publications. An unfiltered publication can admit all rows.
+Check `publish_via_partition_root` for partitioned tables. Filters on publications that
+include updates or deletes may use only columns covered by replica identity.
+
+For a published update, compare old and new membership in the
+[filtered set](https://www.postgresql.org/docs/17/logical-replication-row-filter.html).
+Only true matches. False and null both exclude the row.
+
+| Old row matches | New row matches | Published change |
+| --------------- | --------------- | ---------------- |
+| Yes             | Yes             | UPDATE           |
+| Yes             | No              | DELETE           |
+| No              | Yes             | INSERT           |
+| No              | No              | None             |
+
+Trace a stable key across the boundary and compare the published operation, connector
+transformations and final sink contents. A delete can mean the row left the set while
+remaining in the source table. Verify snapshot scope independently. Do not widen a filter
+or reset capture to force matching event counts. Row filters do not restrict `TRUNCATE`.
 
 ## A table truncate is not a row-delete stream
 

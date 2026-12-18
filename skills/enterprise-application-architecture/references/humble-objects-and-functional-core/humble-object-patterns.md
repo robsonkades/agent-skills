@@ -192,8 +192,8 @@ Do not materialize an unbounded result to preserve purity.
 
 [ExpiryContractChecks.java](ExpiryContractChecks.java) makes the cutoff choice and stale-plan
 boundary reproducible without sleeping, a scheduler or a database. Inspect it, then run these
-commands from this guide's directory with a JDK 21+ compiler and a Java 21+ runtime, without
-preview features or external dependencies:
+commands from the skill root (the directory containing `SKILL.md`) with a JDK 21+
+compiler and a Java 21+ runtime. No preview features or external dependencies are required.
 
 ```text
 javac --release 21 -d .tmp/expiry-contract-checks references/humble-objects-and-functional-core/ExpiryContractChecks.java

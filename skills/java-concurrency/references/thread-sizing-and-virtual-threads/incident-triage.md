@@ -8,17 +8,10 @@ JFR/profiles that distinguish the plausible causes. A narrow configuration or fe
 may not need every capture. Thread and stack artifacts can contain sensitive paths/context; secure
 their storage and retention.
 
-Use:
-
-```bash
-# Platform threads, locks and platform deadlock detection.
-jcmd <pid> Thread.print -l
-
-# Tracked platform and virtual threads/containers on Java 21+.
-jcmd <pid> Thread.dump_to_file -format=json threads.json
-```
-
-The second is not a globally simultaneous snapshot and the Java 25 `HotSpotDiagnosticMXBean.dumpThreads`
+Use the [thread dump capture example](../concurrency-diagnostics/thread-dump-reading.md).
+Select `platform` for platform locks and deadlock detection or `tracked` for tracked platform
+and virtual threads and containers on Java 21+. The latter samples threads at different times.
+The Java 25 `HotSpotDiagnosticMXBean.dumpThreads`
 contract permits only some virtual threads depending on tracking/runtime support. Traditional
 output excludes virtual threads.
 See [Concurrency diagnostics](../concurrency-diagnostics/guide.md) for exact interpretation.

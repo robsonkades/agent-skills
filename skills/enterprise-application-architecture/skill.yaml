@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: enterprise-application-architecture
-version: 2.0.3
+version: 2.1.0
 description: Design, explain, implement or review enterprise application architecture (PoEAA). Use
   for layering, domain logic, service boundaries, functional cores, repositories, data access, ORM
   mapping, queries, transactions, offline concurrency, MVC, representations, remote facades, DTOs,

@@ -47,7 +47,7 @@ Use the production statement shape and representative parameters. Read:
 1. first deep node where estimated and actual rows diverge;
 2. `loops`, because actual rows and node timing are averages per loop; multiply to estimate
    total row work/node time, accounting for rounding and parallel worker detail;
-3. shared reads/hits and total buffers;
+3. shared reads and hits [accumulated across loops](../sql-query-performance/reading-a-plan.md#3-which-operation-actually-costs)
 4. hash `Batches > 1` and temporary I/O;
 5. external sort/disk evidence;
 6. `Heap Fetches` on index-only scans;

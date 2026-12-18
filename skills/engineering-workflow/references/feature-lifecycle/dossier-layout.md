@@ -109,6 +109,6 @@ postmortem for every feature or claim that a written lesson has prevented recurr
 
 ## When there is no dossier
 
-A Light/Inline change writes nothing here. If persistence later becomes Dossier, create it at that
-moment and backfill only what is still true — reconstructing a discovery ledger after the fact
-produces a justification, and it should be labelled as one.
+A Light/Inline change writes nothing here. If persistence later becomes Dossier, reuse the existing
+record or create one within the authorized scope. Otherwise hand off the proposed update as unsaved.
+Backfill only supported facts and label any reconstructed rationale.

@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: database-performance
-version: 2.0.1
+version: 2.1.0
 description: Diagnose database performance and plan data changes. Use for SQL execution plans, index
   design, JDBC pool sizing, ORM fetching and batching, bulk imports, change data capture (CDC),
   online schema migration and engine selection. Includes PostgreSQL, MySQL/InnoDB and SQL Server

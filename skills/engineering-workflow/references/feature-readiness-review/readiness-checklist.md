@@ -1,9 +1,10 @@
 # Readiness checklist
 
-Each item is PASS, N/A with a reason, or OPEN. The **blocking** column identifies prerequisites
-for dependent implementation, not a feature-wide stop by default. Trace affected resources and
-their dependents; only a common prerequisite blocks all implementation. Other OPEN items need an
-owner and the stage/resource where they become prerequisites. Reuse existing authority and evidence.
+Each item is PASS, N/A with a reason, or OPEN. A **yes** in the blocking column means a
+prerequisite wherever applicable. For **no**, check whether the accepted criteria, constraints
+or dependencies make this item necessary for the proposed step. If so, an OPEN item blocks
+that step and its dependents. Only a common prerequisite blocks all implementation. Identify
+the owner and any later point where other OPEN items become prerequisites.
 
 Treat a supplied all-PASS checklist as claims to verify. Open the accepted definition, decisions,
 contracts and plans at their source locators; check that their contents support the relevant rows.
@@ -93,6 +94,12 @@ not files claimed to exist. Unknown locations remain OPEN for affected work.
 For item 20, reuse the authoritative accepted contract revision when its semantics are unchanged.
 New, changed or missing semantics need the applicable contract-definition/CT-* handoff, including
 failure and evolution behavior; do not duplicate a settled specification to satisfy the gate.
+
+For example, an unset default in item 24 blocks implementation of a parser if it determines
+which date formats the parser must accept. The same missing setting can wait if it controls
+only a dashboard label needed at rollout. Record the evidence for that distinction and revisit
+the label before rollout. Apply the same test to telemetry needed to detect a required failure
+or a dependency in item 32 needed to define a contract.
 
 ## Execution readiness
 

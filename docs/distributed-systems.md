@@ -5,8 +5,10 @@ tópicos da família F. Use a triagem quando ainda houver várias explicações 
 sintoma. Para uma decisão específica, vá direto ao guia correspondente.
 
 O [exemplo de descoberta de serviços](../skills/distributed-systems/references/service-discovery/java-snapshot-resolver.md)
-permite verificar a expiração de uma lista de destinos sem acessar a rede. Para
-contratos que envolvam infraestrutura, verifique também o sistema em uso.
+verifica a expiração dos destinos e o limite de registros quando a lista muda
+durante a captura, inclusive quando há duplicatas. Compile com `--release 21` em
+um diretório temporário fora da instalação e execute com Java 21 ou superior.
+O exemplo funciona sem rede. Valide os contratos do provedor no sistema em uso.
 
 A versão 2 mantém o nome do pacote principal. Os caminhos dos guias internos mudaram.
 As antigas dependências externas de filas, limites de concorrência, persistência,

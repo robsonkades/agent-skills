@@ -1,10 +1,10 @@
 # Routing
 
-Find the row that matches the situation. Names refer to catalog skills, which may not be
-installed in the applying agent's environment. Read the matching skill when available;
-if absent, report the unavailable handoff and continue work supported by project evidence.
-Do not fabricate its instructions or install it without authorization. Load only the
-skills needed for the current decision, not this entire map.
+Choose the row for the current decision. Follow relative links to guides in this package.
+Other names refer to optional catalog skills. Parentheses identify a topic within that skill,
+such as test-driven development (TDD) in `java-testing-strategy`. If a needed specialist is
+unavailable, report the limitation and continue work supported by project evidence. Do not
+fabricate instructions or install anything without authorization.
 
 This workflow is language-neutral. Use Java-specific routes only for applicable Java work;
 for other stacks, use their project conventions and relevant available specialists. Shared
@@ -50,7 +50,7 @@ questions only when the specialist exposes a material gap.
 | Deciding where a change should be tested            | java-testing-strategy (Test strategy)        |
 | Writing the test; it is flaky, slow, or unreadable  | java-testing-strategy (Test design)          |
 | Choosing what to mock, fake or use for real         | java-testing-strategy (Test doubles)         |
-| Deciding whether to drive the change with tests     | tdd                                          |
+| Deciding whether to drive the change with tests     | java-testing-strategy (TDD)                  |
 | Threading, races, cancellation under test           | java-concurrency (Concurrency tests)         |
 | Layer and dependency rules as tests                 | architecture-governance (Architecture tests) |
 | Failure injection, resilience under partial failure | distributed-systems (Distributed tests)      |
@@ -89,7 +89,7 @@ questions only when the specialist exposes a material gap.
 
 | Situation                                            | Skill                                     |
 | ---------------------------------------------------- | ----------------------------------------- |
-| A fault whose cause is unknown                       | debugging                                 |
+| A fault whose cause is unknown                       | [Debugging](../debugging/guide.md)        |
 | Latency or CPU regression, cause not yet established | java-performance                          |
 | GC confirmed as the cause                            | jvm-memory-gc (Collector and heap sizing) |
 | Memory growth; a heap dump to read                   | jvm-memory-gc (Heap dumps)                |
@@ -105,7 +105,7 @@ questions only when the specialist exposes a material gap.
 | Defining or alerting on an objective       | java-performance (SLOs and alerting)                                                |
 | Probes, draining, rolling deploys          | jvm-platform (Kubernetes lifecycle)                                                 |
 | Retry, backoff, circuit breaking, shedding | distributed-systems (Retries and backoff), Circuit breakers, Admission and shedding |
-| Safe-to-retry semantics                    | idempotency                                                                         |
+| Safe-to-retry semantics                    | distributed-systems (Idempotency)                                                   |
 
 ## Finishing
 
@@ -128,7 +128,7 @@ recurring pairs:
 | "Wrap third-party types" vs "do not add indirection"  | Wrap what you need to substitute or isolate; call the rest directly                                                                             |
 | "Readable code" vs "fast code"                        | `java-language` (clean code) yields to performance only with a measurement attached                                                             |
 | "Test everything" vs "do not test the framework"      | java-testing-strategy (Test strategy): test the risk, at the narrowest level it is real                                                         |
-| "Always TDD" vs "TDD is contextual"                   | tdd owns the decision; the loop is not the point, the feedback is                                                                               |
+| "Always TDD" vs "TDD is contextual"                   | Use java-testing-strategy (TDD) to decide whether writing the test first improves feedback on this change                                       |
 | "Fix what you touch" vs "minimise the diff"           | Opportunistic within the change's own footprint; report the rest                                                                                |
 
 If a genuine contradiction remains after reading both skills' boundary statements, that is a

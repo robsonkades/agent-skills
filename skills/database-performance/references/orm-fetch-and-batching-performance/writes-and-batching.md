@@ -122,9 +122,15 @@ otherwise flush pending changes that must survive before executing it, and clear
 state afterward without discarding unrelated unsent changes.
 
 ```java
-em.createQuery("update Order o set o.status = :s where o.createdAt < :cut")
-  .setParameter("s", ARCHIVED).setParameter("cut", cutoff).executeUpdate();
+int affected = em.createQuery("update Order o set o.status = :s where o.tenant = :t and o.createdAt < :cut")
+    .setParameter("s", ARCHIVED).setParameter("t", authorizedTenant)
+    .setParameter("cut", cutoff).executeUpdate();
 ```
+
+This example assumes every earlier order in the authorized tenant may be archived. Carry
+over any additional eligibility and access predicates from the original operation. Verify
+the count and reload affected IDs in a fresh context. Orders at the cutoff and earlier orders
+from other tenants must remain unchanged.
 
 One bulk operation, possibly multiple SQL statements for an inheritance/table strategy — and
 **managed entities can retain old values**, because bulk DML does not synchronize their state.

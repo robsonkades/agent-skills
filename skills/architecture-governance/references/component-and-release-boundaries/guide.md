@@ -36,10 +36,11 @@ that could change the recommendation, and continue independent graph or contract
 3. **Assess the cohesion tension deliberately** — reuse, common closure and common reuse
    can pull in different directions. Identify the actual consumer/change conflict before
    choosing which cost to accept; aligned needs can justify keeping the component.
-4. **Prevent source/build cycles and investigate release cycles.** Maven/JPMS reject cycles in the
-   current build graph. Identify the concrete artifact versions and edge kinds first: source,
-   test, parent POM, build plugin/extension or JPMS `requires`. A managed version alone is not a
-   Maven reactor dependency; a runtime call cycle is not necessarily a build cycle. Use the
+4. **Prevent source/build cycles and investigate release cycles.** Identify concrete artifact
+   versions and edge kinds first. Maven reactor ordering can treat build plugin or extension
+   edges differently from direct project dependencies. Inspect the effective build, including
+   test dependencies and parent POMs. Distinguish this from JPMS `requires` cycles.
+   A managed version alone creates no reactor edge. Runtime calls can cycle independently. Use the
    [graph checks](component-principles.md#acyclic-dependencies) before applying source-level remedies.
    Published artifacts can sometimes evolve against previous versions, but a mutually breaking
    change then requires coordination and exposes that independent evolution is weak.

@@ -114,8 +114,9 @@ Prefer leader election (Leader election) instead when:
   blast radius and freshness. JWT is a format, not a session architecture.
 - A WebSocket, SSE stream or long poll pins one user to one instance for the connection's
   lifetime. Pushing to that user from another replica needs a broker or a fan-out, and a
-  replacing instance can terminate its streams. Clients need bounded reconnect and a
-  cursor/replay or snapshot protocol when missed events affect correctness.
+  replacing instance can terminate its streams. Bound reconnect attempts and choose
+  [stream recovery](../rpc-and-api-contracts/guide.md#stream-recovery) according to
+  whether the client needs the current view or every missed change.
 - Do not claim statelessness because a class has no fields. State hides in the framework
   too: session attributes, a `ThreadLocal` never cleared, a filter's cache, a library's
   static registry. Use the inventory and targeted failure evidence; code shape alone does not.

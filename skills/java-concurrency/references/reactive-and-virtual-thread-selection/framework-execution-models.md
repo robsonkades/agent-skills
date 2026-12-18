@@ -136,6 +136,13 @@ tasks or client callbacks use.
 
 ## Verifying what actually ran
 
+Run as a Bash script with `TMPDIR` set to a trusted absolute temporary root. Check
+[thread dump safeguards](../concurrency-diagnostics/thread-dump-reading.md) first.
+For live evidence, set `JVM_PID` to the verified target and choose `THREAD_VIEW=platform`
+for the worker-name check or `THREAD_VIEW=tracked` for virtual threads and containers.
+Run each separately only if both are needed and authorized. For a recording alone,
+leave `JVM_PID` unset.
+
 ```bash
 # Bash; set JVM_PID for thread captures and/or RECORDING for a JFR listing.
 # Use an authorized target/capture; an unset input skips that capture group.
@@ -143,7 +150,16 @@ if [ -z "${JVM_PID:-}" ] && [ -z "${RECORDING:-}" ]; then
     printf 'Set JVM_PID or RECORDING for the relevant capture.\n' >&2
     exit 1
 fi
-capture_dir=$(mktemp -d) || exit 1
+if [[ -n ${JVM_PID:-} && ! $JVM_PID =~ ^[1-9][0-9]{0,9}$ ]]; then
+    printf 'Expected one verified JVM PID.\n' >&2
+    exit 1
+fi
+if [[ -n ${JVM_PID:-} && ${THREAD_VIEW:-} != platform && ${THREAD_VIEW:-} != tracked ]]; then
+    printf 'Select platform or tracked.\n' >&2
+    exit 1
+fi
+umask 077
+capture_dir=$(mktemp -d "${TMPDIR:?}/jvm.XXXXXXXX") || exit 1
 printf 'Evidence directory: %s\n' "$capture_dir"
 capture() {
     local label=$1 status
@@ -157,10 +173,11 @@ capture() {
     return "$status"
 }
 
-if [ -n "${JVM_PID:-}" ]; then
+if [[ -n ${JVM_PID:-} && $THREAD_VIEW == tracked ]]; then
     if ! capture dump jcmd "$JVM_PID" Thread.dump_to_file -format=json "$capture_dir/threads.json"; then
         printf 'Thread dump unavailable; inspect dump.err/dump.out.\n' >&2
     fi
+elif [[ -n ${JVM_PID:-} ]]; then
     if capture platform jcmd "$JVM_PID" Thread.print; then
         if capture worker-count grep -c 'http-nio-.*exec' "$capture_dir/platform.out"; then
             cat "$capture_dir/worker-count.out"

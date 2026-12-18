@@ -1,6 +1,6 @@
 # Concorrência e paralelismo
 
-A skill [java-concurrency](../skills/java-concurrency/SKILL.md) reúne os 23 guias da família na versão 2.0.0. A instalação básica inclui todos os guias e seus recursos. Indique a tarefa e o tópico desejado para que o agente leia apenas o material pertinente.
+A skill [java-concurrency](../skills/java-concurrency/SKILL.md) reúne os 23 guias da família na versão 2.1.0. A instalação básica inclui todos os guias e seus recursos. Indique a tarefa e o tópico desejado para que o agente leia apenas o material pertinente.
 
 Para resultados incorretos, identifique o estado compartilhado e a ordem exigida entre as operações. Para travamentos ou baixa vazão, examine filas, esperas e recursos limitados. A migração para threads virtuais tem um guia próprio.
 
@@ -36,5 +36,5 @@ Para resultados incorretos, identifique o estado compartilhado e a ordem exigida
 
 1. Confira o agente e o escopo com `agent-skills list`. Preserve edições locais e a revisão do catálogo que permite reproduzir o lockfile anterior.
 2. Substitua os pacotes da tabela por uma entrada `java-concurrency`. Os nomes descontinuados continuam pesquisáveis. Atualize as versões fixadas nos consumidores e nos scripts.
-3. Confira a prévia com `agent-skills install java-concurrency@2.0.0 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
+3. Confira a prévia com `agent-skills install java-concurrency@2.1.0 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
 4. Verifique os guias instalados e as versões em `skills.lock`. A instalação preserva os pacotes individuais anteriores. Remova apenas os obsoletos que já não tenham consumidores.

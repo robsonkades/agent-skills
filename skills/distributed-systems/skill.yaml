@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: distributed-systems
-version: 2.0.2
+version: 2.1.0
 description: Design, implement, test or diagnose distributed systems and messaging. Use for
   microservices, service boundaries, API contracts, discovery, identity, routing, cascading
   failures, retries, deadlines, idempotency, consistency, leader election, partitioning, caches,

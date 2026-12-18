@@ -139,9 +139,10 @@ Bulk or set-based work over the aggregate's table
   constraint for database-owned uniqueness with the required normalization/null semantics;
   a precheck alone is advisory, and serialization/retry assumptions need evidence
   ([Transactions](../enterprise-transactions/guide.md)).
-- Repositories may provide local transaction defaults, but an outer application transaction usually
-  joins/overrides them under `REQUIRED`. Without an outer boundary, two sequential repository calls
-  can commit independently. Test the actual propagation and proxy path ([Service layer](../service-layer-design/guide.md)).
+- With Spring `REQUIRED`, an intercepted repository call normally joins an existing
+  transaction managed by the same transaction manager. Without an outer boundary, two
+  sequential repository calls can commit independently. Verify actual propagation,
+  proxy calls and resource enlistment ([Transactions](../enterprise-transactions/guide.md)).
 - **Spring Data supplies common repository mechanics, not the whole design.**
   What remains a decision is the interface's shape, its ownership, and whether an aggregate
   boundary exists at all. `extends JpaRepository<Order, Long>` publishes a broad surface

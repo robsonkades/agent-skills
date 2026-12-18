@@ -22,8 +22,10 @@ Use this as a question set, not a scorecard with default weights.
 5. Change: large migration under traffic with lock/log/disk observation.
 6. Economic/human: licensed edition, service limits, support, observability, and staffing.
 
-Record raw scripts, datasets, versions, topology, hardware/service tier, percentiles, and work
-counters. A result without reproducible conditions does not support a durable choice.
+Record script revisions, dataset provenance or generator and seed, versions, topology,
+hardware or service tier, percentiles and work counters. Keep originals in authorized storage.
+When using sanitized samples, check that skew and correlations survive. Document any mismatch
+that limits the comparison.
 
 SQL Server defaults depend on deployment: Azure SQL Database enables RCSI by default, unlike
 the SQL Server default. Inspect the database setting rather than inferring it from the product

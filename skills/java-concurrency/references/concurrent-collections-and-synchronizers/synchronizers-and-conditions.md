@@ -52,21 +52,33 @@ Failure modes:
 
 ```java
 CountDownLatch done = new CountDownLatch(tasks.size());   // size read once, before any submit
+var firstFailure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
 for (Runnable t : tasks) {
-    try {
-        executor.execute(() -> {
-            try { t.run(); }
-            finally { done.countDown(); }
-        });
-    } catch (RejectedExecutionException rejected) {
-        done.countDown();                                 // this party will never start
-        throw rejected;
-    }
+    executor.execute(() -> {
+        try {
+            t.run();
+        } catch (RuntimeException | Error failure) {
+            firstFailure.compareAndSet(null, failure);
+            throw failure;
+        } finally {
+            done.countDown();
+        }
+    });
 }
 if (!done.await(30, TimeUnit.SECONDS)) {                  // bounds waiting, not worker lifetime
     throw new TimeoutException("workers did not finish");
 }
+if (firstFailure.get() != null) throw new ExecutionException(firstFailure.get());
 ```
+
+If `execute` throws, abort this batch and abandon its private latch. The owner still has
+to account for accepted work and arrange cleanup. Never decrement again just because
+`execute` threw `RejectedExecutionException`. An [Executor](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executor.html)
+can run the wrapper inline. With `Runnable::run`, let the first of two tasks throw that
+exception from a nested submission. Its `finally` has already signalled once. A second
+signal would open the gate before the other task even started. Compare a true rejection
+before entry, where the wrapper never signals. A protocol that continues after rejection
+needs a distinct, exactly-once outcome for each skipped party.
 
 Count zero proves the expected signals, not successful work: capture failures separately before
 signalling and check them after successful `await`. A readiness gate must not admit requests
@@ -75,9 +87,8 @@ finish, then publish readiness only if its success condition holds. If the count
 successful events, preserve that meaning and provide a separate failure/abort path; blindly
 moving its signal into `finally` changes the contract. A timed-out or interrupted wait does not
 establish the latch's successful-await publication guarantee for unfinished workers. This
-snippet also assumes a stable task list and an executor that reports rejection; queued tasks
-removed before running or silently discarded never execute their `finally`. If submission fails
-partway through, the caller still owns previously accepted work and its cleanup.
+snippet also assumes a stable task list and an executor that reports rejection. Queued tasks
+removed before running or silently discarded never execute their `finally`.
 For lexically owned child tasks whose results and lifetime must be joined, compare
 `StructuredTaskScope` via [Structured concurrency](../structured-concurrency/guide.md) when the target permits its preview API. Keep a
 latch for an appropriate one-shot gate or external completion signal.

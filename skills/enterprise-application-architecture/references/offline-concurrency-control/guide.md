@@ -118,6 +118,8 @@ The mechanism can be forgotten on a new write path
   affected-row count must be tested. Normal versioned entity writes get this from the ORM; hand-written SQL and bulk
   updates need explicit participation. Incrementing the version invalidates old snapshots,
   but does not replace a predicate protecting the bulk operation's own expected state ([ORM behavior](../orm-behavioral-patterns/guide.md)).
+- A flush can skip an unchanged entity. If another effect depends on its revision, verify
+  [how that read is protected](optimistic-and-pessimistic.md#in-jpa) through commit.
 - Include snapshot-protected deletes and lifecycle transitions in that contract. Loading
   the latest entity before deleting it does not validate the editor's original revision.
   If identifiers or versions can be reused after deletion, recreation or restore, ensure

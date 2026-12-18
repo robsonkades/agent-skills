@@ -64,7 +64,8 @@ actual fetching path rather than assuming that changing LAZY to EAGER removes it
 
 ### JOIN FETCH and entity graphs express related, not identical, fetch plans
 
-`select o from Order o join fetch o.customer where …` requests a join in the query. An entity graph
+`join fetch o.customer` requires a matching customer. Use `left join fetch o.customer` when
+orders without a customer must remain in the result. An entity graph
 selects attributes to fetch, while the provider retains latitude over the SQL strategy and
 `fetchgraph` versus `loadgraph` changes how unspecified attributes are treated. Inspect generated
 SQL instead of assuming that a graph is a textual join-fetch equivalent. Graphs are useful when the
@@ -94,11 +95,12 @@ when choosing reload/refresh or a new unit of work rather than clearing a shared
 
 ### The cartesian product
 
-Join-fetching independent sibling to-many associations can return the product of their sizes:
+Join-fetching independent sibling to-many associations can return the product of their sizes.
+Ten items and five shipments can produce 50 rows, each repeating the order.
 
-```java
-// 10 items x 5 shipments = 50 rows, each repeating the order
-select o from Order o join fetch o.items join fetch o.shipments where o.id = :id
+```hql
+select o from Order o join fetch o.items join fetch o.shipments
+where o.tenant = :t and o.id = :id
 ```
 
 Hibernate de-duplicates root identity in supported shapes, so the defect may be invisible in the
@@ -163,11 +165,32 @@ measure its secondary SQL and loaded collection count rather than assuming page-
 
 ### DTO projections
 
-```java
-record OrderRow(Long id, String customerName, BigDecimal total) {}
+Suppose a tenant's list must include orders without a customer. The projection must accept
+a null name. This example uses a Java record where supported by the project.
 
-select new com.example.OrderRow(o.id, o.customer.name, o.total) from Order o where …
+```java
+package com.example;
+
+import java.math.BigDecimal;
+
+public record OrderRow(Long id, String customerName, BigDecimal total) {}
 ```
+
+Bind `:t` from the authorized tenant scope. This HQL assumes the association itself enforces
+that scope, for example through a foreign key on `(customer_id, tenant)`.
+
+```hql
+select new com.example.OrderRow(o.id, c.name, o.total)
+from Order o left join o.customer c
+where o.tenant = :t
+```
+
+In [Hibernate 6.6](https://docs.hibernate.org/orm/6.6/querylanguage/html_single/), navigating
+`o.customer.name` without an explicit join introduces an inner join. Use an inner join when
+the result requires a matching customer. Even with a left join, a predicate like
+`where c.active = true` drops unmatched orders. Put that condition in the join's `on` clause
+if it only limits which customer details to show. Keep root authorization in force either way.
+Check the IDs and names with a matching order, one without a customer and another tenant's order.
 
 This scalar constructor projection does not create managed entities or lazy proxies in the DTO.
 Joins can still multiply/filter rows and query execution may AUTO-flush existing pending writes.

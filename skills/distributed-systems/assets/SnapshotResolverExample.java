@@ -1,9 +1,11 @@
 import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -56,20 +58,27 @@ public final class SnapshotResolverExample {
         /**
          * The caller authenticates this source and supplies a complete scoped snapshot.
          * revalidated may be true only for an authoritative re-read, never a cache replay.
-         * The predicate is a bounded pure function; no I/O belongs inside this method.
+         * Supply a stable list or snapshot iterator and a bounded pure predicate.
+         * No I/O belongs inside this method.
          */
         synchronized boolean accept(String sourceEpoch, long revision, List<URI> endpoints,
                                     boolean revalidated) {
             if (!epoch.equals(sourceEpoch) || revision < 0) {
                 throw new IllegalArgumentException("Unexpected authority epoch or revision");
             }
-            if (endpoints.size() > maximumEndpoints) {
-                throw new IllegalArgumentException("Too many endpoints");
+            // This monitor does not protect the caller's list. Bound one traversal,
+            // counting every record before Set.copyOf can collapse duplicates.
+            List<URI> observed = new ArrayList<>();
+            for (var iterator = endpoints.iterator(); iterator.hasNext(); ) {
+                if (observed.size() == maximumEndpoints) {
+                    throw new IllegalArgumentException("Too many endpoints");
+                }
+                observed.add(Objects.requireNonNull(iterator.next()));
             }
-            Set<URI> copy = Set.copyOf(endpoints);
-            if (!copy.stream().allMatch(allowedDestination)) {
+            if (!observed.stream().allMatch(allowedDestination)) {
                 throw new IllegalArgumentException("Destination outside service policy");
             }
+            Set<URI> copy = Set.copyOf(observed);
             if (current != null) {
                 if (revision < current.revision()) {
                     return false;
@@ -199,6 +208,17 @@ public final class SnapshotResolverExample {
                 "An endpoint from another environment must be rejected");
         rejected(() -> resolver.accept("catalog/prod/epoch-1", 4,
                 List.of(A, B, A), false), "Input size is bounded before deduplication");
+        // Simulate a writer appending between a size check and iterator creation.
+        List<URI> growing = new CopyOnWriteArrayList<>(List.of(A, B)) {
+            @Override public Iterator<URI> iterator() {
+                add(A);
+                return super.iterator();
+            }
+        };
+        rejected(() -> resolver.accept("catalog/prod/epoch-1", 4, growing, false),
+                "A duplicate appended before capture must still count toward the limit");
+        check(resolver.resolve(Policy.BOUNDED_STALE).state() == State.EXPIRED,
+                "Rejected updates must not extend the expired view");
         check(resolver.resolve(Policy.FRESH_ONLY).revision() == 3,
                 "Rejected records must not corrupt the accepted snapshot");
         check(resolver.accept("catalog/prod/epoch-1", 4, List.of(B), false),

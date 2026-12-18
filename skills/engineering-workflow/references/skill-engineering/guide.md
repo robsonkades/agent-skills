@@ -53,8 +53,9 @@ a narrow review can conclude that no change is needed, with its scope and limits
    including conditional detail that keeps the common path focused. Read `references/skill-engineering/resource-design.md` when
    choosing between a reference, a script and an asset.
 7. **Review against the gates below**, then against `references/skill-engineering/anti-patterns.md`.
-8. **Validate the actual change.** Check links and metadata, run relevant example/script
-   checks when applicable, and follow repository integration rules. Report checks that
+8. **Validate the actual change.** Check links and metadata. For packaged skills, verify
+   [resource routing](resource-design.md#routing) against the distributed layout. Run relevant
+   example/script checks when applicable and follow repository integration rules. Report checks that
    ran separately from written cases or unexecuted plans; implement justified in-scope
    corrections when the task requests improvement, rather than stopping at suggestions.
 
@@ -128,7 +129,7 @@ THEN read references/skill-engineering/evaluation.md and add proportionate evalu
       actual neighbouring owner where that avoids confusion
 - [ ] Substantial conditional detail is routed; critical guards remain visible
 - [ ] Consequential rules have checkable criteria in appropriate outputs, artifacts or traces
-- [ ] Every supporting file is routed from the body by an explicit condition
+- [ ] Each supporting resource has a checkable route from its entry point and an explicit use condition
 - [ ] Repetition has a safety or routing purpose; detailed rules have one authoritative home
 - [ ] Each file has a useful purpose that justifies its context and maintenance cost
 - [ ] Material changes trace to a supported finding and an observable acceptance criterion;

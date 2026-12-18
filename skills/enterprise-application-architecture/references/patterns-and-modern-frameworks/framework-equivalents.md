@@ -122,10 +122,12 @@ participating repository calls, so there is no universal transaction-per-query r
 
 ### Optimistic Offline Lock → `@Version`
 
-**Provided:** the version column, the `WHERE` clause, the exception.
+**Provided:** version checking for ordinary updates and deletes of a versioned entity.
+Flushing an unchanged entity may issue no update. When another write depends on that
+entity's revision, verify the [read protection](../offline-concurrency-control/optimistic-and-pessimistic.md#in-jpa).
 
-**Not provided:** returning the editor's original version (a fresh server read protects only
-subsequent races, not earlier thinking-time edits); conflict presentation and valid retry.
+**Not provided:** carrying the editor's original version through the request and checking
+it on submission, presenting a conflict or determining whether retry is valid.
 Bulk statements need explicit version participation: incrementing invalidates old editors,
 while an expected-version predicate protects the bulk operation's own stale snapshot
 ([Offline concurrency](../offline-concurrency-control/guide.md)).

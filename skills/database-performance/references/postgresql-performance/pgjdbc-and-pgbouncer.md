@@ -18,8 +18,10 @@ and possibly binary transfer, so change it only for a supported scoped reason, n
 
 `reWriteBatchedInserts=true` can combine compatible inserts, subject to parameter/driver size limits.
 Confirm the exact property spelling and driver version, server-visible statements, round-trips, update
-counts, and error semantics. Above the JDBC/rewrite knee, evaluate `COPY` rather than indefinitely
-increasing batch size.
+counts, and error semantics. For `ON CONFLICT DO UPDATE`, check
+[repeated keys in a single command](../database-bulk-loading/engine-mechanisms.md#postgresql-upserts)
+before enabling rewrites. For larger loads, compare `COPY` into staging and an explicit merge
+policy once larger JDBC batches stop helping.
 
 ## Result streaming
 

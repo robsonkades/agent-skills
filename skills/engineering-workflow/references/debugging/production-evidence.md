@@ -13,8 +13,8 @@
 | Database state     | Snapshot-visible data; supported activity/lock state        | Full history of writes and rolled-back attempts   | Mutating            | Query/isolation dependent        |
 | Deployment history | What changed and when                                       | Whether the change is the cause                   | Retained            | Free                             |
 
-The two rows in bold are the ones people destroy. A restart is the standard first response to
-an incident, and it takes the thread and heap state with it permanently.
+Restarting discards live thread and heap state. It can also lose buffered events. Choose
+mitigation and capture order from the incident's impact, authority and recovery budget.
 
 For database evidence, record the endpoint (primary/replica), query interval, isolation/snapshot
 and visibility permissions. An absent row can reflect a stale snapshot, replica lag, filtering,
@@ -33,8 +33,13 @@ recovery deadline; request a bounded capture plan with collection failures recor
 use the budget-aware fallback below and state any missing coverage. Artifact analysis remains with
 the relevant specialist; no handoff extends the incident's recovery budget.
 
-Mitigation and diagnosis compete. Choose cheap, relevant evidence within the incident budget;
-this order is a candidate, not a prerequisite to mitigation:
+Before any live action, verify authority for the operation and target. For a single JVM,
+replace `<pid>` with its verified positive numeric process ID in the tool's PID namespace.
+Recheck the instance and start time before collection, especially after a restart. With
+`jcmd`, PID `0` targets all available JVMs and a main-class selector can match several.
+If identity or scope is uncertain, skip the command and use existing evidence.
+
+Choose cheap, relevant evidence within the incident budget. Adapt this sequence as needed.
 
 1. **Note the time and the deploy version.** Free, and irreplaceable later.
 2. **Thread evidence**, when relevant — repeated captures a few seconds apart can show persistence,
@@ -80,12 +85,14 @@ Detailed event selection and JFC configuration belong to `java-performance` (Adv
 
 Correlate independent sources to test hypotheses; two agreeing signals can still share a confounder.
 
-- **Latency up, CPU flat, threads blocked** → waiting on something: a lock, a pool, a
-  downstream call. Thread dump names it (java-concurrency (Concurrency diagnostics)).
+- **Latency up, CPU flat, threads waiting** → compare sampled stacks with lock ownership,
+  pool queues and downstream timing. Check that captures cover the affected work. Idle workers
+  can wait normally and a single stack cannot establish duration or cause. Use
+  `java-concurrency` (Concurrency diagnostics) for deeper investigation.
 - **Latency up, CPU up, allocation up** → increased work, load/mix or GC are candidates. Normalize
   by completed work and combine GC logs with allocation/CPU evidence (java-performance).
-- **Errors on one node only** → configuration, image version, or hardware. Compare the node's
-  environment before reading any code.
+- **Errors on one node only** → compare telemetry coverage, routing, traffic mix and data
+  partitions as well as configuration, image version and hardware against a healthy peer.
 - **Errors start exactly at a deploy** → the deploy is the leading hypothesis, not proof. Compare
   config, traffic, dependency, and infrastructure changes on the same boundary. Roll back when it
   is safe, reversible, and likely to reduce impact; do not roll back an irreversible migration or

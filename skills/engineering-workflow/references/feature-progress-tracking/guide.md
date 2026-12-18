@@ -43,6 +43,14 @@ resumption, not workflow accounting for its own sake.
 
 ## Workflow
 
+First separate a status question from an authorized update. For a standalone “where did we leave off?”,
+read the relevant records and evidence, distinguish recorded state from supported state and
+report corrections and next steps in the response. Leave the snapshot, log and external tracker
+untouched. Apply the write steps below only within existing tracking authority and ownership.
+If a write is unavailable, hand off the unsaved delta. Neither request alone calls for running
+validation, publishing a report or implementing the next resource. An interim status request
+during active work preserves the existing assignment unless the user pauses or changes it.
+
 1. **Reuse the established tracking location and record format.** The table and log are roles,
    not mandatory separate files. On resumption, locate that entry point and reconcile the selected
    resource's recorded state with its accepted scope, current implementation and evidence before
@@ -70,13 +78,13 @@ resumption, not workflow accounting for its own sake.
 6. **Leave an actionable handoff at the end of every session.** Name the next resource, owner,
    starting file/check, expected result and any prerequisite still preventing that action.
    Verify that the entry point links to the corrected state and evidence, whatever the status.
-7. **Track revision impact.** Record the Product/Engineering or Tech baseline and plan revision. When
-   either, the implementation, or a relevant environment/configuration assumption changes,
-   trace the actual acceptance, implementation and evidence impact. Reopen `RES-*`
+7. **Track revision impact.** Identify the accepted definition, criteria, contract and plan revisions.
+   Trace how any change to this baseline, the implementation or a relevant environment or
+   configuration assumption affects acceptance, implementation and evidence. Reopen `RES-*`
    and mark `EV-*` stale only where their coverage is invalidated; a new revision label or reordered
    plan alone does not invalidate a passing check. Name what triggered each state change.
 
-Load [artefact formats](artefact-formats.md) when creating or resuming records, or
+Load [artefact formats](artefact-formats.md) when creating, reconciling or resuming records, or
 when evidence applicability, access or retention puts a completion claim in doubt, or a status
 update needs to explain an outcome that changed the next action.
 
@@ -116,9 +124,9 @@ THEN reconcile accepted scope, code revision and evidence before changing state.
      Record what was established and reopen affected work; do not rewrite acceptance to fit code.
 
 IF the feature is Light/Inline
-THEN keep proportionate inline status; do not create a dossier for ceremony. If work must cross a
-     session or owner, change persistence to Dossier and preserve the current state before handoff;
-     this alone does not increase technical depth.
+THEN keep proportionate inline status. When work needs a durable record or crosses a session
+or owner, switch to Dossier and preserve the current state within the authorized scope.
+This alone does not increase technical depth.
 ```
 
 ## Constraints
@@ -142,7 +150,7 @@ THEN keep proportionate inline status; do not create a dossier for ceremony. If 
 
 ## Output
 
-The progress table, current, and the report derived from it:
+Report the reconciled state, including material discrepancies with the saved table.
 
 ```text
 Feature      Asynchronous order dispatch
@@ -152,7 +160,7 @@ Next         RES-09 (metrics), agent-B; inspect plan.md#res-09 paths for missing
 Plan changes RES-06 added 2026-09-05; RES-11 cancelled 2026-09-04
 ```
 
-For a tracking-only request, produce this record and handoff; executing the next resource belongs
+Say which changes were saved or remain proposed. Continuing with the next resource belongs
 to [Execution](../feature-execution/guide.md) and requires that work to be in the authorized scope.
 
 Keep the report proportionate; include material validation gaps and changed assumptions when

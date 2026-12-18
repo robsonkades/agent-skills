@@ -1,8 +1,10 @@
 # Processo de engenharia e entrega
 
-A skill [engineering-workflow](../skills/engineering-workflow/SKILL.md) reúne os 25 guias da família em um pacote na versão 1.0.0. Para usar um guia, indique a tarefa e o tópico desejado ao agente. Todos os guias acompanham a instalação básica. As sugestões externas são opcionais.
+A skill [engineering-workflow](../skills/engineering-workflow/SKILL.md) reúne os 25 guias da família em um pacote na versão 1.1.0. Para usar um guia, indique a tarefa e o tópico desejado ao agente. Todos os guias acompanham a instalação básica. As sugestões externas são opcionais.
 
 Para uma funcionalidade, comece pelo [ciclo de entrega](feature-engineering.md) ou siga diretamente para a fase que resolve a questão atual. Para revisar skills, use o [método de revisão](../skills/engineering-workflow/references/skill-engineering/review-and-modernization.md). O guia de testes e os critérios de aprovação em CI ficam em [java-testing-strategy](java-testing-strategy.md).
+
+Para consultar o andamento, confronte o registro existente com a definição, os contratos e as evidências atuais. Informe o que mudou e quais verificações continuam válidas. Atualize os registros ou retome a implementação somente quando o pedido ou a autorização vigente incluir essas ações.
 
 ## Mapa de migração
 

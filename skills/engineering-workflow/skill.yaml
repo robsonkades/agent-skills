@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: engineering-workflow
-version: 1.0.1
+version: 1.1.0
 description: Plan, implement, debug or review software changes. Use for feature discovery, scope,
   acceptance criteria, architecture impact, alternatives, feasibility, decisions, contracts, risk,
   estimation, decomposition, readiness, implementation, progress tracking, code review, engineering

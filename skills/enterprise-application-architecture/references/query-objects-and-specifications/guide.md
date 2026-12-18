@@ -110,8 +110,9 @@ The query returns entities that are only read
 - Name reusable business criteria explicitly. Generic field predicates can support a
   constrained query builder but are not a substitute for domain names; validate their
   fields, operators and complexity.
-- Keep reusable predicates separable from pagination and sorting. A use-case query request
-  may contain both; cursors must bind their ordering and filters consistently.
+- Keep reusable predicates separable from pagination and sorting. Bind page tokens to the
+  search and ordering. [Reauthorize each page](query-performance.md#pagination-at-depth)
+  even when the token is valid.
 - Allowlist sortable fields, directions and supported null semantics. Validated ORM property
   paths are not inherently raw SQL injection, but interpolated identifiers and unsafe sort
   expressions can be. Bind values and choose SQL fragments from trusted constants.

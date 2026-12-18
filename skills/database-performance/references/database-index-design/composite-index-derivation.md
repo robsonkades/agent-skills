@@ -77,8 +77,8 @@ capabilities and costs rather than treating every direction change as a new inde
 
 Coverage is valuable when it avoids many random lookups, not merely because a column can be added.
 Estimate leaf bytes times row count and write frequency against lookups avoided times query
-frequency. Keep explicit projections: `SELECT *` makes coverage fragile and silently loses it after
-a schema addition.
+frequency. Prefer explicit projections. If `SELECT *` starts returning a new column absent from
+the index, the query can lose coverage. Check the actual projection and access path after DDL.
 
 ## Source
 

@@ -24,13 +24,15 @@ Worked, with O = 2, M = 3, P = 10 days:
 
 ```
 E  = (2 + 12 + 10) / 6 = 4.00 days
-SD = (10 − 2) / 6      = 1.33 days
+SD ≈ (10 − 2) / 6 = 4/3 days ≈ 1.33 days
+Variance ≈ ((10 − 2) / 6)² = 16/9 days² ≈ 1.78 days²
 ```
 
 **The formula's expected value is 4 days, while its modal input is 3.** That distinction is useful,
 but the beta-distribution shape and endpoint interpretation are modelling assumptions, not measured
-facts. The range/6 variance shortcut is not the exact variance of every beta-PERT
-parameterization. State which distribution or heuristic you use. Model probabilities can be
+facts. Dividing the range by six estimates the standard deviation. Squaring that estimate
+gives a heuristic variance that can differ from the exact variance of a chosen beta-PERT
+distribution. State which distribution or heuristic you use. Model probabilities can be
 reported conditionally; claiming observed reliability requires outcome-based calibration.
 All numbers below are illustrative, not observed delivery data.
 

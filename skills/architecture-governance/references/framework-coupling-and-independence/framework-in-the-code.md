@@ -176,11 +176,12 @@ can be just as constrained as published APIs.
 ## Enforcing the decision
 
 Automate the decision where static structure represents it faithfully. Semantic boundaries still
-require review and behavioral tests; rule cost depends on classpath size and complexity.
+require review and behavioral tests. For the ArchUnit 1.5.0 excerpts below, verify import
+and selection coverage as in [Boundary tests](../testing/boundary-and-contract-tests.md).
 
 ```java
 @Test
-void domainDoesNotDependOnTheFramework() {
+void domainAvoidsListedFrameworkPackages() {
     JavaClasses classes = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
             .importPackages("com.example");
@@ -190,22 +191,27 @@ void domainDoesNotDependOnTheFramework() {
             .resideInAnyPackage(
                     "org.springframework..",
                     "com.fasterxml.jackson..",
+                    "tools.jackson..",
                     "jakarta.servlet..")
             .check(classes);
 }
 ```
 
-Note what this rule deliberately does _not_ forbid: `jakarta.persistence`. That is the
-one-model decision made explicit and enforced — the domain may be persisted, but may not know
-about the web, the container or the serialiser. Write the rule to match the decision you
-actually made, and let the exclusion list document it.
+This one-model policy permits `jakarta.persistence` and excludes only the listed packages.
+Check the actual namespaces on upgrade. [Jackson 3.0](https://github.com/FasterXML/jackson/wiki/Jackson-Release-3.0)
+moved databind to `tools.jackson` while retaining `com.fasterxml.jackson.annotation`.
+A rule matching only the older prefix can miss a field of type
+`tools.jackson.databind.ObjectMapper`. Exercise a forbidden dependency for each relevant
+namespace and a permitted JPA annotation. A passing rule cannot exclude other serializers
+or reflective access.
 
-A complementary partial rule catches direct raw entity return types. Reuse the imported
-`JavaClasses classes` above in the test fixture and the project's ArchUnit/JUnit dependencies:
+The next partial rule checks the raw return type of public web methods. Supply the
+imported `JavaClasses classes` as a fixture field and statically import
+`com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage`.
 
 ```java
 @Test
-void entitiesDoNotEscapeTheWebLayer() {
+void publicWebMethodsAvoidRawEntityReturnTypes() {
     methods().that().areDeclaredInClassesThat().resideInAPackage("..web..")
             .and().arePublic()
             .should().notHaveRawReturnType(resideInAPackage("..persistence.entity.."))

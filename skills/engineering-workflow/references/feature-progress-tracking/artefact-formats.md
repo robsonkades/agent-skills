@@ -152,7 +152,7 @@ RES-05 started.
 RES-05 paused, IN_PROGRESS. Consumer, deserialisation and happy path implemented;
 DispatchConsumerTest written but not run. Poison path outstanding.
 RES-07 blocked. The uniqueness scope of the idempotency key depends on whether a
-repeated dispatch is a duplicate. Asked as Q-08. Blocks RES-08. Agent-B continues with RES-09.
+repeated dispatch is a duplicate. Asked as Q-08. Blocks RES-08. RES-09 is next for agent-B.
 Plan amended: RES-06 added — implementing RES-05 revealed an acknowledgement-path question
 that no resource covered. Check the existing container/base
 consumer before adding manual acknowledgement; duplicated acknowledgement can break delivery.
@@ -164,6 +164,10 @@ says where things stand; the log says how they got there, and it is the artefact
 surprise explicable three weeks later.
 
 ## Resuming from the artefacts
+
+For a status-only task, perform the read-only reconciliation below and return the proposed
+corrections and next action in the response. Apply updates only when authorized to maintain
+the record. Confirm current ownership before writing.
 
 Find the established entry point from the repository's feature index, task link or existing
 tracking convention. Follow its links before creating another tracker. If a link is missing,
@@ -178,16 +182,22 @@ in the existing format, not required filenames:
 1. **progress.md** — the table, blockers, ownership, baselines and "Next".
 2. **plan.md** — the resource being resumed, its files and its validation, and the amendments
    section.
-3. **execution-log.md** — relevant entries since the last handoff and unresolved questions;
+3. **definition.md** and applicable **contracts** — match the accepted Product/Engineering or
+   Tech revision, criteria and contract obligations to the proposed work and its evidence.
+4. **decisions/** — check relevant decisions, accepted gaps, expiry and supersession. For these
+   and the baseline above, follow the authoritative index or search by criterion, contract,
+   resource and affected surface even if the plan omits a link.
+5. **execution-log.md** — relevant entries since the last handoff and unresolved questions;
    the last two entries may concern unrelated parallel work.
-4. **decisions/** — only the records the resource cites.
-5. **analysis.md** — only if the resource's purpose is unclear from the plan.
+6. **analysis.md** — only if the resource's purpose is unclear from the plan.
 
 Inspect applicable repository instructions, current authorization, ownership and working-tree
 changes. Read the resumed resource's code, callers and tests; match its acceptance criteria
 and evidence to the current revision. File existence and an executable test command prove
-neither prior execution nor present correctness. Reuse unaffected valid evidence; rerun checks
-when changes or gaps invalidate it, not merely because a new session began.
+neither prior execution nor present correctness. Reuse unaffected valid evidence. When changes
+or gaps invalidate coverage, identify the missing checks. Rerun them only within authorized
+validation work. If the accepted revision cannot be established, report the last evidenced
+state and leave dependent readiness or completion unconfirmed.
 
 Reconcile sources according to the claim they support: an accepted contract establishes intended
 behavior, code shows the implementation, and a check result establishes only what ran under its
@@ -213,13 +223,14 @@ Name its starting file, section or check, the result it should produce, and any 
 must be resolved first. "Continue RES-05" is insufficient when the next owner must rediscover
 which assertion failed or which question remained open. A tracking-only request stops at this
 handoff; route implementation or required validation to the resource owner without implying it
-ran. Before handing off, reopen the entry point and follow the selected resource's links to
+ran. After an authorized update, reopen the entry point and follow the selected resource's links to
 confirm that the correction, supporting evidence and next action were actually persisted. Record
 any inaccessible evidence and apply the evidence-retention rules above.
 
 ## Feature status line
 
-For a report, a status update or a commit message, derive the counts from the table:
+Derive counts from the table. If reconciliation changes them, label saved and proposed counts
+separately until the update is persisted.
 
 ```text
 async-order-dispatch: 4/10 done, 1 in progress, 2 blocked (Q-08), 2 todo, 1 cancelled — next RES-09 (agent-B)

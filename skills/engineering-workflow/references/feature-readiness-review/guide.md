@@ -50,8 +50,12 @@ Check that accepted gaps remain valid for the reviewed revision, stage and resou
 Reassess affected scope when an expiry or reopen condition is met; prior acceptance does not
 erase declared blockers or establish current readiness.
 
-Return `RETURN TO PRODUCT`, `RETURN TO ENGINEERING`, or `DECOMPOSE BEFORE PROCEEDING` with affected IDs;
-do not flatten every intake failure into “not ready”.
+For Gates 0 and 1, use the [gate result rules](../feature-lifecycle/artefact-contract.md).
+Return `PASS` when prerequisites for the reviewed scope hold. If proceeding relies on valid
+accepted gaps, use `PASS WITH ACCEPTED GAPS` only where those gaps permit that stage and scope.
+An outstanding required review leaves the gate pending. Name the missing reviewer or evidence.
+For a failed intake, identify the affected IDs and return to Product for intent or business
+criteria, to Engineering for technical decisions, or to decomposition for an undeliverable unit.
 
 ## Gate 1 — before implementation
 
@@ -64,8 +68,9 @@ THEN stop the dependent resources. Report affected IDs, evidence needed and retu
      continue authorized independent work. Stop everything only for a shared prerequisite.
 
 IF an item is OPEN and non-blocking
-THEN name it, name the resource it will block, and proceed to the resources it does
-     not affect.
+THEN explain why the reviewed work can proceed, who owns the item and where it becomes
+a prerequisite, if anywhere. Do not describe an unresolved item as an accepted gap
+without the applicable decision.
 
 IF an item is N/A
 THEN say why. "N/A" without a reason is the same as unchecked.

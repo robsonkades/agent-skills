@@ -10,10 +10,16 @@ test uses JUnit 5; the custom joiner uses `java.util`.
 | Need                                                    | Joiner                                                        | `join()` returns                |
 | ------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------- |
 | Every subtask must succeed; abandon the rest on failure | `open()` (default)                                            | `null`; read `Subtask`s         |
-| Same, but the results are homogeneous                   | `allSuccessfulOrThrow()`                                      | the results                     |
+| Same, but the results are homogeneous                   | `allSuccessfulOrThrow()`                                      | `Stream<Subtask<T>>`            |
 | First success wins; cancel the losers                   | `anySuccessfulResultOrThrow()` (26: `anySuccessfulOrThrow()`) | the winning result              |
 | Collect everything, successes and failures alike        | `awaitAll()`                                                  | `null`; inspect each            |
 | Stop when a condition is met                            | `allUntil(Predicate<Subtask<? extends T>>)`                   | all subtasks (a `Stream` in 25) |
+
+On [JDK 25](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/StructuredTaskScope.Joiner.html),
+`allSuccessfulOrThrow()` lets the owner collect values with
+`scope.join().map(Subtask::get).toList()`. On JDK 26 and 27, `scope.join()` already
+returns a `List<T>` for this policy. Check [the version matrix](api-by-jdk-version.md)
+before changing the joiner or its failure handling.
 
 Choosing `awaitAll()` means _you_ decide what each failed or missing result means. Independent
 optional widgets may remain useful after a partial failure; an operation requiring every result
@@ -172,6 +178,14 @@ parent ownership and close/release after the scope closes, including when `fork`
 do not also release it in the callable. Checking `isCancelled()` before acquisition or forking
 does not make that handoff atomic: another subtask can cancel the scope between the check and fork.
 
+Check whether the parent can still reach `join()`. If it takes one permit per fork and
+retains all permits until after close, a 20-permit parent blocks on item 21 even if the
+first 20 tasks finish. A scope timeout cancels children but cannot release permits held
+by the owner. Prefer acquisition in each task. If parent reservation is essential, reserve
+a whole bounded batch atomically within the remaining deadline, reject or defer on failure,
+and release the batch after its scope closes. Check that no child must reacquire that capacity
+and that batch boundaries preserve the required result and cancellation policy.
+
 ## Nesting, and what it buys
 
 ```java
@@ -254,8 +268,9 @@ before forking when that count is known. It is not a distributed-consensus quoru
 - **Owner reading a result before joining.** It throws. Joiner completion callbacks may read
   successful results; a partial-result join still requires checking each subtask's state.
 - **Classifying `FailedException` without inspecting its cause.** Match the underlying failure
-  through `e.getCause()`. Log the full throwable chain; logging only the wrapper's message loses
-  detail, while a full stack trace normally includes the cause.
+  through `e.getCause()`. Preserve the chain when propagating the error. For routine telemetry,
+  prefer a bounded failure category. Messages, suppressed exceptions and stack traces can
+  expose request data and credentials. Redact sensitive fields before sharing diagnostics.
 - **Assuming close is fast.** It waits for every subtask. Measure it — the difference
   between "scope failed" and "scope returned" includes termination, cleanup and scheduling.
 - **Reusing a `Joiner`.** One per `open`, always.
@@ -265,42 +280,11 @@ before forking when that count is known. It is not a distributed-consensus quoru
 
 ## Testing a scope
 
-```java
-@Test
-void oneFailureCancelsTheSibling() {
-    AtomicBoolean siblingInterrupted = new AtomicBoolean();
-    CountDownLatch siblingStarted = new CountDownLatch(1);
-
-    assertThrows(StructuredTaskScope.FailedException.class, () -> {
-        try (var scope = StructuredTaskScope.open()) {
-            scope.fork(() -> {
-                try {
-                    siblingStarted.countDown();
-                    Thread.sleep(Duration.ofSeconds(30));   // interruptible on purpose
-                } catch (InterruptedException e) {
-                    siblingInterrupted.set(true);
-                    throw e;
-                }
-                return null;
-            });
-            scope.fork(() -> {
-                if (!siblingStarted.await(2, TimeUnit.SECONDS)) {
-                    throw new AssertionError("sibling did not start");
-                }
-                throw new IllegalStateException("boom");
-            });
-            scope.join();
-        }
-    });
-
-    assertTrue(siblingInterrupted.get());   // the guarantee, asserted rather than assumed
-}
-```
-
-Assert three things across the suite: the sibling was cancelled, the block returned within a
-bound (proving `close` did not hang), and the resource the subtask held was released. A test
-that only asserts the thrown exception proves nothing about the lifetime guarantee, which is
-the reason the API exists.
+Use the [JDK 25 sibling cancellation test](../concurrency-testing/deterministic-tests.md#a-structured-scope).
+Start the failing action after its sibling has acquired a resource. Assert the exact failure
+cause, interruption of the sibling, resource return after close and elapsed time. A fixture
+timeout can also produce `FailedException` and interrupt a sibling, so checking the wrapper
+and interruption alone can let the wrong failure pass.
 
 Also cancel before a later `fork`: assert that its body never starts and that a resource acquired
 by the owner is still released exactly once. Successful-path cleanup alone misses this case.
@@ -312,12 +296,10 @@ an in-process timeout that merely interrupts the owner can itself remain stuck i
 
 ## Reading the thread dump
 
-```bash
-jcmd <pid> Thread.dump_to_file -format=json /tmp/dump.json
-```
+For an authorized `Thread.dump_to_file` capture, use the `tracked` view in
+[thread dump coverage and safeguards](../concurrency-diagnostics/thread-dump-reading.md).
 
-Scopes appear as objects containing their forked threads with a reference to the parent
-scope, so the whole tree can be reconstructed — the owner is usually parked in `join`, and
-the interesting frames are its children. `cf.withName("checkout")` is what makes that dump
-searchable; generated names/IDs and parent links still distinguish unnamed scopes, but do not
-explain their application purpose.
+Follow container IDs and parent references to trace the captured threads. An owner parked in
+`join` directs attention to its children. A dump can miss threads and samples them at different
+times. Corroborate a suspected stall with repeated captures and progress counters. A stable role
+such as `cf.withName("checkout")` helps identify scopes without exposing request or tenant data.

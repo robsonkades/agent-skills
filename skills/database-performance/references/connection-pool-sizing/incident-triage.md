@@ -62,13 +62,20 @@ that have not completed. Compare slow endpoints/transactions, lock waits, driver
 Verify the capture can see the target sessions. PostgreSQL restricts activity details for other
 roles; missing/null fields or an empty filtered result are inconclusive without visibility.
 Obtain an appropriately scoped capture from an authorized operator when access is insufficient.
-See [PostgreSQL 17 activity visibility and states](https://www.postgresql.org/docs/17/monitoring-stats.html#MONITORING-STATS-VIEWS).
+Use a fresh, short monitoring transaction for each sample in the affected database. PostgreSQL
+can reuse [activity snapshots](https://www.postgresql.org/docs/17/monitoring-stats.html) within a
+transaction. [statement_timestamp()](https://www.postgresql.org/docs/17/functions-datetime.html#FUNCTIONS-DATETIME-CURRENT)
+anchors durations to the observation statement while `now()` stays at transaction start.
+Keep unavailable ages null and correlate the PID with the right session at that time.
 
 ```sql
-SELECT pid, state, now() - state_change AS idle_duration,
-       now() - xact_start AS transaction_age, backend_xmin, wait_event_type, wait_event, query
+SELECT statement_timestamp() AS sampled_at, pid, state,
+       statement_timestamp() - state_change AS idle_duration,
+       statement_timestamp() - xact_start AS transaction_age,
+       backend_xmin, wait_event_type, wait_event
 FROM pg_stat_activity
-WHERE state IN ('idle in transaction', 'idle in transaction (aborted)')
+WHERE datname = current_database()
+  AND state IN ('idle in transaction', 'idle in transaction (aborted)')
 ORDER BY idle_duration DESC;
 ```
 
@@ -95,30 +102,40 @@ acquisition dependency; changing propagation also changes commit/rollback semant
 
 ## 4. Is it N+1?
 
-PostgreSQL examples assume `pg_stat_statements` is installed/configured and the operator can read
-the required statistics. Compare deltas over the incident window, accounting for resets and workload
-mix; all-time totals do not isolate one endpoint or deploy. Query text may contain sensitive literals.
+For [PostgreSQL 17](https://www.postgresql.org/docs/17/pgstatstatements.html), check that the
+installed `pg_stat_statements` extension tracks the work, exposes `stats_since` and permits
+the observer to see the key. For a known candidate, bind the database, role, query ID and
+top-level flag (`oid`, `oid`, `bigint`, `boolean`) in this prepared statement at both ends
+of the window. Keep 64-bit IDs and counts exact during export. Omit sensitive SQL text.
 
 ```sql
--- by total time: the expensive queries
-SELECT query, calls, total_exec_time FROM pg_stat_statements
-ORDER BY total_exec_time DESC LIMIT 20;
-
--- by call count: THIS is where N+1 shows up
-SELECT query, calls, mean_exec_time FROM pg_stat_statements
-ORDER BY calls DESC LIMIT 20;
+SELECT statement_timestamp() AS sampled_at, dbid, userid, queryid, toplevel,
+       stats_since, calls, total_exec_time
+FROM pg_stat_statements
+WHERE dbid = $1 AND userid = $2 AND queryid = $3 AND toplevel = $4;
 ```
 
-High calls may be legitimate high traffic; N+1 requires per-operation correlation with result count.
-Statements may also be slow individually. Compare query-count growth for different parent counts;
-select a fetch plan or batch-fetch/projection strategy that preserves pagination and avoids row
-explosion, then test that behavior ([ORM fetching and batching](../orm-fetch-and-batching-performance/guide.md)).
+For discovery, match scoped snapshots on the same server and full key **before** ranking by
+time and call deltas. Independent top lists can lose a candidate. Discard a comparison if a
+row is missing, `stats_since` changed, counters fell or continuity across a reset or eviction
+is uncertain. If the extension lacks the field, require other continuity evidence or use
+operation traces. Avoid resetting shared statistics to isolate a request.
+
+For a positive call delta, divide the increase in `total_exec_time` (ms) by the increase in
+`calls`. A rise from 800 to 920 ms and 50 to 60 calls gives 12 ms per successful execution
+completed in the window. With no new calls the mean is undefined. Check failures and
+in-flight work separately.
+
+High traffic can also raise call counts. Trace repeated SQL to its caller and compare calls per
+operation across different parent counts. For ORM amplification, choose and test a
+[fetch strategy](../orm-fetch-and-batching-performance/guide.md) that preserves pagination and
+avoids row explosion. Check individual statement cost as well.
 
 ## 5. Is the query itself the problem?
 
-Start with a non-executing plan. The following is a template, not runnable SQL; `ANALYZE` executes
-the statement, including functions and its real workload cost. Use a bounded, representative safe
-environment for execution and the target engine's timeout controls.
+Start with an existing plan or a safe estimate. In the PostgreSQL template below, `ANALYZE`
+executes the statement, including functions and its real workload cost. For a new execution,
+use an authorized, representative environment and the target engine's timeout controls.
 
 ```sql
 EXPLAIN (ANALYZE, BUFFERS) SELECT ...;

@@ -73,11 +73,9 @@ which is useful when transaction and authorisation boundaries need to be visible
 An ordinary application service in classical layering can make those duties explicit too;
 that need alone does not justify adopting concentric rings.
 
-For application-service conventions, use [Service layer](../service-layer-design/guide.md) only when the task explicitly
-adopts its `ddd-example/application` reference model; if that companion is unavailable, report
-the missing reference before claiming fidelity. For other projects, use their existing
-use-case contracts and accepted decisions. That reference model does not establish transaction
-or authorisation behavior: inspect the project's entrypoints and enforcement for those duties.
+Use [Service layer](../service-layer-design/guide.md) to locate the operation and its callers.
+Apply its `ddd-example/application` conventions only where explicitly adopted.
+Verify transaction and authorisation behavior through the project's actual entrypoints.
 
 **Costs:** port/data contracts and mapping where representations differ. Clean's boundary
 guidance permits simple arguments or data structures; separate request/response classes for

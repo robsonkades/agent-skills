@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: architecture-governance
-version: 1.0.2
+version: 1.1.0
 description: Decide, record, test or evolve software architecture. Use for architecture governance,
   quality attributes, trade-offs, ADRs, technical debt, fitness functions, coupling and quanta,
   component and release boundaries, framework dependence, architectural refactoring and legacy

@@ -28,6 +28,9 @@ class HttpCreditBureau implements CreditBureau {
 
     @Override
     public CreditAssessment assess(TaxId taxId, Money requestedLimit) {
+        if (!"BRL".equals(requestedLimit.currency())) {
+            throw new IllegalArgumentException("assessment requires BRL");
+        }
         try {
             var response = client.post()
                 .uri("/v3/assessments")
@@ -55,9 +58,13 @@ class HttpCreditBureau implements CreditBureau {
 ```
 
 The partial adapter assumes static imports of CreditAssessment's nested outcomes, configured
-RestClient base URL/timeouts, domain-owned exceptions and vendor DTO/mapping helpers. It assumes
-a BRL-only contract; validate requested currency and every required response field in those
-helpers. Unknown retry delay is not permission to retry. Classify 429/Retry-After and permanent
+RestClient base URL/timeouts, domain-owned exceptions and vendor DTO/mapping helpers.
+Here `Money.currency()` returns a string code. The vendor accepts only BRL and receives
+just the amount, so check the currency while it is still available. Test the same amount
+in BRL and USD and verify only the BRL request reaches the HTTP client. Validate required
+response fields in the DTO and mapping helpers.
+
+Unknown retry delay is not permission to retry. Classify 429/Retry-After and permanent
 4xx/authentication failures from the actual vendor contract rather than calling every error a
 business decline. Keep exception causes for restricted diagnostics, not client payloads.
 Here `Unavailable` means no usable assessment was obtained, not that the POST had no effect.

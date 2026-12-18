@@ -52,9 +52,10 @@ work to carrier-name counting. Inspect the current target and tuning history: `m
 is a startup input, not an immutable ceiling after runtime parallelism changes. See
 [Virtual thread internals](../virtual-threads-internals/guide.md) for unavailable estimates and compensation limits.
 
-Before using the capture commands, replace sample output paths with an access-restricted
-diagnostic directory and keep the collection window and enabled events appropriate to the
-claim. Recordings can contain file paths, remote hosts and application-specific fields;
+When needed, correlate the `tracked` and `platform` views in
+[thread dump interpretation](../concurrency-diagnostics/thread-dump-reading.md) for the
+same workload window. Protect the diagnostic directory and select only relevant events.
+Recordings can contain file paths, remote hosts and application-specific fields;
 depending on enabled events, they can also include process arguments or environment values.
 Inspect the fields in any export before sharing it, remove unnecessary sensitive values,
 and retain the original only under the applicable access and retention rules. `jfr print
@@ -62,18 +63,14 @@ and retain the original only under the applicable access and retention rules. `j
 source recording. Apply the same handling to rendered profiles and thread dumps.
 
 ```bash
-# Capture logical request stacks and platform-thread context for the same workload window.
-jcmd <pid> Thread.dump_to_file -format=json /tmp/d.json
-jcmd <pid> Thread.print > /tmp/platform-threads.txt
-
 # Pinning events: check recording settings; the default 20 ms threshold hides short cases.
 jfr print --events jdk.VirtualThreadPinned recording.jfr
 ```
 
 On JDK 21–23, identify candidate carriers from scheduler containers/stacks and correlate
 their counts across captures; names are implementation details. Do not count
-`VirtualThread-unparker` timer helpers or pollers as carriers. These shell commands assume
-a POSIX shell, compatible JDK tools, attach access and an existing recording.
+`VirtualThread-unparker` timer helpers or pollers as carriers. The `jfr` command assumes
+compatible JDK tools and an existing recording.
 
 Rules of reading:
 

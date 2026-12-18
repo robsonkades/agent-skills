@@ -10,19 +10,19 @@ behavior. Measure the selected projection rather than equating "projection" with
 ```java
 // Partial JPQL scalar DTO projection; Page may also execute a count query.
 public record OrderSummary(Long id, OrderStatus status, Instant placedAt,
-                           BigDecimal total, String customerName) { }
+                           BigDecimal total, String currency, String customerName) { }
 
 @Query("""
     select new com.acme.orders.OrderSummary(o.id, o.status, o.placedAt,
-                                            o.total.amount, c.name)
+                                            o.total.amount, o.total.currency, c.name)
       from Order o join o.customer c
      where o.status = :status
     """)
 Page<OrderSummary> summaries(@Param("status") OrderStatus status, Pageable page);
 ```
 
-Here `o.status` is an `OrderStatus`, so the constructor component must match; a raw SQL
-string result needs an explicit conversion or a separate DTO contract. This snippet omits
+Here `o.status` is an `OrderStatus` and `o.total.currency` is a string code. Match the
+constructor to the mapped types and verify conversions separately for raw SQL. This snippet omits
 application authorization for focus; real data and count queries must apply the trusted
 scope described in the composition reference.
 
@@ -75,9 +75,17 @@ SELECT ... FROM customer_order
 Keyset pagination requires a stable, unique sort key — hence the `id` tiebreaker — and it
 gives up direct arbitrary-page jumps. This example assumes non-null keys and matching
 comparison/order directions. Mutable sort keys or concurrent inserts can still change the
-traversal: define snapshot or live-view semantics and keep filter/scope fixed in the cursor.
+traversal. Define snapshot or live-view semantics.
 Do not promise constant cost from one index declaration; verify rows examined and plans.
 Choose from required navigation, consistency and actual depth.
+
+A client-held cursor identifies a position. Bind it to the search, ordering and relevant
+caller scope using trusted server state or verified token integrity. Check authorization
+on every request, including counts and subsequent fetches. A valid signature cannot establish
+that the caller still has access. If permissions change, restart the traversal or continue
+within current permissions according to the consistency contract. See
+[AIP-158 on page tokens](https://google.aip.dev/158#opacity) and
+[OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request).
 
 ## What composition does to plans
 
@@ -141,7 +149,9 @@ tests. A narrow review can reuse adequate existing evidence:
   For "has no red lines", seed empty, red-plus-blue and blue-only line collections;
   expect the empty and blue-only orders, never the mixed collection.
 - Test absent filters, empty sort, both directions, equal sort values, both date boundaries
-  (including a zone transition), mixed currencies and empty authorization scope.
+  (including a zone transition), mixed currencies and empty authorization scope. With identical
+  amounts in two currencies, verify both codes survive projection and a currency-specific
+  minimum admits only the matching currency.
 - For text filters, test literal `%`, `_`, the configured escape character and an apostrophe,
   plus nonmatching near-matches. Change only literal versus pattern mode and assert the
   intended difference; include empty input and any promised case/accent semantics. Keep
@@ -156,6 +166,8 @@ tests. A narrow review can reuse adequate existing evidence:
   framework releases when these composition semantics are part of an upgrade.
 - For paging, assert deterministic order and page traversal on a fixed fixture. Distinguish
   a List content-query budget from Page content-plus-count and Slice continuation behavior.
+  Replay a cursor under another tenant and after revoking access to a later row. Verify
+  no unauthorized data or counts appear. Check an unchanged authorized traversal too.
 - For streaming/chunks, abort during processing and verify resources are released and restart
   behavior meets the operation's contract.
 

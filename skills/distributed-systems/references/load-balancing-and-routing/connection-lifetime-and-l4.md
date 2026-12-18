@@ -152,7 +152,8 @@ about skew — check the negotiated protocol on a real connection rather than th
   Existing streams do not migrate, and an unfinished stream at or below the boundary can
   have an ambiguous outcome. Let the client/protocol and operation contract decide retry;
   GOAWAY does not itself require DNS refresh or a different backend. Bound stream lifetime
-  or design application-level resume when rollout requires it.
+  or design [application-level resume](../rpc-and-api-contracts/guide.md#stream-recovery)
+  when rollout can interrupt required work.
 - Connection pooling across tenants can create unfairness and shared head-of-line/flow-control
   effects. Conversely per-tenant channels can exhaust sockets, TLS state and memory.
 - Endpoint locality/zone routing intentionally creates unequal raw pod counts. Evaluate SLO,

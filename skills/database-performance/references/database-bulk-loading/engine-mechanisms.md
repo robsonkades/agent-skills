@@ -23,6 +23,30 @@ per statement, so combining statements can change audit/event counts without cha
 Preserve required effects, not merely the enabled flag; retain the existing path if the proposed
 grouping cannot meet that contract.
 
+## PostgreSQL upserts
+
+Before combining upserts, check whether two inputs can target the same row under the actual
+unique index, including expressions and any key normalization. Consider a table with primary
+key `id` and this statement shape.
+
+```sql
+INSERT INTO target (id, v) VALUES (7, 1), (7, 2)
+ON CONFLICT (id) DO UPDATE SET v = excluded.v;
+```
+
+Two separate one-row statements in that order can leave `v = 2`. In the single command shown,
+[PostgreSQL 17](https://www.postgresql.org/docs/17/sql-insert.html) cannot affect the same
+row twice and raises [SQLSTATE 21000](https://www.postgresql.org/docs/17/errcodes-appendix.html).
+This can happen even if the row was absent initially.
+
+Check the SQL emitted for the actual batch. For example, pgJDBC 42.7.8 checks
+[rewrite eligibility](https://github.com/pgjdbc/pgjdbc/blob/REL42.7.8/pgjdbc/src/main/java/org/postgresql/core/SqlCommand.java)
+before [combining value lists](https://github.com/pgjdbc/pgjdbc/blob/REL42.7.8/pgjdbc/src/main/java/org/postgresql/core/v3/BatchedQuery.java).
+Compare distinct and repeated keys, both within and across statement boundaries, in an
+isolated test. Check final values, side effects, errors and transaction recovery. Keep ordered
+statements if every transition matters. Collapse duplicates only under an explicit conflict
+policy that also preserves required effects.
+
 ## PostgreSQL COPY
 
 `COPY` is atomic by default and still enforces constraints and triggers. PostgreSQL 17/18

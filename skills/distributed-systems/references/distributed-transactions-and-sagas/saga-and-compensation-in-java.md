@@ -202,8 +202,9 @@ refund, credit or manual obligation when the original business outcome is no lon
 
 ## When the compensation itself fails
 
-The following block illustrates control flow, not a complete store API. Every state write requires
-the current ownership/version, and durable escalation must close the failure-to-enqueue crash gap.
+This Java pseudocode uses a claimed saga with its expected version and ownership epoch.
+Each store transition checks both atomically and returns the updated state or stops the
+attempt. Commit each transition before calling a participant outside that transaction.
 `CompensationRejectedException` is an application-specific participant result that establishes
 nonapplication of this compensation under its protocol, including any earlier unresolved attempt.
 A transport exception, generic runtime exception or inconclusive status lookup does not establish
@@ -212,20 +213,19 @@ that result.
 ```java
 void compensateCompletedBackwards(SagaInstance saga, SagaDefinitions definitions) {
     var plan = definitions.requireCompatible(saga.definitionId());
-    store.mark(saga.id(), COMPENSATING);
-    for (CompletedStep completed : store.completedStepsDescending(saga.id())) {
+    saga = store.enterOrResumeCompensation(saga);
+    for (CompletedStep completed : store.compensationsDueDescending(saga)) {
         var c = plan.requireCompensatable(completed.stepId());
-        store.markCompensationStarted(saga.id(), completed.id()); // commit before the call
+        saga = store.markCompensationStarted(saga, completed.id());
         try {
             c.compensate(completed.context());
         } catch (CompensationRejectedException e) { // definite participant rejection only
-            store.mark(saga.id(), completed.id(), COMPENSATION_FAILED, e.toString());
-            escalation.enqueue(saga.id(), completed.id(), completed.context());
-            return;                          // policy retries or routes to manual repair
+            store.failAndRecordRepair(saga, completed.id(), safeReasonCode(e));
+            return;
         }
-        store.mark(saga.id(), completed.id(), COMPENSATED);
+        saga = store.markCompensated(saga, completed.id());
     }
-    store.mark(saga.id(), COMPENSATED);
+    store.finishCompensationIfComplete(saga);
 }
 ```
 
@@ -234,12 +234,19 @@ whether exhausted work remains automatically retryable or enters manual repair. 
 and count in `COMPENSATION_FAILED`; without ownership the queue is a landfill. Compensation
 callbacks require authentication and authorization because replaying one mutates business state.
 
-The compensation block is control-flow pseudocode expressed in Java. All `store.mark*` operations
-must check current version/ownership and return refreshed state. Persist `COMPENSATION_FAILED`
-and its repair intent atomically (for example an outbox), or have a durable scanner discover the
-failure; a separate `escalation.enqueue` alone has a crash gap. Resolve a refund whose response
-was lost and skip known compensated steps. Never declare the entire saga compensated while an
-effect is unknown or its pivot has committed.
+`failAndRecordRepair` commits `COMPENSATION_FAILED` and a repair intent in one local
+[outbox transaction](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
+A durable scanner over failed steps can serve the same purpose. Publishing separately
+after commit leaves a crash gap unless there is such a recovery path. Deduplicate
+notifications by the persisted repair ID and recheck the current failure under a
+valid claim before acting. A delayed alert may concern an already resolved step.
+
+Map rejection reasons to bounded, allowlisted codes with a safe fallback.
+[Throwable.toString()](<https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Throwable.html#toString()>)
+can include sensitive provider text. Send an opaque repair reference and reason code,
+keeping effect context in the authorized store. Resolve lost refund responses before
+selecting work, skip completed compensations and require the final transition to verify
+all obligations. A committed pivot or an unknown effect blocks compensation completion.
 
 `completed.stepId()` selects the handler within the persisted definition; `completed.id()` identifies
 the recorded occurrence, including its own command keys and effect context. The `require*` calls
@@ -317,8 +324,11 @@ Additional cases the parameterised sketch does not reach:
   effect or remain unknown/repair; neither the old key nor a new key proves retry safety.
 - **Cancel before delayed execute** — status initially says not found, cancellation commits, then
   deliver the old execute; assert no reservation or charge is resurrected.
-- **Repair notification crash** — fail after durable compensation failure but before enqueue;
-  prove the scanner/outbox still schedules repair and an expired coordinator cannot overwrite it.
+- **Repair notification crash** — interrupt before and after the failure commit, then
+  redeliver the notification after repair. Verify recovery from the last committed
+  step or repair intent, one logical repair and no stale coordinator transition.
+  Include a synthetic secret in the participant error and check that the failure
+  record, notification and logs omit it.
 - **Ambiguous compensation or state write** — lose the refund response or its success-record
   response; preserve recoverable evidence and resolve the original effect before choosing repair.
   If recording intent fails, do not call the participant until durable intent is established.

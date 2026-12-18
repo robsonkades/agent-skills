@@ -21,7 +21,7 @@ sealed interface Outcome<T> {
 static <T> CompletableFuture<Outcome<T>> outcome(CompletableFuture<T> input) {
     return input.handle((value, failure) -> failure == null
             ? new Outcome.Success<>(value)
-            : new Outcome.Failure<>(unwrapKnownWrappers(failure)));
+            : new Outcome.Failure<>(failure));
 }
 ```
 
@@ -105,7 +105,7 @@ static <T> CompletableFuture<T> callerView(CompletionStage<T> operation) {
 ```java
 CompletableFuture<Price> visible = callerView(operation)
         .orTimeout(remaining.toMillis(), TimeUnit.MILLISECONDS)
-        .exceptionallyCompose(failure -> recoverOrPropagate(unwrapKnownWrappers(failure)));
+        .exceptionallyCompose(failure -> recoverOrPropagate(failure));
 ```
 
 This times out a caller-owned view, preserving the internal `operation`. It does not bound
@@ -144,7 +144,17 @@ throw. If the client can deliver the same resource object twice without transfer
 claim, deduplicate callback identity before this adapter: closing it on a failed `complete`
 would otherwise invalidate the winner already delivered to the caller.
 
+Decide who can request an abort. Here a trusted caller may observe the result or cancel it,
+but may not force a value or exception. A provider reporting its own cancellation counts as a
+failed call for this API. Passing a bare `CancellationException` to `completeExceptionally`
+would also set `isCancelled()` and send a spurious cancel back to the provider. Wrap that
+specific failure on both provider paths.
+
 ```java
+static Throwable providerFailure(Throwable failure) {
+    return failure instanceof CancellationException ? new CompletionException(failure) : failure;
+}
+
 CompletableFuture<Response> call(Request request) {
     var result = new CompletableFuture<Response>();
     final Cancellable call;
@@ -157,11 +167,11 @@ CompletableFuture<Response> call(Request request) {
             }
 
             @Override public void failure(Throwable failure) {
-                result.completeExceptionally(failure);
+                result.completeExceptionally(providerFailure(failure));
             }
         });
     } catch (RuntimeException startupFailure) {
-        result.completeExceptionally(startupFailure);
+        result.completeExceptionally(providerFailure(startupFailure));
         return result;
     }
     result.whenComplete((value, failure) -> {
@@ -182,6 +192,12 @@ is operationally meaningful: release any response resource whose ownership was n
 Ensure synchronous exceptions thrown by `client.start` are also represented. The example catches
 `RuntimeException`; adapt that boundary to the callback API's declared failures without masking
 process-integrity `Error`s.
+
+This policy changes the consumer's failure surface. If provider cancellation must itself
+appear as cancellation, or clients cannot be trusted with a mutable future, expose a separate
+cancel operation and an observation-only result. Arbitrate the cancel request against provider
+completion before forwarding it. A terminal state alone cannot establish who requested it.
+See the [Java 17 CompletableFuture cancellation and completion rules](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html).
 
 `call.cancel()` must be safe on a completing/cancelling thread; otherwise dispatch cancellation
 through an owned executor with explicit rejection handling. This hook handles cancellation,
@@ -208,17 +224,28 @@ when their side effects or capacity costs are unacceptable.
 ```java
 static Throwable unwrapKnownWrappers(Throwable failure) {
     Throwable current = failure;
-    while ((current instanceof CompletionException || current instanceof ExecutionException)
-            && current.getCause() != null) {
-        current = current.getCause();
+    int remaining = 32; // example traversal budget for this integration
+    while (current instanceof CompletionException || current instanceof ExecutionException) {
+        if (remaining-- == 0) return failure;
+        Throwable cause = current.getCause();
+        if (cause == null) break;
+        current = cause;
     }
     return current;
 }
 ```
 
-Use this at an integration boundary for type-based policy. Do not globally flatten every cause:
-`CompletionException` can itself be a meaningful application exception, and the wrapper/cause chain
-is useful evidence. Preserve the original as the logged or rethrown causal chain.
+Keep the original failure in each branch and pass it to `recoverOrPropagate`. Use this helper
+inside that policy only when the wrappers represent transport. Classify a known cause there
+and propagate the original on an unknown outcome. A `CompletionException` can itself carry
+application meaning.
+
+Two instances of a [CompletionException](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletionException.html)
+subclass can form a cycle through [initCause](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Throwable.html).
+An unbounded walk can stall the completing thread. The budget limits calls to `getCause()`
+and falls back to the original on cycles or excessive depth. It assumes each accessor itself
+returns promptly. Test a direct failure, nested wrappers, a missing cause, a two-node cycle
+and a chain beyond the budget. Assert identity of the fallback and bound the test externally.
 
 ## Test completion-order semantics
 
@@ -226,6 +253,11 @@ Use manually controlled futures to test already-complete and later-complete inpu
 two failures, executor rejection, action failure inside `whenComplete`, empty `allOf`/`anyOf`, timeout
 races and duplicate callback completion. Tests must assert both the returned outcome and whether
 losing work/resources were actually stopped or released.
+
+For the callback adapter, compare provider `failure(new CancellationException())` with caller
+`cancel(true)` on a pending result. The former preserves the cause without calling the
+provider back. The latter requests one abort even if cancellation is repeated. Exercise a
+late success on both paths and count releases of the discarded ownership claims.
 
 For result publication, exercise pending and already-completed owners. Complete or cancel a
 client's converted future; the owner and other observers must retain the genuine outcome.

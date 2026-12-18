@@ -1,8 +1,10 @@
 # Bancos de dados e performance
 
-A skill [database-performance](../skills/database-performance/SKILL.md) reúne os 12 guias da família em um pacote na versão 2.0.0. Para usar um guia, indique a tarefa e o tópico desejado ao agente. Todos os guias acompanham a instalação básica. As sugestões externas são opcionais.
+A skill [database-performance](../skills/database-performance/SKILL.md) reúne os 12 guias da família na versão 2.1.0. A instalação básica inclui todos os guias. As sugestões externas são opcionais.
 
-Comece pela triagem quando a origem da latência ainda for incerta. Para uma consulta específica, use o guia do mecanismo e compare planos, cardinalidade e tempos com a mesma carga. Para migrações, registre os limites operacionais, a verificação dos dados e o plano de recuperação.
+Comece pela triagem quando a origem da latência ainda for incerta. Informe o banco, a versão, a operação e o intervalo afetado. Use evidências já coletadas, com parâmetros sensíveis ocultos. Antes de solicitar outro plano, confira se o comando pode executar a consulta ou produzir efeitos externos.
+
+Para comparar consultas, mantenha a mesma carga e verifique quais registros cada alternativa devolve. Uma projeção mais rápida pode ter excluído pedidos sem cliente. Para cargas em lote, teste chaves repetidas e confira os efeitos após uma nova tentativa. Para migrações, registre os limites operacionais, a verificação dos dados e o plano de recuperação.
 
 ## Mapa de migração
 

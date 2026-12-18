@@ -83,6 +83,7 @@ engine/driver-specific behavior goes to that engine's owner. Root-cause proof ca
 | Pool capacity, connection hold time, HikariCP timeout/lifetime, or idle transaction                   | [Connection pools](../connection-pool-sizing/guide.md)                                |
 | N+1, fetch strategy, persistence context, ORM batching, or generated identifiers                      | [ORM fetching and batching](../orm-fetch-and-batching-performance/guide.md)           |
 | JDBC batch versus native load, staging, partial failure, resume, or upsert load                       | [Bulk loading](../database-bulk-loading/guide.md)                                     |
+| Missing CDC events, lag, snapshot coverage, retained logs or restart positions                        | [Change data capture](../change-data-capture-operations/guide.md)                     |
 | Request-path call amplification, result volume/materialization, or connections held across other work | `java-performance` (Architecture costs)                                               |
 | Greenfield engine decision or cross-engine migration                                                  | [Engine selection and migration](../database-engine-selection-and-migration/guide.md) |
 | Isolation and transaction boundary semantics in enterprise code                                       | `enterprise-application-architecture` (Transactions)                                  |

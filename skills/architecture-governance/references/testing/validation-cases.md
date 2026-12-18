@@ -1,17 +1,21 @@
 # Behavioral validation cases
 
 These teaching cases expose review mistakes and can serve as known-example regression prompts.
-They test agent decisions, not application correctness. No with/without-skill behavioral runs
-have been executed for this revision.
+They describe expected agent decisions. These specific cases have no recorded
+with/without-skill runs here.
 
-Separate example verification executed on 2026-09-05: the Java block in
-`boundary-and-contract-tests.md` was extracted into a temporary Maven project using ArchUnit
-1.5.0, JUnit Jupiter 5.11.4, Surefire 3.5.2 and JDK 25.0.3 with release 17 compilation.
+On 2026-09-05 the then-current Java block in `boundary-and-contract-tests.md` was
+extracted into a temporary Maven project using ArchUnit 1.5.0, JUnit Jupiter 5.11.4,
+Surefire 3.5.2 and JDK 25.0.3 with release 17 compilation.
 The one discovered test passed for an empty `com.acme.domain.Order` class; adding a field
 of type `com.acme.persistence.OrderStore` failed the dependency assertion. Changing the
 import root to `com.nonexistent` failed the selection guard. Restoring both passed again.
-To reproduce, put those two simple public fixture classes in `src/main/java`, the extracted
-test in `src/test/java`, use the listed dependencies/runner and run `mvn test` for each state.
+To exercise the current shared predicate, put those two simple public fixture classes in
+`src/main/java`, the extracted test in `src/test/java` and use the listed dependencies and
+runner. Run `mvn clean test` in a disposable fixture for each state. Repeat with
+`Order` moved to `com.acme.orders.domain` and no classes left in `com.acme.domain`.
+The nested layout must yield the same pass and dependency violation. Check that
+the runner actually discovers the test and the violation identifies `OrderStore`.
 This checks example compilation and two failure modes, not behavioral skill improvement.
 Compiling with release 17 on JDK 25 checks the source/API target; it does not establish that
 the dependencies and test runner execute on a Java 17 runtime.

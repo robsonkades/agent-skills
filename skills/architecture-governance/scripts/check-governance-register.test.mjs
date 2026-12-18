@@ -54,6 +54,8 @@ for (const [name, value, status, message] of [
     /characteristic name/,
   ],
   ['blank owner', register({ ...manual, owner: '  ' }), 1, /owner/],
+  ['invisible owner', register({ ...manual, owner: ' \u200b\u202e\u001b' }), 1, /owner/],
+  ['invisible metric', register({ ...manual, metric: '\u00ad\ufe0f' }), 1, /metric/],
   ['object metric', register({ ...manual, metric: {} }), 1, /metric/],
   ['missing consequence', register({ ...manual, consequence: null }), 1, /consequence/],
   ['impossible review', register({ ...manual, review: '2027-02-30' }), 1, /review date/],
@@ -93,6 +95,46 @@ test('automated and uncovered entries validate their distinct required fields', 
     assert.equal(run(register({ ...automated, [field]: [] })).status, 1);
   }
   assert.equal(run(register({ ...uncovered, risk: true })).status, 1);
+  assert.equal(run(register({ ...uncovered, risk: '\u2060' })).status, 1);
+});
+
+test('real text may include Unicode joining marks and direction controls', () => {
+  const result = run(register({ ...manual, owner: '\u2067تیم\u200cها\u2069 — operação' }));
+  assert.equal(result.status, 0, result.output);
+});
+
+test('invalid UTF-8 cannot turn into an apparent owner during decoding', () => {
+  const bytes = Buffer.from(JSON.stringify(register({ ...manual, owner: '!' })));
+  bytes[bytes.indexOf('!')] = 0xff;
+  const result = run(bytes, [], true);
+  assert.equal(result.status, 2, result.output);
+  assert.match(result.output, /UTF-8/);
+  assert.doesNotMatch(result.output, /metadata OK/);
+});
+
+test('malformed JSON diagnostics do not disclose file contents', () => {
+  const result = run('{"owner":PRIVATE_123}', [], true);
+  assert.equal(result.status, 2);
+  assert.match(result.output, /invalid JSON/);
+  assert.doesNotMatch(result.output, /PRIVATE/);
+});
+
+test('an invalid nested mode cannot dump its contents or break reporting', () => {
+  const depth = 12000;
+  const mode = '['.repeat(depth) + '"PRIVATE_123"' + ']'.repeat(depth);
+  const result = run(`{"entries":[{"characteristic":"test","governance":${mode}}]}`, [], true);
+  assert.equal(result.status, 1);
+  assert.match(result.output, /governance must be/);
+  assert.doesNotMatch(result.output, /PRIVATE_123|RangeError|TypeError/);
+});
+
+test('the complete failure report reaches a piped caller', () => {
+  const entries = Array(5000).fill(null);
+  const result = run({ entries });
+  assert.equal(result.status, 1);
+  assert.match(result.output, /5000 problem\(s\)/);
+  assert.match(result.output, /entry #5000: must be an object/);
+  assertSafeDiagnostic(result.output, entries.length + 1);
 });
 
 test('invalid invocation and invalid JSON return exit 2', () => {
