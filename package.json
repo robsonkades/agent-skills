@@ -45,9 +45,9 @@
     "@types/node": "^22.20.5",
     "@types/semver": "^7.5.8",
     "ajv": "6.15.0",
-    "eslint": "^10.11.0",
+    "eslint": "^10.17.0",
     "prettier": "^3.9.9",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.71.0"
+    "typescript-eslint": "^8.76.0"
   }
 }

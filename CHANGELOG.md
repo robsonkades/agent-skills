@@ -10,6 +10,14 @@ compatible set.
 
 ## [Unreleased]
 
+### Security
+
+- Update `tar` and `semver` for registry downloads and version range parsing.
+  Validate gzip trailers and tar headers, check entry sizes before allocation
+  and bound decompression even when the archive contains excess padding.
+- Refresh ESLint and TypeScript ESLint to resolve the development advisories
+  for `cross-spawn` and `minimatch`.
+
 ## [2.1.0] — 2026-12-17
 
 ### Changed
