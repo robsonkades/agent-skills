@@ -10,6 +10,27 @@ compatible set.
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-17
+
+### Changed
+
+- Expand `enterprise-application-architecture` 2.1.0 with guidance on service
+  boundaries, repository queries and concurrent updates.
+- Update `java-concurrency` 2.1.0 with cancellation, executor ownership and
+  deterministic tests for concurrent work.
+- Clarify how `engineering-workflow` 1.1.0 tracks feature scope, evidence and
+  readiness across implementation and review.
+- Extend `database-performance` 2.1.0 with checks for query plans, ORM batching,
+  connection pools and replication continuity.
+
+### Fixed
+
+- Validate nested domains and ownership in the `architecture-governance` 1.1.0
+  register checker and keep sensitive input out of syntax diagnostics.
+- Enforce the raw endpoint limit during snapshot capture in `distributed-systems`
+  2.1.0. Cover delayed replays, stream recovery and durable repair after failed
+  saga compensation.
+
 ## [2.0.0] — 2026-12-16
 
 ### Breaking changes
@@ -633,7 +654,8 @@ already carried every one of them.
   against the binary the way `$CODEX_HOME/skills` was, and installing a command there is
   reported as skipped rather than written to a guessed path.
 
-[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v1.11.1...HEAD
+[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/robsonkades/agent-skills/compare/v2.0.0...v2.1.0
 [1.11.1]: https://github.com/robsonkades/agent-skills/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/robsonkades/agent-skills/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/robsonkades/agent-skills/compare/v1.9.0...v1.10.0
