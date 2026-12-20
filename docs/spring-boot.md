@@ -22,8 +22,10 @@ investigação pontual, escolha o guia que permite testar a hipótese diretament
 O pedido “documente a API” já aciona o [guia de documentação completa](../skills/spring-boot/references/web/complete-api-documentation.md).
 Para cada operação no escopo, a skill cobre parâmetros, campos obrigatórios e
 opcionais, variantes, exemplos nomeados, respostas de sucesso e erros aplicáveis.
-Também orienta a verificar o contrato gerado, a configuração do Swagger UI e as
-requisições reais. Para documentar só um endpoint, indique o método e o caminho.
+Por padrão, a skill cobre todas as operações públicas, confere o contrato gerado
+por grupo e relata lacunas. Para restringir o escopo, indique um controller ou
+endpoint. A profundidade permanece a mesma. Em revisão, o agente só relata os achados.
+Personalizações do Swagger UI e testes de contrato exigem pedidos específicos.
 
 O exemplo `springdocs-reference` mostra o contrato de cadastro, inclusive o uso de
 `x-techmetrics` e de anotações de erro por operação. O exemplo `customer-reference`

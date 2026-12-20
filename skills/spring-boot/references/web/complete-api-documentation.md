@@ -1,10 +1,59 @@
 # Complete API documentation
 
-"Documente a API", "gere o Swagger" and "document this endpoint" request a usable
-consumer contract. Apply the full depth below to the requested scope, including
-when the user supplies no checklist. Implement it in the target and add regression
-tests. For an explicit review, report gaps and evidence. For a surgical fix, keep
-the change local. A generated page with inferred schemas alone is incomplete.
+“Documente a API” exige cobrir todas as operações públicas mesmo sem uma lista
+de requisitos. Para um controller ou endpoint, aplique os mesmos critérios no
+recorte pedido. Ao complementar, preserve o que já está correto. Em revisão,
+apresente as lacunas e evidências sem editar. Respeite correções pontuais.
+Personalizações do Swagger UI e testes de contrato são opcionais e independentes.
+Só execute a atividade solicitada, inclusive ao consultar guias complementares.
+
+## Conferência por unidade
+
+Use o JSON ou YAML da revisão em análise. Um exemplo publicado não comprova
+que o serviço já implementa o cenário.
+
+- **DOC-01** — Antes de editar, cruze perfis, grupos e seletores com os mapeamentos
+  MVC, inclusive herdados. Compare com os caminhos publicados nos dois sentidos.
+  Separe rotas implementadas, simulações e intenções do guia. Um 404 no documento
+  esperado exige conferir registro, perfil e URL. Deixe seu conteúdo não verificado.
+- **DOC-02** — Confira cada valor esperado de `info` após filtragem e configuração
+  em execução. Se aparecer um valor genérico, rastreie a chave reconhecida pela
+  versão, o recurso processado e os beans que a sobrescrevem. Preserve a política
+  local de versão. Não invente contato.
+- **DOC-03** — Confira o parâmetro herdado por nome e localização na operação
+  efetiva, incluindo o Path Item. Se faltar, rastreie a interface
+  e as substituições locais antes de acrescentar uma anotação.
+- **DOC-04** — Separe presença do corpo, presença de propriedade e aceitação de
+  nulo. Resolva `$ref` e aplique as restrições de `allOf` em cada ramo de `oneOf`
+  quando combinados. Confira direção e limites até o item de lista.
+  Se a criação exigir `itens[].saldo` e aceitar zero como mínimo, troque
+  `minimum: 1` por `minimum: 0` e inclua `saldo` em `items.required` se ausente.
+  Preserve a omissão permitida na atualização parcial.
+- **DOC-05** — Para cada erro aplicável, confira se a resposta compartilhada chega
+  ao grupo com mídia, schema e exemplo esperado. Compare um uso padrão, uma
+  sobrescrita e uma exclusão legítima quando existirem. Corrija a causa comum
+  uma vez e confira os demais consumidores, inclusive os que não foram editados.
+- **DOC-06** — Relacione exemplos de entrada e sucesso pelo cenário. Verifique
+  discriminador, nomes serializados, valores derivados e omissões. Em erros por
+  campo, confira se o caminho existe naquela variante e se a orientação corrige
+  a causa. Preserve respostas sem corpo.
+
+Registre antes e depois por perfil, grupo, método, caminho e variante. Para campos
+e respostas, acrescente direção, status, mídia e caminho JSON conforme aplicável.
+Use internamente `unidade | variante | regra | aplicabilidade | esperado | observado | status | evidência`.
+Se uma decisão depender de evidência indisponível, peça só o dado necessário.
+Conte cada par unidade–regra uma vez, separando propriedades independentes.
+Classifique como atendido, divergente, ausente, não verificado ou não aplicável
+com motivo. Condição desconhecida fica não verificada. Só marque ausência quando
+a fonte inspecionada permitir essa conclusão.
+
+Após a menor correção autorizada na fonte editável, repita a conferência afetada.
+Por grupo, informe totais separados de operações, propriedades, respostas e exemplos.
+Reconcilie a soma dos status por tipo e mostre desvios, exceções e evidências.
+Deixe a matriz completa para quando for solicitada.
+Separe clareza editorial, estrutura publicada e execução.
+Só declare cobertura completa com inventário reconciliado, obrigações atendidas
+e nenhuma dúvida de aplicabilidade que possa alterar a conclusão.
 
 ## Establish coverage
 
@@ -100,17 +149,17 @@ schemas and annotations must leave runtime error handling unchanged.
   The [configuration](../../assets/springdocs-reference/src/main/resources/application.yaml) uses
   `springdoc.open-api.info` with Maven version filtering and a runtime override.
   Use the target's supported configuration mechanism and version policy.
-- Carry confirmed domain, criticality and seasonality through
-  [@TechMetricsExtension](../../assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/annotations/TechMetricsExtension.java) and a
+- Se solicitada a extensão de classificação, use os valores confirmados com
+  [@TechMetricsExtension](../../assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/annotations/TechMetricsExtension.java) e
   [GlobalOperationCustomizer](../../assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/TechMetricsExtensionCustomizer.java).
   Read the handler's method annotation, including interface metadata. Emit
   `x-techmetrics` only on annotated operations with string `apiDomain`, string
   `apiLevel` and boolean `seasonal` (default `false` in this convention).
   Check both annotated and ordinary operations. Report missing classification data
   when needed instead of guessing it.
-- For interactive documentation, enable operation IDs, request duration, extensions,
-  filtering, both model expansion depths (2 in this example) and copyable cURL
-  snippets for Bash, PowerShell and CMD. Check [Swagger UI configuration](https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/).
+- Se solicitada a personalização do Swagger UI, configure os recursos pedidos,
+  como IDs, duração, extensões, filtros, profundidade de expansão dos modelos e
+  comandos cURL para Bash, PowerShell e CMD. Consulte a [configuração do Swagger UI](https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/).
   Prefer supported settings. The [initializer transformer](../../assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/SwaggerSnippetsTransformer.java)
   adds `requestSnippetsEnabled` to the tested webjar while preserving springdoc's
   initialization. Recheck this integration on upgrades. Follow [UI and publication](swagger-ui.md)
@@ -123,16 +172,25 @@ schemas and annotations must leave runtime error handling unchanged.
 
 ## Verify the result
 
-Add tests in the target. Use [OpenApiTests](../../assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/OpenApiTests.java) and
-[disabled documentation](../../assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/SpringdocsApplicationTests.java) as examples.
-Generate the actual document and check operation IDs, exact statuses, headers,
-media types, resolved references, properties, discriminator branches and named
-examples. Check metadata, extension scope, overrides, UI configuration and disabled
-routes. Validate the document and examples against the emitted dialect. Round-trip
-request examples through the configured mapper and compare representative positive
-and rejected requests with the actual HTTP boundary. Run the [fidelity checks](springdoc-openapi.md#verify-and-report-fidelity)
-for each published document. Exercise Try it out, example selection and snippet
-output in a browser when delivering the UI.
+Gere ou inspecione cada documento com o perfil correto. Compare a saída com o
+inventário, inclusive identificadores, metadados, respostas, cabeçalhos, mídias,
+referências, propriedades, discriminadores e exemplos nomeados. Valide o documento
+e os exemplos conforme o dialeto efetivo. Aplique as [verificações de fidelidade](springdoc-openapi.md#verify-and-report-fidelity)
+do escopo solicitado. Se a geração depender de uma suíte fora do escopo, procure
+um artefato atual ou endpoint local autorizado. Relate o que ficar sem verificação.
+
+### Personalização do Swagger UI sob pedido
+
+Confira configuração, alcance das extensões e operações sem personalização.
+Verifique no navegador as funções solicitadas, como seleção de exemplos,
+Try it out e comandos de chamada.
+
+### Testes de contrato sob pedido
+
+Se solicitados, use [OpenApiTests](../../assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/OpenApiTests.java) e
+[documentação desativada](../../assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/SpringdocsApplicationTests.java)
+como exemplos. Confira a desserialização com o mapper configurado e compare
+chamadas válidas e rejeitadas com as respostas HTTP reais em ambiente isolado.
 
 To replay the packaged tests, copy `assets/springdocs-reference/` to a temporary
 directory and run `mvn -B -ntp verify` there. The [POM](../../assets/springdocs-reference/pom.xml) uses Java 25,
@@ -141,7 +199,8 @@ controller and simulated registration dependency. It demonstrates documentation
 and binding. The 201 and 422 business outcomes are proposed. Verify the target's
 actual implementation separately.
 
-Report the operations and variants covered, contract and guide locations, tests run
-and any missing, inapplicable or unverified capabilities with reasons. Separate
-generated-contract, runtime and browser results. Do not claim completion with
-unexplained gaps in operations, properties or applicable features.
+## Entrega
+
+Indique a localização do contrato e do guia, os resultados da conferência por
+unidade e as limitações. Separe a evidência do documento da execução HTTP e,
+quando solicitados, dos testes e da verificação no navegador.

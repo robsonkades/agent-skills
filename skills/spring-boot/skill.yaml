@@ -1,8 +1,9 @@
 schemaVersion: 1
 name: spring-boot
-version: 2.1.0
-description: Build, review, test or troubleshoot Spring Boot 4 services. Generate complete
-  API documentation with springdoc, OpenAPI and Swagger UI. Use for beans, configuration,
+version: 3.0.0
+description: Build, review, test or troubleshoot Spring Boot 4 services. Use for "documente a API",
+  "gere o Swagger", "documente este controller" and equivalent requests for complete OpenAPI
+  documentation with springdoc, including reviews. Use for Swagger UI, beans, configuration,
   Web MVC, Spring Data JPA, transactions and events, API security, HTTP
   clients, observability, integration tests, Clean Architecture and hexagonal ports and adapters.
   Excludes Boot 3 migration and standalone domain modeling.

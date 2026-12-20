@@ -1521,10 +1521,11 @@ skills:
         path: skills/jvm-platform
         integrity: sha256-Kfq94zEJlmcDRK3hO3FWXy3Rfs87ho11Ziiiaa4apBY=
   - name: spring-boot
-    description: Build, review, test or troubleshoot Spring Boot 4 services. Generate complete API documentation with
-      springdoc, OpenAPI and Swagger UI. Use for beans, configuration, Web MVC, Spring Data JPA, transactions and
-      events, API security, HTTP clients, observability, integration tests, Clean Architecture and hexagonal ports and
-      adapters. Excludes Boot 3 migration and standalone domain modeling.
+    description: Build, review, test or troubleshoot Spring Boot 4 services. Use for "documente a API", "gere o Swagger",
+      "documente este controller" and equivalent requests for complete OpenAPI documentation with springdoc, including
+      reviews. Use for Swagger UI, beans, configuration, Web MVC, Spring Data JPA, transactions and events, API
+      security, HTTP clients, observability, integration tests, Clean Architecture and hexagonal ports and adapters.
+      Excludes Boot 3 migration and standalone domain modeling.
     keywords:
       - java
       - spring-boot
@@ -1572,8 +1573,8 @@ skills:
       - spring-http-clients
       - spring-security-for-apis
       - spring-transactions-and-events
-    latest: 2.1.0
+    latest: 3.0.0
     versions:
-      - version: 2.1.0
+      - version: 3.0.0
         path: skills/spring-boot
-        integrity: sha256-fCVokDLZ5KGleB9SgPteWMfaTC1v+qhUT4QYL8IqP9k=
+        integrity: sha256-i0jj4KJ5XmP1faArwqNZxRbAIXGuh2810E0JCDXWDOM=

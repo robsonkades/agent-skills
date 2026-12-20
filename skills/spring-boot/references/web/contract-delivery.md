@@ -2,7 +2,7 @@
 
 Read when creating an API, choosing documentation tooling, adding a consumer or changing
 the contract's source of truth. For a narrow fix, reuse the established pipeline and update
-its affected contract/tests. For a general API documentation request, apply
+its affected contract. For a general API documentation request, apply
 [complete API documentation](complete-api-documentation.md). In Spring MVC with no
 established alternative, use springdoc with a local Swagger UI. Treat public exposure
 as a separate decision.
@@ -58,12 +58,17 @@ Consult matching official references before recommending a dependency or version
    in prose where schemas cannot: pagination consistency, conditional updates, async completion,
    idempotency or quota behavior only when those contracts exist. Hypermedia requires real
    links/relations and client navigation needs; do not add Spring HATEOAS as a REST badge.
-4. Run the documenting/contract tests and generation using the project's build lifecycle.
+4. Gere a documentação pelo fluxo do projeto. Em OpenAPI, execute testes de contrato
+   somente sob pedido. Se a geração depender deles, procure uma saída atual da mesma
+   revisão e registre qualquer lacuna. Para REST Docs ou testes solicitados, siga as
+   verificações abaixo.
+
    Assert status, relevant headers and body, plus rejected input/no side effects. In REST Docs,
    strict field descriptors detect undocumented fields and missing non-optional fields in the
    exercised payload. Relaxed descriptors, ignored fields or whole-subsection descriptors can
    serve a focused scenario but cannot prove all nested properties are documented. Exercise
    optional values and variants separately; describing a field as optional does not test it.
+
 5. Assemble and inspect the delivered artifact: included snippets must be current, links and
    examples usable, and published OpenAPI must match the validated revision. Prevent stale
    snippets or a skipped test task from producing a seemingly current guide. A test returning
@@ -71,8 +76,8 @@ Consult matching official references before recommending a dependency or version
 6. Use the existing publication channel and audience policy. A versioned static contract or
    restricted guide can satisfy delivery without runtime `/v3/api-docs` or Swagger UI. Verify
    generation, validation, publication commands and required credentials are documented without
-   secrets; changes to real publication/access follow the task's authorization. If a UI is
-   supplied, follow [UI and publication](swagger-ui.md) and test its actual requests.
+   secrets. Changes to real publication/access follow the task's authorization. For requested
+   UI work, follow [UI and publication](swagger-ui.md) and test its actual requests.
 
 Use [springdoc/OpenAPI](springdoc-openapi.md) for generation and feature fidelity, and
 [schemas and examples](schemas-and-examples.md) for wire/schema agreement. For REST Docs,

@@ -193,17 +193,18 @@ publication choices; see [UI and publication](swagger-ui.md).
 3. Use a version-compatible OpenAPI validator for document semantics and a compatible schema
    validator for examples. Existing tooling is preferable; a JSON parser only proves syntax.
    A selected assertion suite has a named coverage limit and is not a universal validator.
-4. Execute minimum-valid and all-optionals request examples, representative variants, and
+4. Para testes de contrato solicitados, use um ambiente isolado.
+   Execute minimum-valid and all-optionals request examples, representative variants, and
    negative cases against an isolated server. Compare status/headers/body to the contract.
    Validate response examples too; do not label an invalid request a normal valid example.
    Exercise every polymorphic branch, omission/null/default states, conditional combinations,
    empty/out-of-range pages and applicable boundary violations. Compare normalized responses
    after each write path; passing creation tests does not establish PATCH or output constraints.
-5. When a UI is delivered, exercise its groups, descriptions, examples, schemas, authentication, and
+5. When UI work is requested, exercise its groups, descriptions, examples, schemas, authentication, and
    actual Try it out requests behind the intended context/proxy. Separate UI limitations
    from invalid specifications and runtime mismatches.
-6. Where a consumer client is generated, compile it and exercise representative use. Add
-   semantic contract diffing to existing CI: removed operations/fields, changed types,
+6. Where client verification is requested, compile it and exercise representative use. Add
+   semantic contract diffing only when CI work is requested. Removed operations/fields, changed types,
    newly required input and changed security can break consumers even when JSON is valid.
 
 Declare complete documentation only when all inventoried operations/properties and applicable

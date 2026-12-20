@@ -14,7 +14,8 @@ release, state the compatibility difference and respect its constraints unless m
 is authorized. A skill activation does not silently upgrade the application.
 
 For API documentation, start with [complete API documentation](complete-api-documentation.md).
-It uses the Springdocs reference for per-operation contracts, examples and tests.
+Use a referência para operações e exemplos. Personalizações do Swagger UI e
+testes de contrato exigem pedidos específicos, inclusive nos guias complementares.
 Use the [Customer pattern](customer-pattern.md) for CRUD, PATCH, search, pagination,
 async responses or its established global error policy. When reproducing that example,
 follow the [complete source index](customer-source-index.md)
@@ -177,7 +178,7 @@ Essential decisions remain these:
 - Documented responses must match controller, advice **and filter** behavior. Include success,
   applicable errors and headers, without inventing a body for 204 or a universal error shape.
 - For OpenAPI, generate/validate every published group and its examples against the chosen
-  dialect and HTTP behavior; exercise Swagger UI when supplied. For REST Docs, execute the
+  dialect and available HTTP evidence. Exercise Swagger UI on request. For REST Docs, execute the
   documenting tests and render the assembled guide, checking optional/variant coverage.
   Record limitations; an unexercised contract is not verified by an attractive publication.
 
@@ -225,7 +226,7 @@ modules and APIs; `@MockBean`/`@SpyBean` were removed, with Framework `@MockitoB
 `@MockitoSpyBean` available for appropriate bean overrides. Mock identity does not test JWT
 validation. Test transactions do not roll back writes made by another server thread.
 
-For the Springdocs contract tests, follow [the fixture instructions](complete-api-documentation.md#verify-the-result).
+Para testes de contrato solicitados, siga [as instruções](complete-api-documentation.md#testes-de-contrato-sob-pedido).
 For the broader Customer example, load [verification](verification.md) and copy the
 [Customer source bundle](../../assets/customer-reference/README.md) to an isolated temporary directory.
 Production code, package structure, pom and runtime configuration retain the reference;

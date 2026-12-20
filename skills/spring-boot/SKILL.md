@@ -1,7 +1,8 @@
 ---
 name: spring-boot
-description: Build, review, test or troubleshoot Spring Boot 4 services. Generate complete
-  API documentation with springdoc, OpenAPI and Swagger UI. Use for beans, configuration,
+description: Build, review, test or troubleshoot Spring Boot 4 services. Use for "documente a API",
+  "gere o Swagger", "documente este controller" and equivalent requests for complete OpenAPI
+  documentation with springdoc, including reviews. Use for Swagger UI, beans, configuration,
   Web MVC, Spring Data JPA, transactions and events, API security, HTTP
   clients, observability, integration tests, Clean Architecture and hexagonal ports and adapters.
   Excludes Boot 3 migration and standalone domain modeling.
@@ -27,12 +28,24 @@ Define the use cases, access rules, persistence and failure behavior, operationa
 expectations and acceptance checks. Implement a complete path across the required
 boundaries. For a local issue, start with the guide that can explain the observation.
 
-For "documente a API", "gere a documentação" or an equivalent request, deliver
-[complete API documentation](references/web/complete-api-documentation.md) by default.
-Cover every operation and wire property in scope, named examples, applicable errors,
-metadata, Swagger UI and contract tests. A narrower endpoint scope changes which
-operations to cover. Reduce the depth only for an explicitly limited task. Preserve
-the project's contract authority and access rules.
+## Documentação automática de APIs
+
+“Documente a API”, “gere o Swagger”, “complete a documentação” e pedidos equivalentes
+exigem a [documentação completa](references/web/complete-api-documentation.md).
+Descubra os requisitos no projeto sem pedir uma lista ao usuário. Cubra todas as
+operações públicas por padrão. Um módulo, controller ou endpoint delimita as
+operações e mantém a profundidade. Restrinja os critérios só por pedido explícito,
+como “documente somente os erros”. Em revisão, relate os achados sem editar.
+
+Documente metadados, acesso, parâmetros, corpos, modelos, propriedades aninhadas
+e opcionais, restrições, respostas aplicáveis, cabeçalhos e exemplos nomeados
+por cenário. Preserve a lógica, as regras de acesso e a fonte de verdade do contrato.
+Confira o documento de cada grupo, corrija omissões autorizadas e informe cobertura
+e lacunas conforme a [conferência por unidade](references/web/complete-api-documentation.md#conferência-por-unidade).
+
+Só personalize o Swagger UI ou crie, altere e execute testes de contrato quando
+o usuário pedir a respectiva atividade. Preserve os recursos existentes. Esses
+limites valem também para os guias vinculados e as instruções de verificação.
 
 ## Choose a guide
 
