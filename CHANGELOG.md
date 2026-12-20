@@ -10,6 +10,14 @@ compatible set.
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-20
+
+### Added
+
+- Extend `spring-boot` 2.1.0 with a guide to documenting each API operation
+  with springdoc, OpenAPI and Swagger UI. The new Springdocs example includes
+  named request and response examples, per-operation errors and contract tests.
+
 ### Security
 
 - Update `tar` and `semver` for registry downloads and version range parsing.
@@ -662,7 +670,8 @@ already carried every one of them.
   against the binary the way `$CODEX_HOME/skills` was, and installing a command there is
   reported as skipped rather than written to a guessed path.
 
-[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/robsonkades/agent-skills/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/robsonkades/agent-skills/compare/v2.0.0...v2.1.0
 [1.11.1]: https://github.com/robsonkades/agent-skills/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/robsonkades/agent-skills/compare/v1.10.0...v1.11.0
