@@ -1,6 +1,6 @@
 {
   "name": "@jvm-expert/agent-skills",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Install, update and publish AI coding-agent skills across Claude Code, Codex and future agents",
   "keywords": [
     "agent-skills",
@@ -41,12 +41,12 @@
     "access": "public"
   },
   "dependencies": {
-    "@jvm-expert/adapter-claude": "2.2.0",
-    "@jvm-expert/adapter-codex": "2.2.0",
-    "@jvm-expert/core": "2.2.0",
-    "@jvm-expert/installer": "2.2.0",
-    "@jvm-expert/node": "2.2.0",
-    "@jvm-expert/registry": "2.2.0",
+    "@jvm-expert/adapter-claude": "2.3.0",
+    "@jvm-expert/adapter-codex": "2.3.0",
+    "@jvm-expert/core": "2.3.0",
+    "@jvm-expert/installer": "2.3.0",
+    "@jvm-expert/node": "2.3.0",
+    "@jvm-expert/registry": "2.3.0",
     "commander": "^15.0.0",
     "picocolors": "^1.1.1"
   }

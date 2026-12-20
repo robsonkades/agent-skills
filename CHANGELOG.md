@@ -10,6 +10,17 @@ compatible set.
 
 ## [Unreleased]
 
+## [2.3.0] — 2026-12-20
+
+### Changed
+
+- `spring-boot` 3.0.0 documents all public operations by default, including
+  nested properties, constraints, applicable responses and named examples.
+  It checks each published OpenAPI group and reports coverage and unresolved gaps.
+  Requests scoped to a controller or endpoint retain the same depth.
+- **Migration for skill users** — Request Swagger UI customizations and contract
+  tests explicitly when needed. Existing customizations and tests are preserved.
+
 ## [2.2.0] — 2026-12-20
 
 ### Added
@@ -670,7 +681,8 @@ already carried every one of them.
   against the binary the way `$CODEX_HOME/skills` was, and installing a command there is
   reported as skipped rather than written to a guessed path.
 
-[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/robsonkades/agent-skills/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/robsonkades/agent-skills/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/robsonkades/agent-skills/compare/v2.0.0...v2.1.0
 [1.11.1]: https://github.com/robsonkades/agent-skills/compare/v1.11.0...v1.11.1
