@@ -224,9 +224,9 @@ Locate bottlenecks in SQL, indexes, ORM access and connection pools. Plan data l
 
 ### N. Spring Boot
 
-#### `spring-boot` — v2.0.4
+#### `spring-boot` — v2.1.0
 
-Configure, implement and test Spring Boot applications. See the [entrypoint](skills/spring-boot/SKILL.md) and [migration map](docs/spring-boot.md).
+Configure, implement and test Spring Boot applications. Generate [complete API documentation](skills/spring-boot/references/web/complete-api-documentation.md). See the [entrypoint](skills/spring-boot/SKILL.md) and [migration map](docs/spring-boot.md).
 
 ---
 

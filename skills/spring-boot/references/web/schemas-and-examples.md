@@ -5,6 +5,8 @@ multipart or custom types. Work from runtime JSON and operation semantics, not J
 alone. Inspect the resolved Swagger annotations and generated schema before using a
 version-specific attribute.
 
+For polymorphic input with named request, success and validation examples, start
+with [Springdocs](complete-api-documentation.md#make-schemas-and-examples-agree).
 For the Customer pattern, start with the [complete DTO sources](customer-source-index.md#transport-and-documentation)
 and [all 19 schemas](customer-coverage.md#every-schema-and-property). They are the technical
 reference for implementation; conditional guidance below does not authorize changing their

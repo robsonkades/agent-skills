@@ -1,7 +1,9 @@
 # Implement the Customer documentation pattern
 
-Read when implementing or reviewing OpenAPI documentation, placing its classes, or
-separating runtime error handling from documented errors. The technical pattern is the
+Use this example for CRUD, search, asynchronous responses, or an established global
+error catalog. For general documentation requests start with the
+[Springdocs reference](complete-api-documentation.md), which selects errors per operation.
+The Customer technical pattern is the
 user-selected snapshot of C:/git/customer captured on 2026-10-20 UTC.
 The [source index](customer-source-index.md) links every shipped source; the
 [provenance manifest](../../assets/customer-reference/source-provenance.json) records source

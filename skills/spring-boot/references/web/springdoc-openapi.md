@@ -1,6 +1,9 @@
 # Complete springdoc/OpenAPI contracts
 
 Read when OpenAPI is required or already maintained, particularly for springdoc generation.
+When generating documentation, apply [the Springdocs delivery criteria](complete-api-documentation.md)
+even if the user gives no checklist. Use the inventory and feature families below to
+extend that example to the actual API.
 For a tooling/source-of-truth decision, first read [contract delivery](contract-delivery.md);
 this reference does not require adding springdoc to a REST Docs or contract-first project.
 Completeness means the documented contract
@@ -20,7 +23,8 @@ springdoc integrates discovery/generation with Spring; Swagger UI renders and ex
 contract. Verify these four layers independently when one loses information.
 
 Inspect resolved versions and springdoc's Boot compatibility guidance. Boot 4 uses the
-springdoc 3 line; the maintained fixture pins Boot 4.1.1 and springdoc 3.1.1, without overriding
+springdoc 3 line. The Springdocs fixture pins Boot 4.2.1 and springdoc 3.2.1.
+The Customer fixture pins Boot 4.1.1 and springdoc 3.1.1, without overriding
 Swagger transitive dependencies. The springdoc 3.1.1 parent targets Boot 4.1.0; that provenance
 does not replace executing the actual patch pair. Use `springdoc-openapi-starter-webmvc-ui`
 when UI is needed, or its webmvc-api counterpart for specification-only delivery. Preserve

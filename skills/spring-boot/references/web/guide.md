@@ -13,8 +13,11 @@ Use **Java 25** as the authoring and example baseline. If the target project use
 release, state the compatibility difference and respect its constraints unless migration
 is authorized. A skill activation does not silently upgrade the application.
 
-For springdoc work, use the packaged [Customer pattern](customer-pattern.md) as
-the catalog reference. When reproducing it, follow the [complete source index](customer-source-index.md)
+For API documentation, start with [complete API documentation](complete-api-documentation.md).
+It uses the Springdocs reference for per-operation contracts, examples and tests.
+Use the [Customer pattern](customer-pattern.md) for CRUD, PATCH, search, pagination,
+async responses or its established global error policy. When reproducing that example,
+follow the [complete source index](customer-source-index.md)
 for the API interface, controller, DTOs, annotations, examples, customizers and
 specific, global and servlet error handling. The snapshot includes all 41 production
 Java files, seven test classes, build and configuration. No local checkout is needed.
@@ -158,8 +161,8 @@ with the coverage inventory in that reference; a representative controller is no
 delivery. Trace validation and normalization through the use case too: creation, replacement,
 PATCH and responses can have different constraints. Resolve contradictions between source,
 tests and prose before promoting a reference project's behavior into a reusable rule.
-For a request to use all Swagger resources, assess every feature family for applicability;
-implement the applicable ones and identify unsupported or unresolved contracts explicitly.
+Assess every OpenAPI feature family on an ordinary documentation request. Implement the
+applicable ones and identify unsupported or unresolved contracts explicitly.
 Ask about missing consumer guarantees after inspection, without inventing them or treating
 unanswered questions as approval to choose a behavior.
 
@@ -222,7 +225,8 @@ modules and APIs; `@MockBean`/`@SpyBean` were removed, with Framework `@MockitoB
 `@MockitoSpyBean` available for appropriate bean overrides. Mock identity does not test JWT
 validation. Test transactions do not roll back writes made by another server thread.
 
-For executable reference code, load [verification](verification.md) and copy the
+For the Springdocs contract tests, follow [the fixture instructions](complete-api-documentation.md#verify-the-result).
+For the broader Customer example, load [verification](verification.md) and copy the
 [Customer source bundle](../../assets/customer-reference/README.md) to an isolated temporary directory.
 Production code, package structure, pom and runtime configuration retain the reference;
 the seven test classes add only descriptive @DisplayName annotations. Its six operations,

@@ -3,7 +3,9 @@
 Read when the application uses controller interfaces, composed annotations, asynchronous
 return types, reusable errors or custom schema corrections. Start from the generated
 document and runtime behavior; use the smallest change that closes the demonstrated gap.
-The reference application resolves Boot 4.1.1, springdoc 3.1.1 and Swagger Core 2.2.55;
+For new documentation, use [Springdocs](complete-api-documentation.md) for per-status
+annotations, typed successes, operation extensions and tests. The separate Customer
+reference application resolves Boot 4.1.1, springdoc 3.1.1 and Swagger Core 2.2.55;
 the executed checks are identified below. Recheck another resolved pair; do not transplant
 workarounds merely by version family.
 

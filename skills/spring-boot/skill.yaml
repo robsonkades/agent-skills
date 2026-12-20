@@ -1,8 +1,9 @@
 schemaVersion: 1
 name: spring-boot
-version: 2.0.4
-description: Build, review, test or troubleshoot Spring Boot 4 services. Use for beans,
-  configuration, Web MVC, OpenAPI, Spring Data JPA, transactions and events, API security, HTTP
+version: 2.1.0
+description: Build, review, test or troubleshoot Spring Boot 4 services. Generate complete
+  API documentation with springdoc, OpenAPI and Swagger UI. Use for beans, configuration,
+  Web MVC, Spring Data JPA, transactions and events, API security, HTTP
   clients, observability, integration tests, Clean Architecture and hexagonal ports and adapters.
   Excludes Boot 3 migration and standalone domain modeling.
 license: Apache-2.0
@@ -36,6 +37,8 @@ keywords:
   - spring-mvc
   - openapi
   - springdoc
+  - swagger-ui
+  - api-documentation
   - http-client
   - restclient
   - webclient
@@ -82,6 +85,8 @@ files:
   - assets/customer-reference/README.md
   - assets/customer-reference/source-provenance.json
   - assets/customer-reference/src/
+  - assets/springdocs-reference/pom.xml
+  - assets/springdocs-reference/src/
 dependencies: []
 suggests:
   - architecture-governance

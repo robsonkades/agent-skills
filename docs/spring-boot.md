@@ -17,7 +17,19 @@ investigação pontual, escolha o guia que permite testar a hipótese diretament
 | `spring-security-for-apis`           | [Segurança de APIs](../skills/spring-boot/references/security-for-apis/guide.md)                             |
 | `spring-transactions-and-events`     | [Transações e eventos](../skills/spring-boot/references/transactions-and-events/guide.md)                    |
 
-Os seis projetos Maven de exemplo continuam em `assets/`. Copie apenas o projeto
+## Documentação de APIs
+
+O pedido “documente a API” já aciona o [guia de documentação completa](../skills/spring-boot/references/web/complete-api-documentation.md).
+Para cada operação no escopo, a skill cobre parâmetros, campos obrigatórios e
+opcionais, variantes, exemplos nomeados, respostas de sucesso e erros aplicáveis.
+Também orienta a verificar o contrato gerado, a configuração do Swagger UI e as
+requisições reais. Para documentar só um endpoint, indique o método e o caminho.
+
+O exemplo `springdocs-reference` mostra o contrato de cadastro, inclusive o uso de
+`x-techmetrics` e de anotações de erro por operação. O exemplo `customer-reference`
+complementa esse padrão com consultas, paginação, PATCH e respostas assíncronas.
+
+Os sete projetos Maven de exemplo ficam em `assets/`. Copie apenas o projeto
 necessário para um diretório temporário antes de executar os testes. Confira o
 JDK e as dependências do exemplo e do projeto de destino separadamente.
 

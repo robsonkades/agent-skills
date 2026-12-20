@@ -2,8 +2,10 @@
 
 Read when creating an API, choosing documentation tooling, adding a consumer or changing
 the contract's source of truth. For a narrow fix, reuse the established pipeline and update
-its affected contract/tests. A complete consumer contract does not require installing every
-documentation tool or publishing an interactive UI.
+its affected contract/tests. For a general API documentation request, apply
+[complete API documentation](complete-api-documentation.md). In Spring MVC with no
+established alternative, use springdoc with a local Swagger UI. Treat public exposure
+as a separate decision.
 
 ## Discover who depends on which artifact
 

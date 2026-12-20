@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: springdocs
+  mvc:
+    problemdetails:
+      enabled: true
+
+springdoc:
+  default-produces-media-type: application/json
+  swagger-ui:
+    display-operation-id: true
+    display-request-duration: true
+    show-extensions: true
+    filter: true
+    default-models-expand-depth: 2
+    default-model-expand-depth: 2
+  open-api:
+    info:
+      title: API de Clientes
+      version: '${api.version:@project.version@}'
+      contact:
+        name: robsonkades
+        url: https://github.com/robsonkades
+      description: |
+        Cadastro de pessoas físicas e jurídicas em `POST /customers`.
+        Escolha o exemplo de requisição conforme o tipo de pessoa e envie o corpo em `application/json`.
+
+        Os erros usam `application/problem+json`. Consulte `type` para identificar o problema
+        e `detail` para entender o que corrigir. Quando houver erros de validação por campo,
+        consulte `errors` para identificar o campo, o código e a mensagem de cada erro.
+
+        **Em desenvolvimento.** O cadastro e as respostas de negócio `201` e `422`
+        estão especificados e ainda não foram implementados.

@@ -4,8 +4,9 @@ Read when a task changes UI consumption, document groups, authentication in the 
 customization, exposure, proxy paths or CI publishing. UI behavior is tied to the bundled
 Swagger UI version, not just springdoc's version.
 
+For general API documentation, start with the [Springdocs UI settings and checks](complete-api-documentation.md#make-the-contract-usable).
 Use the [Customer bundle's browser procedure](../../assets/customer-reference/README.md#inspect-swagger-ui)
-for this reference. Production exposes the default document; `contract-test` is a group
+for its CRUD flow. That example exposes the default document. `contract-test` is a group
 declared only by tests. No security, server selector or upload workflow should be invented
 to demonstrate the conditional UI capabilities described below.
 

@@ -1,5 +1,9 @@
 # Reproduce Customer documentation checks
 
+For the Springdocs example with operation-specific responses, follow
+[its contract checks](complete-api-documentation.md#verify-the-result).
+The instructions below apply to the separate Customer snapshot.
+
 Read the [executable reference README](../../assets/customer-reference/README.md),
 [source index](customer-source-index.md) and [coverage matrix](customer-coverage.md).
 Copy the bundle to a temporary workspace; build output must not enter the skill package.
