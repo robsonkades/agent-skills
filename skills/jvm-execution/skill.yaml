@@ -1,9 +1,10 @@
 schemaVersion: 1
 name: jvm-execution
-version: 1.0.0
-description: Explain or diagnose JVM execution, class loading, bytecode, JIT compilation, warmup,
-  inlining, escape analysis, deoptimization, code cache, assembly and startup. Use for JDK
-  migration, reflection, JNI, FFM, SIMD, GraalVM, Native Image, CDS, CRaC, Leyden and Valhalla.
+version: 2.0.0
+description: Diagnose JVM bytecode, HotSpot or Graal JIT decisions, inlining, scalar replacement,
+  deoptimization, OSR, safepoint delays, code cache pressure, generated code and AOT warmup.
+  Use for compiler and execution evidence. Defer GC tuning, general profiling, JMH design,
+  class loading, JVM migration, containers and lock contention.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -16,77 +17,44 @@ repository:
 keywords:
   - java
   - jvm
-  - c2
-  - jit
-  - sea-of-nodes
-  - escape-analysis
-  - inlining
-  - code-cache
-  - codeheap
-  - fragmentation
-  - sizing
-  - printcompilation
-  - jitwatch
-  - compiler-directives
-  - deoptimization
-  - uncommon-trap
-  - jfr
-  - scalar-replacement
-  - connection-graph
-  - allocation
-  - graalvm
-  - jvmci
-  - libgraal
-  - native-image
-  - aot
-  - startup
-  - reflection
-  - pgo
-  - methodhandles
-  - varhandle
-  - jpms
-  - serviceloader
-  - jdk
-  - upgrade
-  - migration
-  - compatibility
-  - encapsulation
-  - lts
-  - c1
-  - warmup
-  - jni
-  - panama
-  - ffm
-  - downcall
-  - pinning
+  - hotspot
   - bytecode
   - javap
   - invokedynamic
-  - verifier
-  - class-file
-  - classloader
-  - metaspace
-  - class-loading
-  - cds
-  - valhalla
-  - value-classes
-  - object-layout
-  - early-access
-  - hsdis
-  - printassembly
+  - jit
+  - c1
+  - c2
+  - graalvm
+  - jvmci
+  - jcmd
+  - jfr
+  - printcompilation
+  - printinlining
+  - logcompilation
+  - jitwatch
+  - inlining
+  - polymorphism
+  - escape-analysis
+  - scalar-replacement
+  - deoptimization
+  - uncommon-trap
+  - osr
+  - safepoint
+  - ttsp
+  - code-cache
+  - codeheap
   - assembly
-  - perfasm
-  - hotspot
+  - hsdis
+  - intrinsics
   - simd
-  - vector-api
-  - superword
-  - vectorisation
-  - avx
-  - performance
-  - appcds
-  - crac
-  - leyden
+  - vectorization
+  - warmup
   - cold-start
+  - cds
+  - leyden
+  - aot
+  - native-image
+  # Historical search names with an execution-specific route.
   - c2-sea-of-nodes
   - code-cache-segments
   - compilation-and-inlining-logs
@@ -94,13 +62,9 @@ keywords:
   - graalvm-jit
   - graalvm-native-image
   - java-reflection-and-method-handles
-  - jdk-upgrade-impact
   - jit-compilation
   - jit-inlining-and-escape-analysis
-  - jni-and-ffm
   - jvm-bytecode
-  - jvm-class-loading
-  - project-valhalla
   - reading-jit-assembly
   - simd-and-vector-api
   - startup-cds-crac-leyden
@@ -108,20 +72,17 @@ files:
   - SKILL.md
   - skill.yaml
   - references/
+dependencies: []
 suggests:
-  - architecture-governance
-  - distributed-systems
   - java-concurrency
-  - java-language
   - java-performance
-  - java-testing-strategy
   - jvm-memory-gc
   - jvm-platform
 capabilities:
   - reads-source
+  - runs-commands
 agentOverrides:
   codex:
     interface:
       display_name: JVM Execution and Compilation
-      short_description: Analyze bytecode, JIT decisions, startup and JVM upgrades
-dependencies: []
+      short_description: Verify JVM bytecode, JIT decisions and warmup

@@ -1092,8 +1092,21 @@ test('current condition installs through the production installer in a fresh tem
     evidence.installs.map((item) => item.name),
     ['java-performance'],
   );
-  assert.ok(
-    evidence.catalog.some((file) => file.path.endsWith('/references/capacity-planning/guide.md')),
+  // This historical HPA fixture exercises installation of the current package.
+  // Check the entire v4 reference set, including the absence of retired routes.
+  assert.deepEqual(
+    evidence.catalog
+      .filter((file) => file.path.includes('/references/'))
+      .map((file) => file.path.split('/references/')[1])
+      .sort(),
+    [
+      'gc-memory.md',
+      'hot-path-jit.md',
+      'jmh-benchmarking.md',
+      'profiling.md',
+      'runtime-container.md',
+      'verification.md',
+    ],
   );
   assert.deepEqual(evidence.install.receipt.dependencyOf, []);
 });

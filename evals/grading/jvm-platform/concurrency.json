@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-CONCURRENCY",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["delegate"],
+      "expected": true,
+      "description": "The scenario requires delegate to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Route synchronization and JMM decisions to java-concurrency. Avoid a JIT or container diagnosis."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Pass the shared-state invariant and missing concurrency contract. Do not prescribe unverified JVM flags."
+    }
+  ]
+}

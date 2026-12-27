@@ -1,8 +1,4 @@
-# Observe the boundary the test claims
-
-First choose the claim. A mapping test, a service commit test and a transaction-bound
-listener test need different evidence. Do not add events or a physical JDBC reader
-to an ordinary repository test.
+# Observe committed state and listener timing
 
 | Claim                                                                         | Small useful test                                                                                                                                                                         | What it does not prove                                                                                                                          |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -11,49 +7,21 @@ to an ordinary repository test.
 | Existing test setup must remain transactional, but one assertion needs commit | Use `TestTransaction.flagForCommit()` and `end()` for that case; observe after completion and clean independently.                                                                        | Listener count after completion does not identify its phase.                                                                                    |
 | Rollback must remove all work in a use case                                   | Invoke the real application entry point, trigger the actual failure after relevant writes, then query outside the failed transaction.                                                     | An outer test transaction can supply a missing service transaction and hide the defect.                                                         |
 
-The runnable examples use the first two choices. `TicketRepositoryTest` flushes and
-clears before reading and uses `@AfterTransaction` to verify that test rollback removed
-its row. It round-trips a 40-character ASCII note and checks the JDBC cause at flush
-for 41 characters. H2 reports [value too long](https://github.com/h2database/h2database/blob/version-2.4.240/h2/src/main/org/h2/api/ErrorCode.java#L80-L89)
-with SQLState `22001`. Match the target engine's failure signal when adapting the test.
-An arbitrary persistence exception can hide a different failure. Stop using the failed
-transaction.
+## Database assertions
 
-`TicketServiceCommitTest` disables the slice's outer transaction. Its repository read
-starts after the service returns, and repository cleanup commits in `@AfterEach` even
-if an assertion fails. Both use isolated H2 and unique IDs. A commit-time constraint,
-lock interaction or isolation claim needs the actual database engine and controlled
-transactions; these tests do not certify PostgreSQL behavior.
+- For a mapping round trip flush and clear, reload and assert converted values. A cached
+  entity can hide a missing column mapping. Trigger constraint failures at the actual
+  flush or commit boundary.
+- For service atomicity disable any surrounding test transaction, call the real entry
+  and read from a fresh transaction. Inject a failure after the first write. A single
+  saved row cannot prove multiple writes share a unit.
+- For server HTTP use committed setup, unique owned IDs and explicit committed cleanup
+  after both success and failure. A test rollback cannot undo a server thread's commit.
+  For `@Sql` cleanup use the intended manager and isolated transaction. Never delete
+  another test's rows. For parallel runs isolate databases or scope every cleanup.
+- Avoid preemptive timeouts that move work off the transaction-bound test thread.
 
-## Live HTTP changes the transaction owner
-
-With a servlet `RANDOM_PORT` test, the server thread owns the request's transaction.
-A test's rollback does not undo server commits, and its uncommitted setup is usually
-invisible to the request. Prefer no test-level `@Transactional` when exercising a real
-server. Use the project's supported Boot HTTP test client and real relevant filters;
-a custom HTTP client or token endpoint is unnecessary unless it serves the actual API.
-
-Prepare and clean data with existing repository methods outside a test transaction.
-For fixed SQL fixtures on an isolated database, Spring's SQL support is another option.
-This partial test declaration assumes an existing application and HTTP test body:
-
-```java
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Sql(statements = "delete from ticket where id = 'http-ticket-test'",
-     executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD,
-     config = @SqlConfig(transactionMode = SqlConfig.TransactionMode.ISOLATED))
-class TicketHttpTest {
-    // Use the existing HTTP test client; requests use the owned ID above.
-}
-```
-
-`ISOLATED` executes cleanup in its own committed transaction with a suitable transaction
-manager; specify datasource/manager names when ambiguous. This ID belongs to one serial
-test scenario. Concurrent scenarios need distinct owned data or separate databases;
-never delete another test's rows. Do not apply isolated cleanup to ordinary rollback
-slices by default. Neither cleanup form can run after an abrupt process kill.
-
-## Only when listener phase is the contract
+## Only for a claimed listener phase
 
 For a real `AFTER_COMMIT` requirement, inspect the actual listener registration and
 exercise it through the proxied publisher. Zero callbacks before `TestTransaction.end()`
@@ -79,29 +47,6 @@ can pass the commit visibility check but also runs on rollback. For asynchronous
 observe when the listener dispatches the task and bound the wait for completion
 separately. A delayed worker can see committed data even when dispatched before commit.
 
-This is a conditional diagnostic technique, not a new production listener, event bus
-or standard helper for every test. Keep instrumentation in test code and observe the
-real listener rather than replacing it with a listener having the desired annotation.
-Application phase, rollback and delivery choices belong to [transactions and events guide](../transactions-and-events/guide.md);
-pass the actual publisher/listener and the missing observation. The runnable examples
-in this package make no listener-phase or durable-delivery claim.
-
-Preemptive test timeouts can move work to another thread; the test transaction does
-not follow it. Async work also needs a bounded signal of actual completion. HTTP
-success alone need not mean an asynchronous effect finished.
-
-Sources checked against Framework 7.0.9 and Boot 4.1.1 on 2026-09-28:
-
-- [Test transactions](https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/tx.html)
-  covers rollback, flush, `TestTransaction`, lifecycle callbacks and thread binding.
-- [Executing SQL](https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/executing-sql.html)
-  documents isolated SQL transactions and after-method cleanup.
-- [Boot test modes](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html)
-  distinguishes the live server's transaction from the test's transaction.
-- [Transaction-bound events](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html)
-  defines listener phases; [REQUIRES_NEW](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html)
-  defines independent transaction resources and the additional pool demand.
-- [TestEntityManager](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/jpa/test/autoconfigure/TestEntityManager.html)
-  provides persistence-context controls for JPA tests.
-- [Spring Data JPA transactionality](https://docs.spring.io/spring-data/jpa/reference/jpa/transactions.html)
-  explains repository defaults and the precedence of an outer transaction.
+For async listeners observe submission separately from completion and wait on a bounded
+condition. A delayed worker seeing committed data cannot by itself identify submission phase.
+For durable recovery require the [replay checks](../transactions-and-events/event-wiring-and-recovery.md).

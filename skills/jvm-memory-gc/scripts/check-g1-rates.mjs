@@ -10,6 +10,7 @@ const helper = fileURLToPath(new URL('./g1-rates.awk', import.meta.url));
 const fixture = readFileSync(new URL('../assets/g1-rate-window.txt', import.meta.url), 'utf8');
 const lines = fixture.trimEnd().split('\n');
 const withoutHeader = lines.slice(1).join('\n') + '\n';
+const youngStart = '[10.000s][info][gc,start  ] GC(1) Pause Young (Normal) (G1 Evacuation Pause)\n';
 const acrossFullGc = (duration) =>
   lines.slice(0, 7).join('\n') +
   `\n[10.100s][info][gc] GC(2) Pause Full (G1 Compaction Pause) 101M->90M(256M) ${duration}\n` +
@@ -32,6 +33,10 @@ const successes = [
   },
   { name: 'CRLF input', input: fixture.replace(/\r?\n/g, '\r\n') },
   { name: 'padded tags', input: fixture.replace(/\[gc(,heap)?\]/g, '[gc$1       ]') },
+  {
+    name: 'tagged pause starts are separate from completions',
+    input: fixture.replace(lines[4], youngStart + lines[4]),
+  },
   {
     name: 'optional NUMA Eden suffix does not change aggregate counts',
     input: fixture.replace('Eden regions: 10->0(20)', 'Eden regions: 10->0(20) (0: 4->0, 1: 6->0)'),
@@ -148,6 +153,46 @@ const failures = [
     name: 'unsupported Full GC duration must not bypass the boundary guard',
     input: acrossFullGc('2000us'),
     reason: /Full GC in window/,
+  },
+  {
+    name: 'an untagged Full GC still breaks the window',
+    input: acrossFullGc('2.000ms').replace('[info][gc] GC(2) Pause Full', ' GC(2) Pause Full'),
+    reason: /Full GC in window/,
+  },
+  {
+    name: 'an untagged middle collection cannot disappear from the numerator',
+    input: fixture.replace(/\[info\]\[gc(?:,heap)?\] GC\(1\)/g, ' GC(1)'),
+    reason: /missing or unsupported.*tags/,
+  },
+  {
+    name: 'uptime-only logging cannot produce rates',
+    input: fixture.replace(/\[info\]\[gc(?:,heap|,init)?\]/g, ''),
+    reason: /missing or unsupported.*tags/,
+  },
+  {
+    name: 'unknown tag shape on an otherwise complete pause cannot be silently dropped',
+    input: fixture.replace(/\[gc(?:,heap)?\] GC\(1\)/g, '[custom] GC(1)'),
+    reason: /missing or unsupported.*tags/,
+  },
+  {
+    name: 'a start without its region rows and completion invalidates the window',
+    input: fixture.replace(lines.slice(4, 7).join('\n') + '\n', youngStart),
+    reason: /-:5: GC\(1\): start without a completed young pause/,
+  },
+  {
+    name: 'a second start cannot hide a repeated partial pause',
+    input: fixture.replace(lines[4], youngStart.repeat(2) + lines[4]),
+    reason: /duplicate or late young-pause start/,
+  },
+  {
+    name: 'a pause start after its completion is out of order',
+    input: fixture.replace(lines[7], youngStart + lines[7]),
+    reason: /duplicate or late young-pause start/,
+  },
+  {
+    name: 'a truncated young completion without tags invalidates the observation',
+    input: fixture + '[10.300s] GC(4) Pause Young (Mixed) (G1 Evacuation Pause)\n',
+    reason: /missing or unsupported.*tags/,
   },
 ];
 

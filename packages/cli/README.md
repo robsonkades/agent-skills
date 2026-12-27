@@ -12,7 +12,7 @@ npx @jvm-expert/agent-skills install java-performance
 ```
 Installed
 
-✓ java-performance@3.0.0  from official
+✓ java-performance@4.0.0  from official
     claude-code
       ~/.claude/skills/java-performance
     codex
@@ -124,8 +124,8 @@ agent-skills install java-performance --agent codex
 agent-skills install java-performance --agent all
 
 # A specific version
-agent-skills install java-performance@3.0.0
-agent-skills install java-performance@^3.0.0
+agent-skills install java-performance@4.0.0
+agent-skills install java-performance@^4.0.0
 agent-skills install java-performance@latest
 
 # Several at once
@@ -187,10 +187,10 @@ lockfileVersion: 1
 generatedWith: '@jvm-expert/agent-skills@1.0.0'
 skills:
   java-performance:
-    version: 3.0.0
+    version: 4.0.0
     registry: official
     resolved: https://github.com/robsonkades/agent-skills.git#main:skills/java-performance
-    integrity: sha256-Y4Is8pJpAyfkZYvFW9b5ItWwMD4FoxgADnY5XLR38O8=
+    integrity: sha256-qJdg6ItavMBpdhRD6aJHZGuoVSByHb9gpffmbiga3aQ=
     agents: [claude-code, codex]
     dependencies: {}
 ```

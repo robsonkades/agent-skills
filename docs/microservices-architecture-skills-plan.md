@@ -26,7 +26,7 @@ uma decisão especializada, uma falha a prevenir e um resultado verificável.
 A referência explícita são os **oito pilares já aplicados às skills Spring** na
 [revisão de 29/09/2026](https://github.com/robsonkades/agent-skills/blob/c769bd8663c3318e71017c21d0409a052807316b/docs/skill-validation/spring-eight-pillars-2026-09-29.md).
 O formato de planejamento segue o [plano das skills Spring](spring-skills-plan.md),
-com os critérios de [skill-engineering](../skills/engineering-workflow/references/skill-engineering/guide.md) e do
+com os critérios de [skill-engineering](../skills/skill-engineering/references/guide.md) e do
 [prompt completo de revisão](skill-review-prompt.md).
 
 | Pilar                   | Aplicação na nova trilha                                                                                                               | Evidência de aceite por skill                                                                                                 |

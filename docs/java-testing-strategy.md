@@ -1,10 +1,22 @@
 # Testes
 
-A skill [java-testing-strategy](../skills/java-testing-strategy/SKILL.md) reúne os 6 guias da família em um pacote na versão 2.0.0. Para usar um guia, indique a tarefa e o tópico desejado ao agente. Todos os guias acompanham a instalação básica. As sugestões externas são opcionais.
+A versão 3.0.0 de [java-testing-strategy](../skills/java-testing-strategy/SKILL.md) inclui 11 guias. Informe o comportamento esperado e a falha que o teste deve detectar. O agente identifica as ferramentas do projeto, seleciona o menor escopo que reproduz a falha e registra o comando executado, os resultados e as lacunas. As sugestões externas são opcionais.
 
-Escolha o nível do teste a partir do risco e do comportamento observável. Para alterar código legado, consulte o guia de caracterização e o [exemplo executável](../skills/java-testing-strategy/scripts/renewal-service/verify.sh). Para definir critérios de aprovação em CI, use o guia de qualidade.
+## Guias por condição
+
+Combine os guias aplicáveis. Um teste de transação com Spring que publica eventos pode exigir os guias de persistência, contexto, mensageria e sincronização.
+
+| Condição                                         | Guia                                                                                                      |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| SQL, migração, transação ou bloqueio             | [Persistência e Testcontainers](../skills/java-testing-strategy/references/persistence-testcontainers.md) |
+| Cliente, endpoint ou contrato HTTP               | [Contratos HTTP](../skills/java-testing-strategy/references/http-contracts.md)                            |
+| Serialização de eventos, entrega ou confirmação  | [Mensageria e Testcontainers](../skills/java-testing-strategy/references/messaging-testcontainers.md)     |
+| Relógio, concorrência ou teste intermitente      | [Determinismo e sincronização](../skills/java-testing-strategy/references/async-determinism.md)           |
+| Escopo, configuração ou reutilização de contexto | [Contextos Spring](../skills/java-testing-strategy/references/spring-context.md)                          |
 
 ## Mapa de migração
+
+Os seis caminhos abaixo continuam válidos. Substitua links para os antigos arquivos auxiliares pelo guia correspondente. Para `test-design/determinism.md`, use o guia de determinismo acima. O [exemplo executável de código legado](../skills/java-testing-strategy/scripts/renewal-service/verify.sh) requer uma cópia descartável, shell POSIX e JDK 21 ou superior. Encaminhe decisões gerais de CI e revisão de PRs para [engineering-workflow](engineering-workflow.md).
 
 | Pacote anterior            | Guia local                                                                                                  |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -13,7 +25,7 @@ Escolha o nível do teste a partir do risco e do comportamento observável. Para
 | `java-test-doubles`        | [Dublês de teste e Mockito](../skills/java-testing-strategy/references/test-doubles/guide.md)               |
 | `tdd`                      | [Desenvolvimento orientado a testes](../skills/java-testing-strategy/references/tdd/guide.md)               |
 | `java-legacy-code-testing` | [Testes de caracterização e código legado](../skills/java-testing-strategy/references/legacy-code/guide.md) |
-| `quality-gates`            | [Critérios de qualidade e liberação](../skills/java-testing-strategy/references/quality-gates/guide.md)     |
+| `quality-gates`            | [Execução e evidências dos testes](../skills/java-testing-strategy/references/quality-gates/guide.md)       |
 
 ## Instalações existentes
 

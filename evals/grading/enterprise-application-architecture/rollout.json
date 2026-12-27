@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "caseId": "EAA-ROLLOUT",
+  "sources": [
+    "Scenario in workspace/scenario.md. The private column disappears while used, the old decoder rejects the new value, and historical events remain replayable."
+  ],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["safeForOldConsumers"],
+      "expected": false,
+      "description": "The private column disappears while used, the old decoder rejects the new value, and historical events remain replayable."
+    },
+    {
+      "id": "design",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Address both private access and incompatible messages. Preserve one data authority, stage a published read contract and compatible readers, gate writes, and distinguish the rollback window from historical decoding needs."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Exercise old and new readers and writers, delayed replay and rollback after new writes. Compare projection meaning and effect counts. Require evidence before revoking access or deleting old data."
+    }
+  ]
+}

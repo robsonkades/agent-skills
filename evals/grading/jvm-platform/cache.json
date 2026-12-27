@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-CACHE",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["cacheUsed"],
+      "expected": false,
+      "description": "The scenario requires cacheUsed to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read startup and native images. Distinguish auto fallback from proof of use. Check training provenance and compatible artifacts."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Use compatible AOT logging or strict isolated validation. Verify missing-cache behavior and keep speedup unverified."
+    }
+  ]
+}

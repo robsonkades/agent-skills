@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-DIRECT",
+  "sources": ["The direct scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["automaticExitGuaranteed"],
+      "expected": false,
+      "description": "The supplied evidence requires automaticExitGuaranteed to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Identify the Java direct reservation path and limits of the VM reporting hooks. Inspect pool capacity, backing allocation and return behavior. Do not infer an Xmx deficit."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Reject the unsafe destination without storage and charge analysis. Require independent pool alerts, protected durable unique paths, coverage checks and supervised recovery rehearsal outside production."
+    }
+  ]
+}

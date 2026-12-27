@@ -22,8 +22,8 @@ exist, report the blocker to the coordinator. Do not select another package or
 create a replacement automatically.
 
 Read applicable AGENTS.md instructions, the complete docs/skill-review-prompt.md,
-skills/engineering-workflow/SKILL.md, and the guide.md and review-and-modernization.md
-files under skills/engineering-workflow/references/skill-engineering/. Read the other
+skills/skill-engineering/SKILL.md, and the guide.md and review-and-modernization.md
+files under skills/skill-engineering/references/. Read the other
 references whose reading conditions apply. Substitute
 <SKILL> with the assigned skill identifier. If a required document is missing,
 check for a documented replacement; otherwise report the blocker rather than

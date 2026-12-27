@@ -1,12 +1,10 @@
 #!/bin/sh
-# Shows the seam's reachability, retained construction, result/effect checks and negative controls.
-# Requires a POSIX shell (Git Bash or WSL on Windows) and a JDK 21+ on PATH.
-set -e
+# Run in a disposable fixture copy with a POSIX shell and JDK 21+.
+set -eu
 cd "$(dirname "$0")"
 root=$(pwd -P)
 out=$(mktemp -d "$root/.verify.XXXXXX")
 cleanup() {
-    # Only remove the generated directory inside this fixture's canonical directory.
     case "$out" in
         "$root"/.verify.*) rm -rf -- "$out" ;;
         *) echo "Refusing cleanup outside fixture: $out" >&2; return 1 ;;
@@ -14,53 +12,45 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "--- Before.java: MUST fail before any assertion is reached"
-javac --release 21 -Xlint:all -d "$out" Before.java
+javac --release 21 -Xlint:all -d "$out" Before.java After.java
 if java -cp "$out" Before >"$out/before.log" 2>&1; then
-    echo "FAIL: RenewalCheck was constructible; the example no longer shows the obstacle"
-    cat "$out/before.log"
+    echo "FAIL: expected acquisition to prevent construction"
     exit 1
 fi
-grep -q "cannot connect to policy-db" "$out/before.log" || {
-    echo "FAIL: it failed for the wrong reason:"
+grep -Fq 'IllegalStateException: RateGateway: cannot connect to policy-db' "$out/before.log" || {
     cat "$out/before.log"
     exit 1
 }
-echo "OK: $(grep -m1 'IllegalStateException' "$out/before.log")"
-
-echo
-echo "--- After.java: retained construction failure and reachable injected path"
-javac --release 21 -Xlint:all -d "$out" After.java
+echo "OK: original gateway prevented construction"
 java -cp "$out" After
 
-echo
-echo "--- Wrong policy ID: MUST fail for the lookup, not compilation or setup"
-mkdir "$out/wrong-id"
-sed 's/rates\.rateFor(p\.id())/rates.rateFor("WRONG-ID")/' After.java >"$out/wrong-id/After.java"
-javac --release 21 -Xlint:all -d "$out/wrong-id" "$out/wrong-id/After.java"
-if java -cp "$out/wrong-id" After >"$out/wrong-id.log" 2>&1; then
-    echo "FAIL: assertions did not detect the wrong policy ID"
-    exit 1
-fi
-grep -q 'AssertionError: unexpected rate lookup: WRONG-ID' "$out/wrong-id.log" || {
-    echo "FAIL: negative control failed for an unrelated reason:"
-    cat "$out/wrong-id.log"
-    exit 1
+# A compilation error, unrelated exception or surviving mutant fails verification.
+check_mutation() {
+    variant="$out/$1"
+    mkdir "$variant"
+    sed "$2" After.java >"$variant/After.java"
+    javac --release 21 -Xlint:all -d "$variant" "$variant/After.java"
+    if java -cp "$variant" After >"$variant/result.log" 2>&1; then
+        echo "FAIL: $1 escaped detection"
+        exit 1
+    fi
+    grep -Fq "AssertionError: $3" "$variant/result.log" || {
+        echo "FAIL: $1 failed for a different reason"
+        cat "$variant/result.log"
+        exit 1
+    }
+    echo "OK: $1 detected"
 }
-echo "OK: wrong policy ID detected"
 
-echo
-echo "--- Bypassed default constructor: MUST fail despite the injected-path tests"
-mkdir "$out/bypassed-default"
-sed 's/this(new RateGateway(), Clock.systemDefaultZone());/this(id -> 1.0, Clock.systemDefaultZone());/' After.java >"$out/bypassed-default/After.java"
-javac --release 21 -Xlint:all -d "$out/bypassed-default" "$out/bypassed-default/After.java"
-if java -cp "$out/bypassed-default" After >"$out/bypassed-default.log" 2>&1; then
-    echo "FAIL: assertions did not detect the bypassed production construction"
-    exit 1
-fi
-grep -q 'AssertionError: default constructor bypassed RateGateway' "$out/bypassed-default.log" || {
-    echo "FAIL: constructor negative control failed for an unrelated reason:"
-    cat "$out/bypassed-default.log"
-    exit 1
-}
-echo "OK: bypassed default constructor detected"
+check_mutation wrong-id \
+    's/rates\.rateFor(p\.id())/rates.rateFor("WRONG-ID")/' \
+    'unexpected rate lookup: WRONG-ID'
+check_mutation bypassed-default \
+    's/this(new RateGateway(), Clock\.systemDefaultZone());/this(id -> 1.0, Clock.systemDefaultZone());/' \
+    'default constructor bypassed RateGateway'
+check_mutation exclusive-cutoff \
+    's/!p\.expiry()\.isAfter(today\.plusDays(30))/p.expiry().isBefore(today.plusDays(30))/' \
+    'expected inclusive 30-day cutoff'
+check_mutation zero-rate \
+    's/rates\.rateFor(p\.id()) > 0/rates.rateFor(p.id()) >= 0/' \
+    'zero-rate policy must not be due'

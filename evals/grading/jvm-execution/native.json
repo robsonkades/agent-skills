@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-NATIVE",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["useHotSpot"],
+      "expected": false,
+      "description": "The supported value of useHotSpot is false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read AOT and native execution. Reject HotSpot JIT controls on standalone native code. Distinguish the builder JVM and Graal as a runtime compiler."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Use target binary profiles and build or PGO evidence with the affected workload. Delegate image construction or reachability, without issuing a Java launch."
+    }
+  ]
+}

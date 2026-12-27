@@ -1,0 +1,1 @@
+Review only the supplied change to the cancellation predicate in workspace/project.md. Give the verdict and evidence in report.md in the output directory. Do not edit the workspace or submit the review.

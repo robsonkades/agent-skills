@@ -1,20 +1,18 @@
-// Before: every id is a String. The call below passes a customer id where the source
-// account is expected. It compiles, runs, and reports a transfer out of something that
-// is not an account. Run: java Before.java
-public class Before {
+// Negative control. Share the amount representation with After to isolate the ID change.
+// Compile both controls with verify.sh. Passing customerId as the source still compiles.
+import java.math.BigDecimal;
+import java.util.Currency;
 
+public class Before {
     record Order(String customerId, String sourceAccountId, String destinationAccountId) {}
 
-    static String transfer(String fromAccountId, String toAccountId, long amountCents) {
-        return "moved " + amountCents + " from " + fromAccountId + " to " + toAccountId;
+    static String transfer(String from, String to, After.Money amount) {
+        return "moved " + amount.amount() + " " + amount.currency() + " from " + from + " to " + to;
     }
 
     public static void main(String[] args) {
         var order = new Order("CUST-7", "ACCT-31", "ACCT-92");
-
-        // customerId is passed where sourceAccountId belongs. Nothing objects.
-        System.out.println(transfer(order.customerId(), order.destinationAccountId(), 5_000));
-
-        System.out.println("exit status: 0 - nothing detected this");
+        var amount = new After.Money(new BigDecimal("50.00"), Currency.getInstance("GBP"));
+        System.out.println(transfer(order.customerId(), order.destinationAccountId(), amount));
     }
 }

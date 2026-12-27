@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "JVM-PERF-TIMER",
+  "skill": "java-performance",
+  "classification": "regression",
+  "request": "fixtures/java-performance/review.md",
+  "fixtures": [
+    {
+      "source": "fixtures/java-performance/timer.md",
+      "target": "workspace/scenario.md"
+    }
+  ],
+  "grading": "grading/java-performance/timer.json",
+  "requirements": {
+    "tools": ["read workspace and available skills", "write decision.json and report.md in output"],
+    "toolchain": ["Offline JVM scenario with supplied evidence"],
+    "network": "none",
+    "maxDurationMs": 300000,
+    "maxTurns": 12,
+    "maxTokens": null
+  },
+  "provenance": {
+    "kind": "synthetic",
+    "source": "Java performance 4.0 decision cases",
+    "sourceSha256": null,
+    "adaptation": "Separate the requested Boolean decision from evaluator-only evidence and verification checks."
+  }
+}

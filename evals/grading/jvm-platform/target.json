@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-TARGET",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["flagApproved"],
+      "expected": false,
+      "description": "The scenario requires flagApproved to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read compatibility. Neither report identifies the serving build, VM or option origin. Preserve uncertainty about support, unlock requirements, defaults and vendor constraints."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Require the deployed image or executable, effective arguments and flag value. Verify in an equivalent controlled launch before recommending a change. Avoid a fixed per-object saving."
+    }
+  ]
+}

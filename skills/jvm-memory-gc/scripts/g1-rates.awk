@@ -1,4 +1,4 @@
-# Read-only G1 window analysis. See references/gc-log-analysis/rates-from-the-log.md for coverage limits.
+# Read-only G1 window analysis. See references/gc-log-analysis.md for coverage limits.
 # Usage: LC_ALL=C awk [-v region_mb=N] -f scripts/g1-rates.awk /path/to/gc.log
 # Validation failures go to stdout with exit 1; inspect stderr for interpreter/I/O failures.
 # Some awk implementations leave FILENAME empty when stdin is implicit.
@@ -20,6 +20,24 @@ BEGIN {
 
 { sub(/\r$/, "") }
 
+# Recognize boundaries and rate records before filtering tags. Rotation across a
+# logging change can leave an entire intervening collection without decorators.
+/Pause Full/ { reject("Full GC in window; split at the collection boundary") }
+/Eden regions:|Old regions:/ && !/\[gc,heap *\]/ {
+    reject("missing or unsupported heap tags; require [gc,heap]")
+}
+/Pause Young/ && !/\[gc *\]/ {
+    if (/\[gc,start *\] GC\([0-9]+\) Pause Young / && !/ms$/) {
+        match($0, /GC\([0-9]+\)/)
+        id = substr($0, RSTART, RLENGTH)
+        if (id in started || have_e[id] || have_o[id] || seen[id])
+            reject(id ": duplicate or late young-pause start")
+        started[id] = record_location()
+        next
+    }
+    reject("missing or unsupported pause tags; require [gc]")
+}
+
 /Heap Region Size:/ {
     if ($0 !~ /Heap Region Size: [0-9]+M$/)
         reject("unsupported Heap Region Size; require integer M units")
@@ -29,7 +47,7 @@ BEGIN {
     region_mb = s + 0
 }
 
-/\[gc,heap *\]/ && /Eden regions:/ {
+/Eden regions:/ {
     if (!match($0, /GC\([0-9]+\)/)) reject("Eden regions missing GC ID")
     id = substr($0, RSTART, RLENGTH)
     e = $0; sub(/.*Eden regions: /, "", e); sub(/ [(].*$/, "", e)
@@ -39,7 +57,7 @@ BEGIN {
     eden[id] = e+0; have_e[id] = 1; eden_at[id] = record_location()
 }
 
-/\[gc,heap *\]/ && /Old regions:/ {
+/Old regions:/ {
     if (!match($0, /GC\([0-9]+\)/)) reject("Old regions missing GC ID")
     id = substr($0, RSTART, RLENGTH)
     o = $0; sub(/.*Old regions: /, "", o)
@@ -49,9 +67,7 @@ BEGIN {
     growth[id] = p[2]-p[1]; have_o[id] = 1; old_at[id] = record_location()
 }
 
-/\[gc *\]/ && /Pause Full/ { reject("Full GC in window; split at the collection boundary") }
-
-/\[gc *\]/ && /Pause Young/ {
+/Pause Young/ {
     if ($0 !~ / [0-9]+([.][0-9]+)?ms$/) reject("unsupported young-pause completion duration")
     if (region_mb <= 0) reject("missing region size; supply target evidence with -v region_mb=N")
     if (!match($0, /GC\([0-9]+\)/)) reject("young-pause completion missing GC ID")
@@ -66,12 +82,14 @@ BEGIN {
         if (growth[id] > 0) old_growth_mb += growth[id]*region_mb
     } else first_t = uptime
     last_t = uptime; n++; seen[id] = 1
+    delete started[id]
     delete have_e[id]; delete have_o[id]
     delete eden[id]; delete growth[id]; delete eden_at[id]; delete old_at[id]
 }
 
 END {
     if (bad) exit 1
+    for (id in started) reject(id ": start without a completed young pause", started[id])
     for (id in have_e) reject(id ": Eden regions without a completed young pause", eden_at[id])
     for (id in have_o) reject(id ": Old regions without a completed young pause", old_at[id])
     if (n < 2 || region_mb == 0) reject("need >= 2 young GCs and a known region size", "window")

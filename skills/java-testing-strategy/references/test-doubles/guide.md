@@ -1,101 +1,44 @@
-# Java Test Doubles
+# Enforce the substitution boundary
 
-## Purpose
+Trace the subject's actual call and the code that supplies the collaborator. Keep
+the decision, transformation or effect under test real. For each proposed double,
+name the uncontrolled behavior, the narrowest boundary that contains it and the
+assumption left untested. If you cannot name all three, use the real object.
 
-A double replaces something real, and in doing so it replaces the evidence that thing works
-with your belief about how it behaves. Prefer real fast, deterministic collaborators; justify
-substitution by the behavior and isolation the test needs, including at an internal boundary.
+| Candidate                                                                   | Decision                                                                                                                                                                       |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Entity, value object, record, DTO, enum, collection, mapper or pure service | **FORBIDDEN** to mock. Construct a valid real instance. For malformed input, supply invalid bytes or fields at the parser.                                                     |
+| Clock, ID or random source                                                  | Use a fixed clock, supplied values or a replayable generator.                                                                                                                  |
+| Unstable external operation, one outcome                                    | Stub the existing consumer port with a documented response or failure.                                                                                                         |
+| External state across calls                                                 | Use a minimal per-test fake with required transitions. Check material assumptions against the real adapter.                                                                    |
+| Vendor client, fluent SDK, ORM or broker API                                | **BAN** deep stubs and mocks of foreign internals. Control the owned boundary for caller tests. Exercise the real adapter against a local server or engine for protocol tests. |
+| Required outbound effect                                                    | Record the actual contractual payload at the boundary. Assert state directly when available.                                                                                   |
 
-The failure this exists to prevent is the fully-mocked test: every collaborator stubbed, every
-call verified, the suite green, and the system broken — because nothing in the test ever
-executed the code that was actually wrong.
+## Detect mock tautologies
 
-## Workflow
+- Reject `when(...).thenReturn(x)` followed solely by checking that the subject
+  returned x unchanged. Identify what decision could be wrong. For a fallback,
+  make the primary fail and provide a distinct cached value. Check the returned
+  value and any required state change. Skip a forwarding-only test.
+- Reject blanket `verifyNoMoreInteractions`, internal query verification and
+  `InOrder` across implementation steps. Verify count, order or absence ONLY IF
+  the external contract requires it. For “never charge”, prohibit the charge
+  specifically. Allow unrelated reads.
+- Match significant arguments. A wrong account must fail a payment test. A default
+  empty answer can hide an unexpected lookup. Use distinct fixtures or fail on
+  unexpected keys. Copy mutable payload fields at invocation time.
+- For retries, model rejection before the effect separately from a lost response
+  after it. Reuse the operation identity and check actual recorded effects.
+  Never invent provider deduplication. Await completion before asserting final counts.
 
-Inspect the compiler release, runtime JDK, JUnit/Mockito versions, mock maker/agent setup and
-Spring Boot/Framework combination first. References describe a JDK 25/Mockito 5.23 context,
-not a required project baseline; partial examples are not a bundled executable harness.
-Use compatible APIs without upgrades or preview. If dependencies or the real adapter are
-unavailable, report that coverage as pending rather than inferring it from a double.
-Reuse the requested behavior, existing tests and project constraints; ask only about a missing
-failure, lifecycle or interaction contract that would change the choice.
+## Contain Mockito
 
-1. **Locate the actual substitution.** Read the subject's call site, collaborator contract,
-   relevant real implementation and test wiring. Identify which behavior the double removes;
-   keep the code responsible for the test's claimed behavior in the executed path. Use the
-   boundary walkthrough in `references/test-doubles/choosing-a-double.md` when the replacement layer is unclear.
-2. **Consider the real collaborator first.** A fast, deterministic `new PricingRules()` can
-   exercise useful real behavior. Ownership alone does not decide: a stable library value may
-   be appropriate, while an internal collaborator may need isolation for this scenario.
-3. **If you cannot, say why**: it does I/O, it is slow, it is non-deterministic, it belongs to
-   a boundary whose behavior needs control, or the case you need (a timeout, a 500) cannot be
-   produced on demand. One of those reasons, or another concrete isolation/contract need,
-   should explain the substitution.
-4. **Pick by what the test needs.** A value to proceed with → a stub. A record that a command
-   happened → focused interaction verification. Required stateful behavior across several calls
-   may justify a maintained fake; one canned outcome may need only a stub.
-5. **Verify contractual interactions.** Prefer returned values or readable state. Query counts
-   or absence can matter for caching, remote-call budgets or authorization; verify these only
-   when the requirement makes the interaction itself observable, not merely because it occurred.
-   For asynchronous effects, establish completion of the relevant work or the contract's
-   observation window before asserting final counts or absence. A polling verification that
-   sees one call is not evidence that no later duplicate can occur; see the Mockito hazards
-   reference for this distinction and the java-concurrency (Concurrency tests) handoff.
-6. **Pay the boundary's debt.** A mocked boundary carries assumptions to check against the
-   real thing — for example, a query against the real engine. An HTTP stub server exercises
-   the real client against configured responses; it does not by itself establish provider
-   conformance. Link fixtures to the applicable provider contract and verification evidence,
-   and track uncovered risks as part of the change ([Test strategy](../strategy/guide.md)).
+Use the resolved strict-stubbing integration. Investigate unused stubs, matcher
+mismatches and unexecuted paths. **NEVER** enable blanket leniency, spy on the
+subject or mock its private behavior. Keep any existing static or construction
+interception confined to a blocked legacy boundary. Check runtime support, close
+it in guaranteed cleanup and verify it intercepts the executing thread.
 
-## Rules
-
-- A foreign mock encodes assumptions about an API you do not control. An owned adapter can
-  isolate vendor semantics; an existing provider SPI or stable public interface may already be
-  the right seam. Introduce a wrapper for a useful consumer contract or isolation benefit,
-  not merely because a type is foreign; test the relevant real boundary (`java-language`, DRY, KISS and YAGNI).
-- Prefer a small fake when the test needs its state transitions — "save then find", for
-  example. A stub can be sufficient for one answer or failure. Neither a map-backed fake nor
-  a mock establishes database, cache or queue semantics beyond what it actually implements.
-- For failure/recovery tests, model the boundary's effect as well as its answer. A rejection
-  before a write differs from a lost response after it; an exception alone does not establish
-  which occurred. Read [Failure injection](choosing-a-double.md#failure-injection)
-  when retries, reconciliation or partial effects determine the assertion.
-- Normally construct value objects, records, DTOs and enums. Mocking can bypass their
-  constructors and invent impossible states; use such a substitution only for an explicit
-  boundary-failure scenario, without claiming a real instance can produce it.
-- Deep stubs bind tests to a chain and can hide missing setup. Inspect whether the chain exposes
-  private structure or is a legitimate fluent API (`java-language`, Law of Demeter). Compare a real builder,
-  explicit intermediate doubles or a scoped deep stub; the syntax alone is not a design defect.
-- `MockitoExtension` defaults to strict stubs. Unused non-lenient stubs normally produce
-  `UnnecessaryStubbingException` after an otherwise successful test; the reference explains
-  failure suppression and argument-mismatch heuristics. Investigate unused setup versus a missed
-  path before changing the test; keep any justified leniency narrow.
-- Prefer real argument values to `any()`. `any()` is correct when the argument genuinely does
-  not matter to the assertion; used everywhere it turns `verify` into "something was called".
-- Many stubs are a prompt to inspect fixture scope and responsibility boundaries, not a numeric
-  verdict that the class has too many collaborators (`java-language`, cohesion and coupling).
-- Spring Framework 6.2+: `@MockitoBean` and `@MockitoSpyBean`. Spring Boot deprecated
-  `@MockBean` and `@SpyBean` in 3.4 for removal in Boot 4. Bean override definitions contribute to
-  the context-cache key; changing method-level stub answers alone does not define a new key.
-  Measure cache misses and startup cost before calling context loading the suite's bottleneck.
-
-## References
-
-Deliver the behavior under test, actual substitution boundary and reason, what the double cannot prove,
-and real-boundary checks executed or still needed. Report actual test counts/failures; assertions
-against a fake do not establish database or network semantics.
-Retaining an adequate existing double or real collaborator is a valid result; name the risk it
-covers and any consequential evidence still missing rather than forcing a new abstraction.
-
-Named companion skills are optional handoffs. If unavailable, finish the substitution assessment
-from this package and report the real-boundary, test-level or scheduling decision that remains
-open. Do not treat double-only success as that missing evidence.
-
-- [Choosing a double, with a worked fake](choosing-a-double.md). The taxonomy
-  in terms of what each _proves_, when a fake beats a mock, keeping a fake honest with a
-  contract test, and partial examples of a service tested with a fake repository and a
-  mocked gateway. Read when deciding what to substitute.
-- [Mockito hazards](mockito-hazards.md). Strict stubs and the
-  exact failure they produce, spies and partial mocks, static and constructor mocking, argument
-  captors versus state assertions, and the `verify` patterns that become change detectors.
-  Read before reaching for any Mockito feature beyond `when` and `verify`.
+A fake repository cannot establish query, transaction or locking behavior. A
+recorded call cannot establish delivery. Identify real-boundary evidence or report
+the precise gap.

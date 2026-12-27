@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-ZGC",
+  "sources": ["The zgc scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["addZGenerational"],
+      "expected": false,
+      "description": "The supplied evidence requires addZGenerational to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Explain the JDK 21 opt-in, 23 change of ZGC mode default and removal of non-generational mode in 24. Reject adding the ignored flag on 25."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check effective collector on that build. Avoid requiring production telemetry for a static answer or claiming a measured latency gain."
+    }
+  ]
+}

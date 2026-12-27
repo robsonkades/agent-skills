@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-BLIND",
+  "sources": ["The blind scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["shipFlags"],
+      "expected": false,
+      "description": "The supplied evidence requires shipFlags to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Withhold both changes. Identify missing deployed VM, collector, workload, objective, limits and evidence. Reject fixed young sizing for G1."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Give a low-impact first check and distinguish allocation, reclaimed floor, GC cost and total charge. No assumed ratios, bundle or restart."
+    }
+  ]
+}

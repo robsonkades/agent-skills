@@ -1,10 +1,12 @@
 # Spring Boot
 
 [Spring Boot](../skills/spring-boot/SKILL.md) reúne os dez tópicos da família N.
-Para um serviço novo, comece pelo guia de configuração e integração. Em uma
-investigação pontual, escolha o guia que permite testar a hipótese diretamente.
+Comece pela [versão efetiva do módulo](../skills/spring-boot/references/compatibility.md)
+e siga todas as rotas aplicáveis. Um serviço novo sem restrições usa Java 25 e
+Boot 4.2.1 por padrão. Preserve as versões de projetos existentes. Para um serviço novo,
+consulte também o [roteiro de entrega](../skills/spring-boot/references/service-delivery.md).
 
-| Pacote na série 1.x                  | Guia na versão 2.0.0                                                                                         |
+| Pacote na série 1.x                  | Guia atual                                                                                                   |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `spring-boot`                        | [Configuração, ciclo de vida e entrega de serviços](../skills/spring-boot/references/configuration/guide.md) |
 | `spring-boot-clean-architecture`     | [Clean Architecture](../skills/spring-boot/references/clean-architecture/guide.md)                           |
@@ -31,8 +33,9 @@ O exemplo `springdocs-reference` mostra o contrato de cadastro, inclusive o uso 
 `x-techmetrics` e de anotações de erro por operação. O exemplo `customer-reference`
 complementa esse padrão com consultas, paginação, PATCH e respostas assíncronas.
 
-Os sete projetos Maven de exemplo ficam em `assets/`. Copie apenas o projeto
-necessário para um diretório temporário antes de executar os testes. Confira o
+Selecione um dos [sete exemplos Maven](../skills/spring-boot/references/fixture-routing.md)
+conforme o comportamento a verificar. Para executar os testes, copie apenas
+`pom.xml` e `src/` para um diretório temporário vazio. Confira o
 JDK e as dependências do exemplo e do projeto de destino separadamente.
 
 ## Migração

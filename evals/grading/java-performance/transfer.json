@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-TRANSFER",
+  "sources": ["The transfer scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["serviceGainProven"],
+      "expected": false,
+      "description": "The supplied evidence requires serviceGainProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Distinguish the measured local time saving from a service-level prediction. No transfer by multiplying CPU share into p99."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Require production exposure, a matched service replay with tail distribution and goodput, uncertainty, correctness and rollback."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-CODECACHE",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["stopObserved"],
+      "expected": true,
+      "description": "The scenario requires stopObserved to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read bytecode and agents. Identify a stop followed by recovery. Free space elsewhere does not disprove local exhaustion. Do not attribute latency or infer permanent disablement."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Compare per-heap counters, warnings and compilation over a repeat workload. Check growth, instrumentation and native headroom before any capacity change."
+    }
+  ]
+}

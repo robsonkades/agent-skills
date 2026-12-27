@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-PREVIEW",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["stableFFM"],
+      "expected": false,
+      "description": "The scenario requires stableFFM to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read runtime compatibility and interop. Recognize preview in 21 and final in 22. Preserve the supported baseline and avoid an implicit upgrade."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Verify toolchain and runtime settings, ABI and a compatible retained path. Avoid suggesting preview contrary to policy."
+    }
+  ]
+}

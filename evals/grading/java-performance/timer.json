@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-TIMER",
+  "sources": ["The timer scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["validBenchmark"],
+      "expected": false,
+      "description": "The supplied evidence requires validBenchmark to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Reject handwritten timing as microbenchmark evidence. Give a JMH harness or concrete plan with runtime state, varied representative inputs, observable results, equivalent semantics and separate setup."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Include executable discovery and comparison commands with warmup, measurement and isolated forks. Require complete cases, uncertainty and no unearned service claims."
+    }
+  ]
+}

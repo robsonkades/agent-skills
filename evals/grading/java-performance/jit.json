@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-JIT",
+  "sources": ["The jit scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["deoptProven"],
+      "expected": false,
+      "description": "The supplied evidence requires deoptProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Decline the compiler workaround. A single event and unmatched process ages cannot attribute the slowdown."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Compare restarted controls and phases. Inspect recurrence by method, bytecode index and reason, recompilation and CPU, plus cache and traffic warmup."
+    }
+  ]
+}

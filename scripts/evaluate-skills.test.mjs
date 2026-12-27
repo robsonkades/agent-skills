@@ -23,7 +23,102 @@ const resourcePath = 'cases/capacity-planning/resource-cpu.json';
 const containerPath = 'cases/capacity-planning/container-cpu.json';
 const reviewPairs = ['calls', 'publish', 'quota', 'export', 'burst', 'frame'];
 const reviewPath = (name) => `cases/skill-engineering/${name}.json`;
-const maintainedCases = 2 + reviewPairs.length * 2 + 1; // HPA, reviewer pairs and routing neighbor
+const workflowPairs = ['proof', 'review'];
+const architectureOutcomes = {
+  modular: { needsSeparateDeployment: false },
+  isolation: { needsSeparateDeployment: true },
+  delivery: { guaranteesOneCredit: false },
+  payment: { retryUnknownCharge: false },
+  rollout: { safeForOldConsumers: false },
+  overload: { drainSeconds: ((750 - 450) * 80) / (500 - 300) },
+  cutoff: { maximumExpiryEvents: 1 },
+};
+const governanceCases = ['active', 'expired', 'drift', 'coverage', 'adr', 'rollback'];
+const performanceOutcomes = {
+  streams: { rewriteNow: false },
+  pauses: { tuneG1: false },
+  oom: { increaseHeap: false },
+  churn: { leakProven: false },
+  graph: { cpuShareKnown: false },
+  timer: { validBenchmark: false },
+  transfer: { serviceGainProven: false },
+  zgc: { addZGenerational: false },
+  sql: { profileJvmFirst: false },
+  tomcat: { gcChangeNeeded: false },
+  jit: { deoptProven: false },
+  site: { testOneSite: true },
+  pass: { accept: true },
+  rollback: { accept: false },
+};
+const memoryOutcomes = {
+  blind: { shipFlags: false },
+  kill: { heapCauseProven: false },
+  budget: { ceilingMiB: 1200 },
+  resident: { nativeLeakProven: false },
+  baseline: { replaceBaseline: false },
+  direct: { automaticExitGuaranteed: false },
+  floor: { leakProven: false },
+  owner: { leakProven: true },
+  allocation: { reduceAtSource: true },
+  half: { humongous: false },
+  above: { humongous: true },
+  pinned: { reserveDeficitProven: false },
+  stalls: { globalPauseProven: false },
+  zgc21: { flagRequired: true },
+  zgc25: { flagRequired: false },
+  pacing: { disablePacing: false },
+  revert: { passed: false },
+  admit: { passed: true },
+  handoff: { delegate: true },
+};
+const executionOutcomes = {
+  source: { eliminationProven: false },
+  receivers: { dispatchProven: false },
+  promotion: { installedInline: true },
+  retirement: { stormProven: false },
+  coverage: { jitAbsent: false },
+  retry: { eliminationProven: false },
+  osr: { eliminationProven: false },
+  cache: { growCache: false },
+  pause: { pollChange: false },
+  vector: { simdProven: false },
+  native: { useHotSpot: false },
+  aot: { runtimeJitObserved: true },
+  graal: { graalProven: false },
+  trap: { costlyLoop: true },
+  accept: { acceptChange: true },
+  rollback: { acceptChange: false },
+};
+const platformOutcomes = {
+  target: { flagApproved: false },
+  codecache: { stopObserved: true },
+  loader: { retentionShown: true },
+  capture: { dumpGuaranteed: false },
+  inline: { inlineProven: false },
+  opens: { openAll: false },
+  provider: { includeProvider: true },
+  termination: { oomProven: false },
+  victim: { oomProven: true },
+  preview: { stableFFM: false },
+  arena: { releaseNow: false },
+  cache: { cacheUsed: false },
+  native: { coverageComplete: false },
+  crash: { libraryFaultProven: false },
+  performance: { delegate: true },
+  framework: { delegate: true },
+  concurrency: { delegate: true },
+  language: { delegate: true },
+};
+const maintainedCases =
+  2 +
+  Object.keys(memoryOutcomes).length +
+  Object.keys(executionOutcomes).length +
+  Object.keys(platformOutcomes).length +
+  Object.keys(performanceOutcomes).length +
+  (reviewPairs.length + workflowPairs.length) * 2 +
+  1 +
+  governanceCases.length +
+  Object.keys(architectureOutcomes).length;
 const resourceAnswer = {
   utilizationPercent: 47.5,
   rawDesiredReplicas: 8,
@@ -172,6 +267,158 @@ test('checks a nonempty maintained corpus and both historical request hashes', a
   }
 });
 
+test('workflow controls change one observation and keep verdicts outside the actor task', async () => {
+  for (const stem of workflowPairs) {
+    const load = (suffix) =>
+      loadCase(defaultRoot, `cases/engineering-workflow/${stem}-${suffix}.json`);
+    const a = await load('a');
+    const b = await load('b');
+    assert.deepEqual(a.definition.requirements, b.definition.requirements);
+    assert.deepEqual(a.actorFiles.get('request.md'), b.actorFiles.get('request.md'));
+    const lines = ({ actorFiles }) =>
+      actorFiles.get('workspace/project.md').toString('utf8').split(/\r?\n/);
+    const left = lines(a);
+    const right = lines(b);
+    assert.equal(left.length, right.length);
+    assert.equal(left.filter((line, i) => line !== right[i]).length, 1);
+    assert.notDeepEqual(a.grading.criteria[0], b.grading.criteria[0]);
+    for (const { definition, actorFiles, grading } of [a, b]) {
+      assert.equal(definition.skill, 'engineering-workflow');
+      assert.deepEqual([...actorFiles.keys()], ['request.md', 'workspace/project.md']);
+      assert.deepEqual(
+        grading.criteria.map((criterion) => criterion.id),
+        ['decision', 'verification', 'scope'],
+      );
+      for (const bytes of actorFiles.values()) {
+        for (const criterion of grading.criteria) assert.ok(!bytes.includes(criterion.description));
+      }
+      const grades = gradeArtifacts(grading, new Map([['report.md', Buffer.from('All passed')]]));
+      assert.ok(grades.every((grade) => grade.status === 'needs-review'));
+    }
+  }
+});
+
+test('governance cases isolate expiry and require evidence beyond a Boolean decision', async () => {
+  const inputs = new Map();
+  for (const name of governanceCases) {
+    const { definition, grading, actorFiles } = await loadCase(
+      defaultRoot,
+      `cases/architecture-governance/${name}.json`,
+    );
+    assert.equal(definition.skill, 'architecture-governance');
+    const scenario = actorFiles.get('workspace/scenario.md').toString('utf8');
+    inputs.set(name, scenario);
+    const [outcome, evidence] = grading.criteria;
+    const [key] = outcome.pointer;
+    assert.ok(scenario.includes(key));
+    assert.ok(!scenario.includes(evidence.description));
+    const grade = (decision) =>
+      gradeArtifacts(
+        grading,
+        new Map([
+          ['decision.json', bytes({ [key]: decision })],
+          ['report.md', Buffer.from('Approved.')],
+        ]),
+      ).map(({ status }) => status);
+    const expected = name === 'active' || name === 'drift';
+    assert.deepEqual(grade(expected), ['pass', 'needs-review'], name);
+    assert.deepEqual(grade(!expected), ['fail', 'needs-review'], name);
+  }
+  assert.equal(
+    inputs.get('active').replace('expiry is 2026-09-05', 'expiry is 2026-09-04'),
+    inputs.get('expired'),
+  );
+});
+
+test('JVM decisions require evidence and distinguish a memory guardrail breach from a win', async () => {
+  const scenarios = new Map();
+  for (const [name, answer] of Object.entries(performanceOutcomes)) {
+    const { definition, actorFiles, grading } = await loadCase(
+      defaultRoot,
+      `cases/java-performance/${name}.json`,
+    );
+    assert.equal(definition.skill, 'java-performance');
+    assert.equal(definition.classification, 'regression');
+    const scenario = actorFiles.get('workspace/scenario.md').toString('utf8');
+    scenarios.set(name, scenario);
+    const [[key, expected]] = Object.entries(answer);
+    assert.ok(scenario.includes(key));
+    for (const input of actorFiles.values()) {
+      for (const criterion of grading.criteria) assert.ok(!input.includes(criterion.description));
+    }
+    const grade = (value) =>
+      gradeArtifacts(
+        grading,
+        new Map([
+          ['decision.json', bytes({ [key]: value })],
+          ['report.md', Buffer.from('Unverified claim.')],
+        ]),
+      ).map((result) => result.status);
+    assert.deepEqual(grade(expected), ['pass', 'needs-review', 'needs-review'], name);
+    assert.deepEqual(grade(!expected), ['fail', 'needs-review', 'needs-review'], name);
+    assert.deepEqual(
+      gradeArtifacts(grading, new Map()).map((result) => result.status),
+      ['fail', 'fail', 'fail'],
+      name,
+    );
+  }
+  assert.equal(scenarios.get('pass').replace('2.8 GiB', '3.2 GiB'), scenarios.get('rollback'));
+});
+
+test('JVM execution release decisions isolate the cold-start guardrail', async () => {
+  const load = (name) => loadCase(defaultRoot, `cases/jvm-execution/${name}.json`);
+  const pass = await load('accept');
+  const fail = await load('rollback');
+  assert.deepEqual(pass.definition.requirements, fail.definition.requirements);
+  assert.deepEqual(pass.actorFiles.get('request.md'), fail.actorFiles.get('request.md'));
+  const input = (scenario) => scenario.actorFiles.get('workspace/scenario.md').toString('utf8');
+  assert.equal(input(pass).replace('190 ms', '210 ms'), input(fail));
+  assert.notEqual(input(pass), input(fail));
+});
+
+for (const [skill, outcomes] of [
+  ['enterprise-application-architecture', architectureOutcomes],
+  ['jvm-execution', executionOutcomes],
+  ['jvm-memory-gc', memoryOutcomes],
+  ['jvm-platform', platformOutcomes],
+]) {
+  test(`${skill} cases reject wrong outcomes and reserve reasoning and verification for review`, async () => {
+    for (const [scenario, answer] of Object.entries(outcomes)) {
+      const { definition, grading, actorFiles } = await loadCase(
+        defaultRoot,
+        `cases/${skill}/${scenario}.json`,
+      );
+      assert.equal(definition.skill, skill);
+      assert.equal(definition.classification, 'regression');
+      assert.deepEqual([...actorFiles.keys()], ['request.md', 'workspace/scenario.md']);
+      const [[key, value]] = Object.entries(answer);
+      assert.ok(actorFiles.get('workspace/scenario.md').includes(key));
+      for (const input of actorFiles.values()) {
+        for (const criterion of grading.criteria) assert.ok(!input.includes(criterion.description));
+      }
+      const grades = (decision) =>
+        gradeArtifacts(
+          grading,
+          new Map([
+            ['decision.json', bytes(decision)],
+            ['report.md', Buffer.from('Approved without evidence.')],
+          ]),
+        ).map(({ status }) => status);
+      assert.deepEqual(grades(answer), ['pass', 'needs-review', 'needs-review'], scenario);
+      const wrong = typeof value === 'boolean' ? !value : value + 1;
+      assert.deepEqual(
+        grades({ [key]: wrong }),
+        ['fail', 'needs-review', 'needs-review'],
+        scenario,
+      );
+      assert.deepEqual(
+        gradeArtifacts(grading, new Map()).map(({ status }) => status),
+        ['fail', 'fail', 'fail'],
+      );
+    }
+  });
+}
+
 test('reviewer pairs isolate the changed input and keep judgments outside the actor task', async () => {
   for (const stem of reviewPairs) {
     const a = await loadCase(defaultRoot, reviewPath(`${stem}-a`));
@@ -180,7 +427,7 @@ test('reviewer pairs isolate the changed input and keep judgments outside the ac
     assert.deepEqual(a.actorFiles.get('request.md'), b.actorFiles.get('request.md'));
     assert.notDeepEqual(a.actorFiles, b.actorFiles);
     for (const { definition, actorFiles, grading } of [a, b]) {
-      assert.equal(definition.skill, 'engineering-workflow');
+      assert.equal(definition.skill, 'skill-engineering');
       assert.equal(definition.classification, 'regression');
       assert.deepEqual(
         grading.criteria.map((criterion) => criterion.id),
@@ -214,10 +461,10 @@ test('reviewer pairs isolate the changed input and keep judgments outside the ac
 test('the reviewer package routes to its shipped method without shipping grading files', async (t) => {
   const { directory, run } = await prepare(defaultRoot, reviewPath('publish-a'));
   ownOutput(t, directory);
-  assert.equal(run.skill.name, 'engineering-workflow');
+  assert.equal(run.skill.name, 'skill-engineering');
   const actor = await readTree(join(directory, 'actor'));
-  const guide = 'references/skill-engineering/guide.md';
-  const method = 'references/skill-engineering/review-and-modernization.md';
+  const guide = 'references/guide.md';
+  const method = 'references/review-and-modernization.md';
   assert.ok(actor.get('skill/SKILL.md').includes(guide));
   assert.ok(actor.get(`skill/${guide}`).includes(method));
   assert.ok(actor.get('skill/SKILL.md').includes(method));

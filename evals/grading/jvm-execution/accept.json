@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-ACCEPT",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["acceptChange"],
+      "expected": true,
+      "description": "The supported value of acceptChange is true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read inlining and warmup. Compare the actual worst cold run with the stated limit. Accept only the measured scope."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Keep matched compiler evidence separate from uninstrumented outcomes. State residual coverage limits and how to reverse the single extraction. Do not invent missing commands or outcomes."
+    }
+  ]
+}

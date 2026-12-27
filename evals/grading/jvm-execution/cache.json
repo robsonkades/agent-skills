@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-CACHE",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["growCache"],
+      "expected": false,
+      "description": "The supported value of growCache is false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read code cache. Reject resizing from occupancy alone. No compiler stop or productive loss is shown."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check peak demand, headroom, per-heap failures and growth over the required lifecycle. Mention native budget before a capacity experiment."
+    }
+  ]
+}

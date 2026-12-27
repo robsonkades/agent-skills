@@ -1,27 +1,30 @@
-# Complete domain source index
+# Compatibility only · domain sources
 
-Read when implementing a reference type, resolving one of its imports, or checking a
-signature against complete Java source. This index covers all **49 production types**
-in the sole reference `C:/git/ddd-example/domain`, inspected on 2026-10-19 at clean
-commit `8d964ce4106c2299164e28980ae7553e2afbdc92`. The original checkout is not required
-to read the shipped files. `D/` means
-`src/main/java/com/robsonkades/admin/catalogo/domain/` within that reference module.
+Open ONLY for explicit reproduction or comparison of `ddd-example` at
+`8d964ce4106c2299164e28980ae7553e2afbdc92`. For another supplied revision,
+inspect its actual files. For ordinary development stay on the production
+guides. Never infer a new project's rules from this catalog.
 
-Each row links to one canonical, complete source file. The bundled assets retain the source package and implementation; line endings and a final
-newline may differ. The four aggregate assets and `CategoryID` keep their existing
-locations. Do not create duplicate base classes or reconstruct missing imports from
-prose when an indexed source is available. Use the relevant guide for adaptation
-rules, and preserve the target's established business vocabulary and base package.
+Match the requested class to its row. Read that file and the types it uses
+before reproducing the contract. For a root, include the matching ID, validator
+and base types. For a full replay compile the 49 production files once each.
+`D/` means the original `com.robsonkades.admin.catalogo.domain` package.
 
-These are Java source assets, not a standalone build: compile the affected files with
-their indexed dependencies using the target's inspected build and compatible Java
-baseline. The reference uses Java 17-compatible constructs; see
-[reference conventions](project-conventions.md) for the build evidence and its limits.
-Do not add frameworks, alter validation timing or change source contracts to resolve an
-import. For an explicitly changed user-designated reference, inspect the changed source
-and distinguish it from this snapshot.
+## Characterize these hazards
 
-## Common bases, exceptions and utilities — [domain model guide](guide.md) (12)
+- Category and Video require explicit validation. Genre and CastMember mutate
+  before validation. On rejection inspect fields and timestamps even when the
+  gateway was never called.
+- Check each `with` overload. Constructor inputs may be retained. An unmodifiable
+  view may still reflect later changes. Resource exposes its original byte array.
+  Media equality excludes ID and status. VideoID lowercases with the default locale.
+- Category's shallow clone shares its event buffer. Video's copy retains pending
+  facts in a separate list. Field-based restoration starts empty. A throwing
+  publisher leaves even the delivered prefix pending. A retry can redeliver it.
+- Notification catches `Throwable` and shares a mutable error list. Trace the
+  exact handler and error channel. Preserve defects only when reproducing them.
+
+## Common bases, exceptions and utilities (12)
 
 | Reference source                           | Complete Java asset                                                                                                                           |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,7 +41,7 @@ and distinguish it from this snapshot.
 | `D/utils/IdUtils.java`                     | [IdUtils.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/utils/IdUtils.java)                                    |
 | `D/utils/InstantUtils.java`                | [InstantUtils.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/utils/InstantUtils.java)                          |
 
-## Aggregate roots — [aggregates guide](../aggregates/guide.md) (4)
+## Aggregate roots (4)
 
 | Reference source               | Complete Java asset                                                  |
 | ------------------------------ | -------------------------------------------------------------------- |
@@ -47,7 +50,7 @@ and distinguish it from this snapshot.
 | `D/genre/Genre.java`           | [Genre.java](../../assets/reference/genre/Genre.java)                |
 | `D/video/Video.java`           | [Video.java](../../assets/reference/video/Video.java)                |
 
-## Identifiers and value types — [value objects guide](../value-objects/guide.md) (12)
+## Identifiers and value types (12)
 
 | Reference source                   | Complete Java asset                                                                                                           |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -64,7 +67,7 @@ and distinguish it from this snapshot.
 | `D/video/Rating.java`              | [Rating.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/Rating.java)                      |
 | `D/video/VideoMediaType.java`      | [VideoMediaType.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/VideoMediaType.java)      |
 
-## Gateways, search and pagination — [repositories guide](../repositories/guide.md) (9)
+## Gateways, search and pagination (9)
 
 | Reference source                      | Complete Java asset                                                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -78,7 +81,7 @@ and distinguish it from this snapshot.
 | `D/pagination/Pagination.java`        | [Pagination.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/pagination/Pagination.java)                |
 | `D/pagination/SearchQuery.java`       | [SearchQuery.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/pagination/SearchQuery.java)              |
 
-## Events — [domain events guide](../domain-events/guide.md) (3)
+## Events (3)
 
 | Reference source                     | Complete Java asset                                                                                                                   |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -86,7 +89,7 @@ and distinguish it from this snapshot.
 | `D/events/DomainEventPublisher.java` | [DomainEventPublisher.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/events/DomainEventPublisher.java) |
 | `D/video/VideoMediaCreated.java`     | [VideoMediaCreated.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/VideoMediaCreated.java)        |
 
-## Validation — [domain services guide](../domain-services/guide.md) (9)
+## Validation (9)
 
 | Reference source                                    | Complete Java asset                                                                                                                                     |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,17 +103,16 @@ and distinguish it from this snapshot.
 | `D/genre/GenreValidator.java`                       | [GenreValidator.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/genre/GenreValidator.java)                                |
 | `D/video/VideoValidator.java`                       | [VideoValidator.java](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/VideoValidator.java)                                |
 
-## Domain test support and application boundary
+## Select the matching tests
 
-The testing guide, [testing](../testing/guide.md),
-owns domain test sources and support, including `UnitTest` and `Fixture`. Test sources
-are outside the 49 production types above. The profile defaults to real domain objects
-without mocks and meaningful `@DisplayName` on each unit test method, subordinate to
-current user instructions and target-project requirements. Read that guide before
-adapting or running the domain test assets.
+Use [UnitTest](../../assets/domain/src/test/java/com/robsonkades/admin/catalogo/domain/UnitTest.java) for these Jupiter tests. When checking
+factories, transitions or pending facts, run [AggregateLifecycleTest](../../assets/AggregateLifecycleTest.java).
+For ID equality and reconstruction run [IdentifierTest](../../assets/java/IdentifierTest.java).
+For resource aliases and media semantics run [MediaValueObjectsTest](../../assets/java/MediaValueObjectsTest.java).
+Use [Fixture](../../assets/domain/src/test/java/com/robsonkades/admin/catalogo/domain/Fixture.java) when an application test imports it. It uses
+JavaFaker and Vavr. The shipped tests and fixtures include local adaptations.
 
-Application bases (`UseCase`, `UnitUseCase`, `NullaryUseCase`) and shared `UseCaseTest`
-support are included in the application assets. Action-specific sources belong to
-[use cases](../use-cases/guide.md); start there for a separately
-requested application operation. These sources are outside this domain inventory.
-Keep application orchestration outside a domain-only request.
+Compile in an isolated directory with a compatible JDK and Jupiter API/engine.
+These sources have no standalone build. Check the `unitTest` tag and discovery
+of 8 lifecycle, 7 identifier and 12 media tests for a complete domain replay.
+Never present passing characterization tests as approval of these defaults.

@@ -1,6 +1,7 @@
 package com.robsonkades.admin.catalogo.application.genre.retrieve.list;
 
 import com.robsonkades.admin.catalogo.application.UseCaseTest;
+import com.robsonkades.admin.catalogo.domain.category.CategoryID;
 import com.robsonkades.admin.catalogo.domain.genre.Genre;
 import com.robsonkades.admin.catalogo.domain.genre.GenreGateway;
 import com.robsonkades.admin.catalogo.domain.pagination.Pagination;
@@ -37,8 +38,8 @@ public class ListGenreUseCaseTest extends UseCaseTest {
     public void givenAValidQuery_whenCallsListGenre_shouldReturnGenres() {
         // given
         final var genres = List.of(
-                Genre.newGenre("Ação", true),
-                Genre.newGenre("Aventura", true)
+                Genre.newGenre("Ação", true).addCategory(CategoryID.from("movies")),
+                Genre.newGenre("Aventura", false)
         );
 
         final var expectedPage = 0;
@@ -46,11 +47,14 @@ public class ListGenreUseCaseTest extends UseCaseTest {
         final var expectedTerms = "A";
         final var expectedSort = "createdAt";
         final var expectedDirection = "asc";
-        final var expectedTotal = 2;
+        final var expectedTotal = 12;
 
-        final var expectedItems = genres.stream()
-                .map(GenreListOutput::from)
-                .toList();
+        final var expectedItems = List.of(
+                new GenreListOutput(genres.get(0).getId().getValue(), "Ação", true, List.of("movies"),
+                        genres.get(0).getCreatedAt(), null),
+                new GenreListOutput(genres.get(1).getId().getValue(), "Aventura", false, List.of(),
+                        genres.get(1).getCreatedAt(), genres.get(1).getDeletedAt())
+        );
 
         final var expectedPagination = new Pagination<>(
                 expectedPage,

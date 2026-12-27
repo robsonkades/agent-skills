@@ -69,7 +69,7 @@ export class LocalRegistry implements SkillRegistry {
   async search(query: SearchQuery): Promise<readonly SkillSummary[]> {
     const index = await this.loadIndex();
     const found = index.skills.filter((skill) => matches(skill, query.text));
-    return toSummaries(found, this.name, query.limit);
+    return toSummaries(found, this.name, query.limit, query.text);
   }
 
   async has(name: string): Promise<boolean> {

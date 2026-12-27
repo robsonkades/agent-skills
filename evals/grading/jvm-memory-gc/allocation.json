@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-ALLOCATION",
+  "sources": ["The allocation scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["reduceAtSource"],
+      "expected": true,
+      "description": "The supplied evidence requires reduceAtSource to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Relate 0.1 versus 0.4 MiB per completion, replicated site attribution, unchanged floor and stop share to one reversible source experiment. Avoid declaring a leak or promising success."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Give the removal diff and output equivalence check. Repeat the matched workload and compare bytes per completion, stops, p99, throughput, errors, CPU and peak charge. Hold rollout for missing guardrails."
+    }
+  ]
+}

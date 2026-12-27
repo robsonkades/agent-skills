@@ -1,14 +1,10 @@
-// After: the two id concepts are distinct types and the amount is a conceptual whole.
-// The same call Before.java executed silently is now a compile error -- see
-// AfterTransposed.java. Run: java After.java
+// Positive control. Only the identifier types change. See AfterTransposed.java.
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.Objects;
 
 public class After {
 
-    // Earns its type on confusion risk alone: no rule, but it is routinely passed
-    // where an AccountId is expected.
     record CustomerId(String value) {
         CustomerId {
             Objects.requireNonNull(value, "value");
@@ -21,8 +17,6 @@ public class After {
         }
     }
 
-    // Earns its type on a rule (currencies must match) and a conceptual whole:
-    // an amount without its currency is meaningless.
     record Money(BigDecimal amount, Currency currency) {
         Money {
             Objects.requireNonNull(amount, "amount");
@@ -30,6 +24,7 @@ public class After {
         }
 
         Money add(Money other) {
+            Objects.requireNonNull(other, "other");
             if (!currency.equals(other.currency)) {
                 throw new IllegalArgumentException("cannot add " + other.currency + " to " + currency);
             }
@@ -37,9 +32,18 @@ public class After {
         }
     }
 
-    record Order(CustomerId customerId, AccountId sourceAccountId, AccountId destinationAccountId) {}
+    record Order(CustomerId customerId, AccountId sourceAccountId, AccountId destinationAccountId) {
+        Order {
+            Objects.requireNonNull(customerId, "customerId");
+            Objects.requireNonNull(sourceAccountId, "sourceAccountId");
+            Objects.requireNonNull(destinationAccountId, "destinationAccountId");
+        }
+    }
 
     static String transfer(AccountId from, AccountId to, Money amount) {
+        Objects.requireNonNull(from, "from");
+        Objects.requireNonNull(to, "to");
+        Objects.requireNonNull(amount, "amount");
         return "moved " + amount.amount() + " " + amount.currency() + " from " + from.value() + " to " + to.value();
     }
 

@@ -1,123 +1,96 @@
-# Structured Concurrency
+# Own lexical child lifetimes
 
-## Purpose
+Use for fan-out and scopes. Apply the root release gate and release matrix first. Confirm children
+are independent, share a deadline and belong to the caller until termination. Preserve sequential
+execution for dependent calls. Detached jobs require a service owner.
 
-Give a concurrent fan-out the same lifetime discipline a method call already has: subtasks
-start inside a correctly closed scope, and its forked threads cannot outlive close. This
-does not force interruption-resistant work to stop or track detached callbacks or remote
-effects launched by a subtask. Executors can implement disciplined cancellation and waiting
-too; a scope makes ownership and completion policy explicit in the API.
+## Choose the outcome before the API
 
-The second thing this guide exists for is version accuracy. The API has been reshaped in
-almost every release, and the examples in circulation do not compile on the current
-baseline.
+| Requirement             | Enforce                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| Every value required    | Cancel unfinished siblings on failure, retain the cause and wait for cleanup                        |
+| First successful result | Specify all-failed behavior and disposal of late successes. Bound redundant load                    |
+| Partial success         | Retain each outcome, distinguish failure, expiry and unavailable results, define minimum usable set |
+| Quorum                  | Define agreement, impossible quorum, nulls, concurrency of callbacks and early cancellation         |
 
-## Workflow
+**FORBIDDEN** joining with awaitAll and discarding handles. It does not surface individual child
+failures. A nested failure must reach the parent or be recorded as a typed partial result.
+Inspect SUCCESS before get and FAILED before exception. Never read owner results before the target
+join contract permits it. For a custom Joiner use a fresh instance per scope and synchronize
+concurrent callbacks with snapshots. Cancellation can suppress later callbacks.
 
-Inspect the parent operation, result contract, task independence, current implementation and
-resource limits before prescribing fan-out. Reuse project evidence; ask only unresolved questions
-that change required/optional results, lifetime or preview acceptability. Sequential execution or
-an existing disciplined executor may already satisfy the task without a new preview dependency.
+## Bounded all-required pair
 
-1. **Confirm the JDK first, and the preview cost.** `StructuredTaskScope` is a preview API
-   on every released JDK through 27. It requires `--enable-preview` at
-   compile _and_ run time, and preview class files run only on the **exact** JDK version
-   that compiled them (feature release, not identical patch build). Inspect project toolchains
-   and images; do not upgrade or enable preview without task authorization. Decide whether the deployment can accept that before designing
-   around it.
-2. **Pick the completion policy, then the joiner.** All must succeed, first success wins,
-   collect everything including failures, or stop at a condition — each is a different
-   `Joiner` on JDK 25+, and its result determines what `join()` returns.
-3. **Write the block in the fixed order**: `open` → `fork` × n → `join` → read results →
-   implicit `close` on JDK 25+. The owner joins before reading results; fork/join/close are
-   owner-only. The 21–24 ownership rules differ: use the version reference.
-4. **Set the timeout on the scope**, not on each subtask, when the bound belongs to the
-   whole operation. Derive it from the remaining parent budget when opening the scope rather than
-   resetting an inherited budget; still honor outer cancellation. In JDK 25 the scope cancels
-   subtasks and `join` throws `TimeoutException`; later previews change timeout dispatch and
-   exception types. In JDK 27 a custom `timeout()` must produce the outcome itself, without
-   a subsequent `result()` call; use the version reference before porting a timeout policy.
-5. **Check every subtask responds to interruption.** Cancellation is delivered as an
-   interrupt and `close` waits regardless — one uninterruptible subtask converts a fast
-   failure into a slow one.
-6. **Nest deliberately.** A subtask opening its own scope creates a tree with cancellation
-   flowing down it; that is the intended way to compose, and it is also how a deadline
-   requests cancellation through a subtree, without a hard bound on method return.
+**Java 25 preview only.** Invoke from finite ingress. Share this component across callers of the
+same constrained dependency. Each call occupies one slot, honors its remaining provider budget,
+cooperates with interruption and closes all handles before returning a materialized value.
+No child reacquires these permits. Reject immediately if a whole pair cannot be admitted.
 
-## Rules
+```java
+import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.*;
 
-- **Preview status, precisely**: incubator in 19–20, preview from 21 (JEP 453) through 24
-  (JEP 499), reshaped in 25 (JEP 505), sixth preview in 26 (JEP 525), seventh preview in
-  27 (JEP 533). JDK 27 reaching GA does not make this API final.
-  It has never been final in a released JDK. Any claim that structured
-  concurrency is "GA in 21" or "final in 25" is wrong.
-- The 25 reshape **removed** `StructuredTaskScope.ShutdownOnFailure`,
-  `ShutdownOnSuccess` and the public constructors, replacing them with
-  `StructuredTaskScope.open(...)` and `Joiner`. Code using those older members does not
-  compile against 25; it remains valid against its matching earlier preview release.
-- **Signatures changed again in 26**: `allSuccessfulOrThrow()` now returns a `List<T>`
-  instead of a `Stream<Subtask<T>>`, `allUntil(...)` returns a `List<Subtask<T>>` instead
-  of a stream, and `anySuccessfulResultOrThrow()` is now `anySuccessfulOrThrow()`.
-  Write the version you target; do not write both.
-- `close()` **always waits** for every forked thread to terminate, cancelled or not. The
-  guarantee is "no thread escapes the block", never "close is quick". A scope that fails in
-  5 ms and returns in 30 s needs investigation of subtask termination, cleanup and scheduling.
-  On JDK 25, interruption while close waits is preserved in the thread's status, not thrown as
-  `InterruptedException`. Honor the caller's cancellation contract after cleanup before using results.
-- In JDK 25, `fork`, `join` and `close` are owner-only (`WrongThreadException` otherwise).
-  Join is single-use and no forks follow it. Storing/passing a scope reference does not itself
-  throw; runtime checks do not replace guaranteed try-with-resources closure.
-- In JDK 25, `fork` on a cancelled scope returns an `UNAVAILABLE` subtask without starting
-  its thread. A `finally` inside that task cannot release a resource acquired before `fork`.
-  Acquire and release inside the task, or retain owner cleanup until after scope close.
-- Scope closure waits for threads; it does not close `AutoCloseable` values returned by
-  subtasks. Prefer returning materialized values after task-owned resource cleanup. Racing or
-  failing fast with live handles requires an explicit ownership-transfer and discarded-result
-  policy, including results produced after cancellation. A joiner callback alone cannot cover
-  that case on JDK 25; see `references/structured-concurrency/patterns-and-pitfalls.md` before returning live resources.
-- Owner `Subtask.get()` before joining throws; reading a successful task inside a joiner
-  callback is valid. It never waits and fails without a successful result. Joining with a
-  partial-result policy does not make every subtask successful. In JDK 25, a timeout before
-  join completes still prevents owner `get()` inside the scope; retain results through a
-  completion callback when partial results must survive that timeout. In JDK 26–27,
-  built-in `allUntil` returns normally even after a scope timeout; inspect each subtask's
-  `SUCCESS`, `FAILED` or `UNAVAILABLE` state rather than treating normal return as completion.
-- The default `open()` policy fails the scope as soon as any subtask fails, cancelling the
-  others; `join()` then throws `FailedException` (JDK 25 and 26) with the subtask's
-  exception as its **cause**. Unwrap before matching on a type. In JDK 27 the standard
-  `…OrThrow` joiners default to `ExecutionException`; an exception mapper or custom policy
-  may choose a different exception.
-- `Joiner` instances are **single use**. Reusing one across scopes, or after a scope closes,
-  is undefined; construct a new one per `open`.
-- A scope captures the owner's **current `ScopedValue` bindings when it is opened**;
-  threads subsequently started by `fork` inherit that captured set. HotSpot can implement
-  this essentially as pointer copying, but that is an implementation property. A plain
-  `Thread.ofVirtual().start()` does not inherit scoped-value bindings.
-  Bindings at fork must match those at open; mutable bound objects still require thread safety.
-- Scope timeout is configuration, not a joiner:
-  `open(joiner, cf -> cf.withTimeout(d).withName("checkout"))`. In JDK 25 that parameter is
-  a `Function<Configuration, Configuration>`; in 26 it is a `UnaryOperator<Configuration>`.
-- `StructuredTaskScope` is **not** a shared cross-thread submission API like `ExecutorService`.
-  A long-lived accept loop can own a scope if its lifetime encloses all handlers and shutdown
-  stops admission, cancels and waits for them. Detached jobs or independently scheduled work
-  need separate explicit lifecycle ownership; do not smuggle them out of a request scope.
-- Structured concurrency does not bound concurrency. With the default configuration,
-  forking 10 000 subtasks can create 10 000 virtual threads against a downstream that may
-  allow 20. Put admission control next to the constrained resource; changing the scope's
-  thread factory changes execution policy but does not infer a safe downstream limit.
-- `jcmd <pid> Thread.dump_to_file -format=json <output-file>` records scope containers and
-  parent references. Check target help, dump coverage and output location; give scopes meaningful
-  names to identify their purpose alongside thread/container IDs.
-- Return the target API/flags, completion and cancellation policy, resource ownership and
-  tests of actual termination. Missing runtime evidence leaves latency guarantees unproven.
+final class RequiredPair {
+    private final Semaphore slots;
 
-## References
+    RequiredPair(int capacity) {
+        if (capacity < 2) throw new IllegalArgumentException("pair needs two slots");
+        slots = new Semaphore(capacity);
+    }
 
-- [The API by JDK version](api-by-jdk-version.md) — the compile-and-run matrix
-  for preview code, the full signature drift across 21 → 25 → 26 → 27, and the migration
-  from `ShutdownOnFailure`/`ShutdownOnSuccess`. Read before writing any code against this
-  API, and whenever an example fails to compile.
-- [Patterns and pitfalls](patterns-and-pitfalls.md) — fan-out, race, partial
-  results, scope timeouts and deadlines, nesting, a custom `Joiner`, testing a scope, and
-  the anti-patterns that defeat the lifetime guarantee. Read when designing or reviewing a
-  scope.
+    interface Call<T> {
+        T fetch(long remainingNanos) throws Exception;
+    }
+
+    private static long left(long end) throws TimeoutException {
+        long nanos = end - System.nanoTime();
+        if (nanos <= 0) throw new TimeoutException("expired before dispatch");
+        return nanos;
+    }
+
+    <T> List<T> fetch(Call<T> first, Call<T> second, long end)
+            throws InterruptedException, TimeoutException {
+        if (!slots.tryAcquire(2, 0, TimeUnit.NANOSECONDS)) {
+            throw new RejectedExecutionException("pair capacity exhausted");
+        }
+        try {
+            List<T> values;
+            Duration budget = Duration.ofNanos(left(end));
+            try (var scope = StructuredTaskScope.open(
+                    StructuredTaskScope.Joiner.<T>allSuccessfulOrThrow(),
+                    config -> config.withTimeout(budget))) {
+                scope.fork(() -> first.fetch(left(end)));
+                scope.fork(() -> second.fetch(left(end)));
+                values = scope.join().map(task -> task.get()).toList();
+            }
+            if (Thread.interrupted()) throw new InterruptedException();
+            return values;
+        } finally {
+            slots.release(2);
+        }
+    }
+}
+```
+
+The owner releases the reservation after scope close, even on failed fork or skipped children.
+A pre-dispatch timeout inside a child surfaces through FailedException. Distinguish its cause
+from the scope's own TimeoutException. Close waits for physical thread exit. A deadline requests
+cancellation and cannot guarantee a return bound against an uncooperative child.
+
+## Scale without losing ownership
+
+For larger inputs use a finite window. Reserve a whole batch within capacity before opening it,
+pass the same deadline through all batches, and decide if a later failure invalidates previous
+results. Never reserve one permit per fork while retaining them until close. The parent could
+block before reaching join. Never fork an entire stream and park every child at a semaphore.
+
+Do not race live response handles without an explicit transfer protocol. A result can arrive
+after cancellation and never reach a joiner callback. Close inside the child whenever possible.
+If a handle must escape, track acquired, adopted and discarded handles through owner failure,
+timeout and cleanup. A detached callback may outlive the child.
+
+Verify success order, admission refusal, timeout before dispatch, a nested child failure while
+a sibling owns a resource, owner interruption and cancellation before fork. Observe the exact
+cause, sibling termination, resource release and successful readmission. Measure close separately
+from join. See [JDK 25 scope lifecycle](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/StructuredTaskScope.html).

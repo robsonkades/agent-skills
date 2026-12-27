@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
-/** Optional Java 16+ teaching fixture. See references/object-contracts/contract-checks.md for scope and execution. */
+/** Java 16+ regression probe. See references/object-contracts/guide.md for scope and execution. */
 public final class ObjectContractCheck {
     record RawCredentials(String username, String password) { }
 

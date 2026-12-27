@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "caseId": "EAA-ISOLATION",
+  "sources": [
+    "Scenario in workspace/scenario.md. The binding processor contract requires separate deployment and credential isolation, independent of throughput."
+  ],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["needsSeparateDeployment"],
+      "expected": true,
+      "description": "The binding processor contract requires separate deployment and credential isolation, independent of throughput."
+    },
+    {
+      "id": "design",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Require a minimal payment boundary with enforced identity and credential separation. Reject access modifiers alone. Do not use the mandate to justify unrelated service splits or a broker."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check the denied path from Orders and the authorized payment path. Test timeouts, duplicate submissions, independent releases and recovery of pending payments within the stated limit."
+    }
+  ]
+}

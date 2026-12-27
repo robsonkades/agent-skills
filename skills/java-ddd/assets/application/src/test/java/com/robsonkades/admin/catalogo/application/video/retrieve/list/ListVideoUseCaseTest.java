@@ -1,8 +1,6 @@
 package com.robsonkades.admin.catalogo.application.video.retrieve.list;
 
 import com.robsonkades.admin.catalogo.application.UseCaseTest;
-import com.robsonkades.admin.catalogo.application.genre.retrieve.list.GenreListOutput;
-import com.robsonkades.admin.catalogo.domain.Fixture;
 import com.robsonkades.admin.catalogo.domain.pagination.Pagination;
 import com.robsonkades.admin.catalogo.domain.video.VideoGateway;
 import com.robsonkades.admin.catalogo.domain.video.VideoPreview;
@@ -14,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -39,9 +38,11 @@ public class ListVideoUseCaseTest extends UseCaseTest {
     @DisplayName("Maps video previews and preserves pagination metadata")
     public void givenAValidQuery_whenCallsListVideos_shouldReturnVideos() {
         // given
+        final var created = Instant.parse("2020-01-01T00:00:00Z");
+        final var updated = Instant.parse("2021-01-01T00:00:00Z");
         final var videos = List.of(
-                new VideoPreview(Fixture.video()),
-                new VideoPreview(Fixture.video())
+                new VideoPreview("a", "First", "Intro", created, updated),
+                new VideoPreview("b", "Second", "Outro", updated, updated)
         );
 
         final var expectedPage = 0;
@@ -49,11 +50,12 @@ public class ListVideoUseCaseTest extends UseCaseTest {
         final var expectedTerms = "A";
         final var expectedSort = "createdAt";
         final var expectedDirection = "asc";
-        final var expectedTotal = 2;
+        final var expectedTotal = 12;
 
-        final var expectedItems = videos.stream()
-                .map(VideoListOutput::from)
-                .toList();
+        final var expectedItems = List.of(
+                new VideoListOutput("a", "First", "Intro", created, updated),
+                new VideoListOutput("b", "Second", "Outro", updated, updated)
+        );
 
         final var expectedPagination = new Pagination<>(
                 expectedPage,
@@ -90,7 +92,7 @@ public class ListVideoUseCaseTest extends UseCaseTest {
 
     @Test
     @DisplayName("Returns an empty video page when no results exist")
-    public void givenAValidQuery_whenCallsListVideosAndResultIsEmpty_shouldReturnGenres() {
+    public void givenAValidQuery_whenCallsListVideosAndResultIsEmpty_shouldReturnVideos() {
         // given
         final var videos = List.<VideoPreview>of();
 
@@ -101,7 +103,7 @@ public class ListVideoUseCaseTest extends UseCaseTest {
         final var expectedDirection = "asc";
         final var expectedTotal = 0;
 
-        final var expectedItems = List.<GenreListOutput>of();
+        final var expectedItems = List.<VideoListOutput>of();
 
         final var expectedPagination = new Pagination<>(
                 expectedPage,

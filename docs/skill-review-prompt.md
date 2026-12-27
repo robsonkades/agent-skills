@@ -11,9 +11,9 @@ Improve the skill's ability to guide correct decisions and produce verifiable
 results. Length, file count, topic coverage, and terminology density are not
 quality indicators.
 
-Use the repository's [engineering workflow](../skills/engineering-workflow/SKILL.md),
-[skill engineering guide](../skills/engineering-workflow/references/skill-engineering/guide.md)
-and [review method](../skills/engineering-workflow/references/skill-engineering/review-and-modernization.md).
+Use the repository's [skill engineering entrypoint](../skills/skill-engineering/SKILL.md),
+[skill engineering guide](../skills/skill-engineering/references/guide.md)
+and [review method](../skills/skill-engineering/references/review-and-modernization.md).
 Read the applicable
 `AGENTS.md` instructions and follow repository conventions. Read the other routed
 references when their conditions apply.
@@ -216,7 +216,7 @@ compatibility separately; success in one does not establish support in the other
 
 ## 4. Review Specialist Decision Quality
 
-Apply the [domain expertise checks](../skills/engineering-workflow/references/skill-engineering/review-and-modernization.md#reconstruct-the-decision)
+Apply the [domain expertise checks](../skills/skill-engineering/references/review-and-modernization.md#reconstruct-the-decision)
 to consequential recommendations. Use the resulting evidence in the required review
 record and acceptance criteria.
 

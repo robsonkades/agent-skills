@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "caseId": "EAA-CUTOFF",
+  "sources": [
+    "Scenario in workspace/scenario.md. Only B satisfies both the strict snapshot cutoff and payment eligibility at the authoritative write."
+  ],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["maximumExpiryEvents"],
+      "expected": 1,
+      "description": "Only B satisfies both the strict snapshot cutoff and payment eligibility at the authoritative write."
+    },
+    {
+      "id": "design",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Preserve fixed cutoff, atomically revalidate payment eligibility with the transition, make competing claims exclusive, and capture the required event with the winner. Distinguish logical events from relay deliveries."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Race payment changes and both workers, include the equality boundary, and interrupt before dispatch. Verify no effect for A or C and one durable logical event for B. Do not claim a local simulation proves real storage behavior."
+    }
+  ]
+}

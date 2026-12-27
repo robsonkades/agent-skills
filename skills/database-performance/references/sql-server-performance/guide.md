@@ -1,100 +1,140 @@
-# SQL Server Performance
+# SQL Server
 
-## Purpose
+## Check the actual execution environment
 
-Identify whether SQL Server is waiting on data concurrency, plan quality, or a physical resource,
-then retain adequate behavior or choose a justified engine-specific change whose effect can be
-measured. Wait names, plan
-operators, and configuration values are evidence only in their time and workload context.
+These probes target SQL Server 2022 rowstore. Confirm database, edition, compatibility,
+service tier, replica role and session SET options. For the server-wide performance DMVs
+below check VIEW SERVER PERFORMANCE STATE on 2022 and target-specific visibility.
+Request a scoped capture when restricted. Substitute the actual object and session ID.
 
-## Investigation contract
+```sql
+SELECT SERVERPROPERTY('ProductVersion') AS build, SERVERPROPERTY('Edition') AS edition,
+       name, compatibility_level, is_read_committed_snapshot_on,
+       snapshot_isolation_state_desc, is_accelerated_database_recovery_on
+FROM sys.databases WHERE database_id = DB_ID();
 
-Use the relevant parts of this inventory for the question. Reuse adequate supplied evidence;
-an API explanation, aggregate calculation or sound existing setup need not trigger a full engine
-capture, actual-plan execution or tuning change.
+DECLARE @obj int = OBJECT_ID(N'dbo.orders', N'U');
+SELECT p.index_id, i.name, i.type_desc, i.is_unique, i.is_disabled, i.filter_definition,
+       SUM(p.row_count) AS approx_rows, SUM(p.used_page_count) * 8 AS used_kib
+FROM sys.dm_db_partition_stats AS p
+JOIN sys.indexes AS i ON i.object_id = p.object_id AND i.index_id = p.index_id
+WHERE p.object_id = @obj
+GROUP BY p.index_id, i.name, i.type_desc, i.is_unique, i.is_disabled, i.filter_definition;
 
-```text
-exact SQL Server version, edition/service tier, compatibility level, and topology:
-incident window versus sqlserver_start_time, deployment/config/data changes:
-query hash/plan hash, application parameters and SET options, Query Store history:
-session/request waits, blockers, deadlock graph, transaction age, isolation/RCSI:
-estimated/actual rows, executions, reads, spills, memory grant, DOP, conversions:
-CPU/schedulers, file latency/growth, log, tempdb, memory, version store, replica lag:
-mssql-jdbc version/properties, pool role, transaction/timeout and batch behavior:
+SELECT s.name, s.stats_id, p.last_updated, p.rows, p.rows_sampled, p.modification_counter
+FROM sys.stats AS s OUTER APPLY sys.dm_db_stats_properties(s.object_id, s.stats_id) AS p
+WHERE s.object_id = @obj;
 ```
 
-The engine baseline is SQL Server 2022+; inspect the deployed build, database compatibility,
-Java runtime and resolved driver artifact before version-sensitive advice. This does not authorize
-upgrades. Missing relevant plans, Query Store history or DMVs leave the affected mechanism
-unresolved; state what the available evidence still establishes.
-Use existing authorization for bounded captures; actual-plan collection can execute the statement,
-including its writes. DDL, configuration changes and production workload replay need their own
-authorized scope. Redact literals/parameters and plans that expose sensitive data.
+Check metadata visibility for NULL object IDs. Use the heap or clustered index for
+table cardinality. Do not sum rows across indexes. Inspect `sys.index_columns` and
+`sys.columns` for key order, included payload, types and collations. Check privileges
+on the database DMVs separately. On 2022 partition stats require VIEW DATABASE
+PERFORMANCE STATE and VIEW SECURITY DEFINITION. Compare scoped statement rates and affected rows.
+`user_updates` in index usage statistics cannot count affected rows.
 
-## Workflow
+## Obtain actuals and explain the difference
 
-Use the applicable steps for the diagnostic question and available evidence.
+- Inspect the application's actual execution plan XML for runtime counters. Require
+  executed operators, ActualRows, ActualExecutions and available ActualRowsRead per
+  thread. Check aggregation before totaling. Compare with estimates on the same basis.
+  `SET SHOWPLAN_XML ON` supplies estimates without execution. A ShowPlanXML root,
+  cached plan or Query Store plan cannot alone establish runtime work.
+- For an authorized isolated replay on a dedicated connection, enable the following
+  around the exact typed parameterized call. Use the same session options and consume
+  all results. Restore settings on every path or close the diagnostic connection.
 
-1. Bound the symptom to a query, session, database, replica, or instance and align its interval with
-   workload and configuration changes. Use interval deltas with restart/reset history; cumulative
-   wait stats since startup or an explicit clear do not isolate the incident.
-2. Classify the dominant mechanism:
-   - data: blocking, deadlock, lock escalation, row versioning, transaction scope;
-   - plan: estimates, parameter distribution, plan reuse/SET options, conversion, grant/spill;
-   - resource: CPU/scheduler, worker exhaustion, I/O, log, tempdb, memory, replica redo.
-3. Use live per-session/request evidence during the incident and Query Store for history. Treat
-   instance-wide waits as a lead, not a root cause.
-4. For a plan-quality claim, inspect representative application plans and parameters, using actual
-   rows/executions when that distinction matters. Find the estimate divergence, repeated inner
-   work, waits/spills, grant or seek-affecting conversion; a warning alone is not the diagnosis.
-5. When a change is justified and authorized, test the smallest reversible intervention supported
-   by the mechanism. Query/plan, application, database and instance controls have different costs;
-   a query hint is not automatically the safest first change. Retaining adequate behavior is valid.
-   Global changes require instance-wide evidence.
-6. Reuse representative validation or run an authorized comparison for the affected work, latency,
-   waits, concurrency and resource/replica guardrails. A plan change alone is not success;
-   distinguish an observed improvement from a proposed intervention or remaining evidence gap.
+```sql
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+SET STATISTICS XML ON;
+-- Execute the original bounded call here, preserving parameter declarations and values.
+SET STATISTICS XML OFF;
+SET STATISTICS TIME OFF;
+SET STATISTICS IO OFF;
+```
 
-## Rules
+- Compare SeekPredicates with residual Predicate, logical reads, returned rows,
+  repeated Key/RID Lookups and actual spill warnings. Check indexed-side
+  CONVERT_IMPLICIT against bind types and collation. Verify Unicode round trips
+  before changing JDBC binding. Never change global Unicode or ARITHABORT settings
+  just to reproduce a console plan.
+- For sniffing, match compiled and runtime parameters to the affected plan. Compare
+  selective and broad inputs. Check actual histogram, leading column, sampling and
+  modifications. A histogram covers only the first statistics key. Rebuilds can
+  refresh statistics. Test one cause at a time and plan recovery from recompilation.
+- Query Store aggregates by plan, interval and execution type. Weight durations by
+  executions, preserve microseconds and identify aborted work. Means cannot recover
+  p99 or the actual parameter list. For PSP verify version, compatibility level
+  (160+ for SQL Server 2022), eligibility, settings and dispatcher/variant plans.
+  Avoid blanket RECOMPILE, hints or forcing. Monitor force failures and define removal.
+- A clustered key is carried into nonclustered rowstore locators. Account for width,
+  page density, splits and write hotspots. Compare INCLUDE with lookup cost. Verify
+  filtered-predicate implication, computed-column SET requirements and null uniqueness.
+  Check partition alignment before changing a unique key. Do not transfer rowstore
+  assumptions to columnstore or memory-optimized tables.
 
-- Wait stats answer where time accumulated, not why. Prefer session-scoped waits in an incident and
-  correlate accumulated waits with uptime, workload, and signal-wait ratio.
-  Distinguish `PAGELATCH_*` from `PAGEIOLATCH_*`, local log flush from replica hardening, and
-  `ASYNC_NETWORK_IO` from proof of a slow network; use the concurrency/resource reference's evidence map.
-- Read deadlocks from the `system_health` `xml_deadlock_report` resource graph. The victim is an
-  outcome, not necessarily the faulty participant.
-- RCSI provides statement-level versions; SNAPSHOT provides transaction-level consistency and can
-  raise update conflicts. Version storage is in `tempdb` without ADR, or the database's persistent
-  version store with ADR. Inspect generation, retention and cleanup rather than only the longest reader.
-- Parameter sniffing is useful plan specialization. Diagnose skew and ask how many plans the query
-  needs before applying recompilation, forcing, hints, or Parameter Sensitive Plan optimization.
-- `RESOURCE_SEMAPHORE` means a query waits for a memory grant. A bad cardinality estimate can inflate
-  a few grants enough to throttle the instance. Distinguish oversized grants from legitimate
-  concurrent demand or a restrictive resource limit before choosing query, admission or capacity changes.
-- `CXCONSUMER` and `CXPACKET` are not instructions to set global `MAXDOP 1`. Separate useful
-  parallelism, skew, threshold for entering parallel plans, scheduler pressure, and worker pressure.
-- A different plan in SSMS can be a different cache key because SET options differ from JDBC. Do not
-  “fix” the application by copying `ARITHABORT` without explaining the underlying plan choice.
-- Verify mssql-jdbc conversion behavior. Unicode parameters against `VARCHAR` can convert the column
-  and affect access paths, depending on collation, types and plan. Inspect predicates and actual
-  work; neither the parameter type nor the presence/absence of a conversion warning proves a scan.
-- Index rebuild, statistics update, and page-density/fragmentation repair are different operations.
-  Prove which side effect improved the workload before scheduling maintenance.
-- State version, edition, and compatibility prerequisites. Developer edition can make an online DDL
-  test pass when production Standard cannot run it.
+For a Query Store baseline bind the verified query ID and incident interval ID.
+Check capture policy, retention, read/write state and full interval coverage. Run
+separately for read and write statements. Keep failed and cancelled work separate.
 
-## Output
+```sql
+DECLARE @query_id bigint = 42, @interval_id bigint = 7;
+SELECT p.plan_id, r.runtime_stats_interval_id, r.execution_type_desc,
+       SUM(r.count_executions) AS calls,
+       SUM(r.avg_duration * r.count_executions) /
+         NULLIF(SUM(r.count_executions), 0) AS mean_us,
+       SUM(r.avg_logical_io_reads * r.count_executions) AS logical_pages
+FROM sys.query_store_plan AS p
+JOIN sys.query_store_runtime_stats AS r ON r.plan_id = p.plan_id
+WHERE p.query_id = @query_id AND r.runtime_stats_interval_id = @interval_id
+GROUP BY p.plan_id, r.runtime_stats_interval_id, r.execution_type_desc;
+```
 
-Report the answer or retained/proposed decision with the evidence and uncertainty needed to assess
-it. For a change, include its scope, predicted signal, relevant validation, guardrails and rollback;
-do not invent an intervention or a full campaign for an adequate narrow result. Include exact
-scope—query, database, or instance—for every setting.
+Compare complete matched intervals. The [runtime aggregates](https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-runtime-stats-transact-sql?view=sql-server-ver16)
+can contain multiple rows for an active interval. Do not attribute the entire
+interval to a shorter incident or infer an individual execution's plan counters.
 
-## References
+## Follow blockers and grants
 
-- [Storage, indexes, and statistics](storage-indexes-statistics.md) — read for clustered
-  key/layout, density/splits, compression, columnstore, statistics, files, or maintenance.
-- [Concurrency, plans, and instance resources](concurrency-plans-instance.md) — read for
-  blocking/deadlocks, RCSI, parameter plans, grants, parallelism, tempdb, memory, or waits.
-- [JDBC and operational changes](jdbc-and-operations.md) — read when application and SSMS
-  differ, the driver changes SQL/parameters/batch, or DDL/failover/replicas are involved.
+```sql
+DECLARE @sid smallint = 57;
+SELECT r.session_id, r.request_id, r.blocking_session_id, r.status,
+       r.wait_type, r.wait_time, r.wait_resource, r.total_elapsed_time,
+       r.cpu_time, r.logical_reads, r.reads, r.writes, r.open_transaction_count,
+       g.requested_memory_kb, g.granted_memory_kb, g.max_used_memory_kb
+FROM sys.dm_exec_requests AS r
+LEFT JOIN sys.dm_exec_query_memory_grants AS g
+  ON g.session_id = r.session_id AND g.request_id = r.request_id
+WHERE r.session_id = @sid OR r.blocking_session_id = @sid;
+
+SELECT s.session_id, s.status, s.transaction_isolation_level, s.last_request_end_time,
+       a.transaction_begin_time, a.transaction_state
+FROM sys.dm_exec_sessions AS s
+LEFT JOIN sys.dm_tran_session_transactions AS t ON t.session_id = s.session_id
+LEFT JOIN sys.dm_tran_active_transactions AS a ON a.transaction_id = t.transaction_id
+WHERE s.session_id = @sid;
+```
+
+Repeat for each positive blocking session, including sleeping owners. Inspect negative
+blocker codes separately. Match `sys.dm_tran_locks` and `sys.dm_os_waiting_tasks`
+to the actual resource. Coordinator counters can omit parallel worker activity.
+Use the matching `xml_deadlock_report` from system_health where available.
+
+| Signal                           | Required distinction                                                     |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| LCK_M or Sch-M                   | Data versus schema lock, open transaction and queued DDL                 |
+| PAGELATCH versus PAGEIOLATCH     | In-memory page contention versus I/O, identify page and object           |
+| RESOURCE_SEMAPHORE               | Requested, granted and used memory versus concurrent demand and limits   |
+| WRITELOG versus HADR_SYNC_COMMIT | Local flush volume/latency versus synchronous secondary hardening        |
+| ASYNC_NETWORK_IO                 | Client consumption, result volume and transport                          |
+| CXPACKET / CXCONSUMER            | Worker distribution, skew and CPU saturation before changing parallelism |
+
+For version pressure inspect generation, oldest snapshots and cleanup. With ADR check
+the persistent version store, otherwise tempdb. RCSI supplies statement snapshots.
+SNAPSHOT can encounter update conflicts. Neither removes writer or schema conflicts.
+
+[Actual XML](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-statistics-xml-transact-sql?view=sql-server-ver16) ·
+[Requests](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-exec-requests-transact-sql?view=sql-server-ver16) ·
+[Statistics](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-db-stats-properties-transact-sql?view=sql-server-ver16) ·
+[PSP eligibility](https://learn.microsoft.com/en-us/sql/relational-databases/performance/parameter-sensitive-plan-optimization?view=sql-server-ver16)

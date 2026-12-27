@@ -1,12 +1,12 @@
 schemaVersion: 1
 name: spring-boot
-version: 3.0.0
-description: Build, review, test or troubleshoot Spring Boot 4 services. Use for "documente a API",
-  "gere o Swagger", "documente este controller" and equivalent requests for complete OpenAPI
-  documentation with springdoc, including reviews. Use for Swagger UI, beans, configuration,
-  Web MVC, Spring Data JPA, transactions and events, API security, HTTP
-  clients, observability, integration tests, Clean Architecture and hexagonal ports and adapters.
-  Excludes Boot 3 migration and standalone domain modeling.
+version: 3.1.0
+description: Implement, review, test or diagnose Spring Boot 4 services and their Spring wiring.
+  Use for configuration, MVC, JPA, transactions, events, API security, HTTP clients, observability
+  and Boot integration tests, including Clean Architecture and hexagonal adapters. Cover
+  springdoc and OpenAPI requests such as "documente a API",
+  "gere o Swagger" and "documente este controller". Excludes Boot 3 migration, standalone domain
+  modeling and framework-independent architecture or tuning.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -84,6 +84,7 @@ files:
   - assets/harness-fixture/src/
   - assets/customer-reference/pom.xml
   - assets/customer-reference/README.md
+  - assets/customer-reference/docs/
   - assets/customer-reference/source-provenance.json
   - assets/customer-reference/src/
   - assets/springdocs-reference/pom.xml

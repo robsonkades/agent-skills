@@ -1,147 +1,40 @@
-# Chains, invocation boundaries and browser credentials
+# Check route coverage, object access and browser behavior
 
-Read when changing exposure, HTTP errors, method interception, sessions, CORS or CSRF.
+## If a surface or security rule changes
 
-## Two levels of matching
+Map method, path, servlet context, dispatcher, ordered chain matcher, credential, authority and
+expected response. The first matching `securityMatcher` selects a chain. `requestMatchers` and
+`anyRequest` authorize only within that chain. Unmatched requests have no protection from
+Spring Security. Verify the intended fallback against a real handler outside the API prefix.
 
-`securityMatcher` chooses a chain; `requestMatchers` inside `authorizeHttpRequests`
-chooses a rule after that chain is selected. Put narrower chains before broader ones and
-specific authorization rules before overlapping general rules. A final chain without a
-`securityMatcher` covers otherwise unmatched requests. An API-only application's fallback
-can deny everything; a combined UI/API application instead needs the UI's own authentication
-and browser protections. Do not blindly append a deny-all chain ahead of existing chains.
-[Spring's multiple-chain contract](https://docs.spring.io/spring-security/reference/7.1/servlet/configuration/java.html).
+- Test exact and neighboring routes, alternate methods, trailing slashes, servlet base paths,
+  a management port and relevant encoded paths. Preserve the firewall. Use `permitAll` on
+  approved public routes when the rest of the filter chain must still run.
+- Trace ERROR, FORWARD and ASYNC dispatches. A deny-all fallback can turn a legitimate error
+  into an authorization failure. Verify the original status and body through the container.
+  Do not open a public error route to repair a dispatcher mismatch.
+- For bearer APIs, distinguish missing or invalid credentials (401 with challenge) from
+  insufficient permission (normally 403). Identify CSRF or CORS rejection separately.
+  Preserve headers and redact sensitive details in bodies and challenges. Test with
+  sentinel values. A controller advice alone cannot translate pre-dispatch failures.
 
-Build a small route table: method, path, dispatcher/servlet context, winning chain,
-credential mechanism, authority and expected denial. Include actual management exposure;
-a separate management application context may have separate chains. A broad
-`/actuator/**.permitAll()` cannot be justified merely by a health probe requirement. Expose
-only intended health information under the deployment's network and authentication policy.
-Do not make every probe public without inspecting that policy.
+## If the method or record is protected
 
-For each public rule, identify the operation and response fields permitted without a
-principal. A public catalog read need not imply public registration or internal metadata.
-Keep agreed public operations working without credentials, and test a neighboring protected
-operation and a new unlisted route. OpenAPI security declarations describe this policy;
-they do not enforce it. Coordinate documentation with [Web MVC guide](../web/guide.md) when it changes.
+Check `@EnableMethodSecurity`, proxy crossing, call order and non-HTTP callers. Prevent
+a catch-all MVC handler converting access failures to 500. Let the security mechanism
+translate them or integrate the same policy. A post-authorization check after a side
+effect is too late. Verify both method denials and filter denials.
 
-Use the project's matcher semantics. Spring Security 7 string matchers use path patterns;
-paths are absolute within the application, excluding the context root. Multiple servlet
-mappings require the appropriate servlet/base path. Test trailing slash, alternate methods,
-dispatches and encoded-path handling against the actual framework/container. Retain the
-HTTP firewall; relaxing it to make a path match changes the attack surface.
-[Request matching](https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html).
+Use authenticated membership to constrain every query, count, secondary lookup and update.
+Do not post-filter pages or bind ownership, privilege or tenant fields from general DTOs.
+If authorization can change between read and write, enforce the predicate atomically or
+use a suitable lock/version check. Test a concurrent reassignment and verify the stored
+state independently. Apply a chosen concealment policy consistently to missing and
+inaccessible records.
 
-Prefer `permitAll` over bypassing Spring Security with `web.ignoring` for ordinary public
-application endpoints, retaining filters and security headers. `permitAll` is an
-authorization decision, so an invalid bearer header can still fail authentication first.
-An unknown URL returning 404 does not prove a real newly added handler is protected.
-
-## HTTP errors are emitted at different layers
-
-For a bearer resource server, missing/invalid authentication ordinarily produces a 401
-with the applicable `WWW-Authenticate: Bearer` challenge; a valid authenticated principal
-lacking permission ordinarily produces 403. This is not a universal status rule: malformed
-bearer transport can be 400, CSRF/CORS can reject before authorization, and a deny-only
-fallback can deliberately return 403 without offering authentication.
-
-`AuthenticationEntryPoint` starts the authentication response;
-`AccessDeniedHandler` handles access denial. Resource-server handlers understand bearer
-error/challenge semantics. When a custom API body is required, preserve their HTTP status
-and protocol headers, set the intended content type, and avoid token/claim leakage. Do not
-replace every denial with 401 or a login redirect. `@ControllerAdvice` alone does not own
-failures emitted before MVC in the filter chain. Test both status/headers and absence of
-handler side effects. [Resource-server processing](https://docs.spring.io/spring-security/reference/7.1/servlet/oauth2/resource-server/index.html).
-
-Method-security exceptions thrown during an MVC handler call can reach MVC exception
-resolution before returning to the security filters. A generic
-`@ExceptionHandler(Exception.class)` that consumes `AccessDeniedException` can therefore
-turn a denied invocation into a 500 or another incompatible response. Preserve security
-exceptions for the configured security handlers, or explicitly delegate to an equivalent
-authentication/denial mapping. Do not translate every `AccessDeniedException` to a domain
-not-found error or assume every denial is an authenticated 403. Test the actual proxied
-service through MVC with the global advice present, including missing authentication and
-an authenticated caller lacking permission.
-[Security exception translation](https://github.com/spring-projects/spring-security/blob/7.1.0/web/src/main/java/org/springframework/security/web/access/ExceptionTranslationFilter.java),
-[MVC exception resolution](https://github.com/spring-projects/spring-framework/blob/v7.0.8/spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/method/annotation/ExceptionHandlerExceptionResolver.java).
-
-Share the API's error representation where useful, but write filter errors through their
-response-handling contract; a controller's `ResponseEntity` return convention does not move
-those failures into MVC. Use stable public details instead of copying decoder, provider or
-exception messages into JSON. Inspect challenge headers as well: bearer handlers can render
-an OAuth error description in `WWW-Authenticate`. Preserve required challenge semantics
-while sanitizing custom errors at their source. Test that neither body nor headers reveal
-tokens, private claims, internal URLs or hostile upstream text.
-[Bearer challenge construction](https://github.com/spring-projects/spring-security/blob/7.1.0/oauth2/oauth2-resource-server/src/main/java/org/springframework/security/oauth2/server/resource/web/BearerTokenAuthenticationEntryPoint.java).
-
-## Method checks and the protected operation
-
-`@EnableMethodSecurity` enables pre/post annotations; a plain annotation on an unproxied
-object does nothing. Check the bean returned by the application context and its actual
-callers. In proxy mode, a call through `this` bypasses the proxy; private/final methods and
-final classes can prevent intended interception depending on proxy type. JDK proxies expose
-interface methods; class proxies have subclassing constraints. Test an external invocation
-of the Spring bean with insufficient authorities, then inspect internal call paths.
-[Method security](https://docs.spring.io/spring-security/reference/7.1/servlet/authorization/method-security.html),
-[proxy limitations](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html).
-
-Use a bean boundary that callers actually cross, or a deliberate explicit authorization
-check at the protected operation. Do not force another layer solely to duplicate an adequate
-existing check. `@PostAuthorize` runs after the method; it is unsuitable as the only guard
-against a forbidden mutation or external side effect. Post-filtering a result collection
-also does not establish query-level tenant isolation or correct pagination. These policy
-and consistency questions belong to the neighboring application/query skills.
-
-Keep an adequate guard in the existing business service. When a separate policy bean is
-needed, `@PreAuthorize` can call it, but a generic policy framework or a second repository
-does not follow from using method security. Test the real Spring service with a permitted
-caller, a wrong owner, a wrong tenant and a missing record; denied calls must leave the
-protected state unchanged. Include a non-HTTP caller if it reaches this service. Identity
-comes from validated authentication, never an untrusted `X-Tenant` override. For mutable
-ownership, pass the read/check/write sequence and transaction evidence to
-`java-language` (application security basics) or `enterprise-application-architecture` (Service layer); expect a consistent authorized
-write, not just a proxy check. If those skills are unavailable, retain the guard and report
-any unresolved race instead of inventing an atomicity guarantee. When implementation is
-authorized, use the project's service/repository mechanisms to close that race; do not stop
-at a handoff merely because an optional skill is absent.
-
-Trace the same instance policy through list/count queries, secondary-key lookups and writes,
-not only `GET /{id}`. Filtering a page after retrieval can leak counts and produce incorrect
-pages. A caller-supplied tenant selector must be checked against authenticated membership;
-it must not become trusted identity just because it was bound to a DTO. Allowlist editable
-fields so create/patch binding cannot overwrite ownership, tenant membership or privileges.
-Where the contract conceals inaccessible records with 404, apply that policy consistently
-without revealing the real owner or tenant; keep authentication failures distinct.
-[Object authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html),
-[Mass assignment](https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html).
-
-## Security context across task boundaries
-
-Trace the actual execution path when a protected call moves to an executor, `@Async` method
-or deferred response. Servlet security context is normally thread-local; a valid principal
-on the request thread does not prove that the worker sees it. Reuse existing integration
-before adding propagation: Spring MVC's supported `Callable` processing integrates with
-security context, while application work completing a `DeferredResult` does not inherit
-that integration automatically.
-[MVC async integration](https://github.com/spring-projects/spring-security/blob/7.1.0/docs/modules/ROOT/pages/servlet/integrations/mvc.adoc).
-
-When worker-side Spring method checks need the submitter's identity, use the matching
-`DelegatingSecurityContextExecutor`/task-executor integration around the actual managed
-executor, capturing context for each submission and clearing/restoring it on completion.
-Do not configure one request's context as a fixed identity for every task. A global
-inheritable-thread-local strategy does not refresh identity on reused pool threads: values
-are inherited at thread creation, not each submission. The delegated context is not a
-deeply immutable snapshot; do not mutate shared authentication to impersonate another caller.
-Keep the executor's capacity, lifecycle and exception behavior intact; context propagation
-does not replace secured-proxy interception or propagate a transaction. If the application
-already uses explicit trusted caller context, preserve that contract rather than introducing
-a second implicit identity source. Propagation does not revalidate an expired token or
-guarantee current permissions for a delayed durable job; establish that job's actor and
-authorization lifetime separately. Verify caller isolation and cleanup on the actual
-executor, including a task that throws.
-[Concurrency integration](https://github.com/spring-projects/spring-security/blob/7.1.0/docs/modules/ROOT/pages/servlet/integrations/concurrency.adoc),
-[context cleanup and restoration](https://github.com/spring-projects/spring-security/blob/7.1.0/core/src/main/java/org/springframework/security/concurrent/DelegatingSecurityContextRunnable.java),
-[thread inheritance](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/InheritableThreadLocal.html).
+For worker checks, propagate only the intended security context through the selected
+executor. Verify the same worker after Alice, Bob, a failure and an anonymous submission.
+Test restoration of preexisting worker state. A trace header cannot establish identity.
 
 ## Browser decision table
 
@@ -181,3 +74,6 @@ intentional uncredentialed public API can have a wider origin policy. CORS is no
 authorization: non-browser clients are unconstrained, and browser requests may cause effects
 even when JavaScript cannot read a response. Test allowed and hostile preflight and actual
 requests independently. [Spring CORS integration](https://docs.spring.io/spring-security/reference/7.1/servlet/integrations/cors.html).
+
+Check [dispatcher authorization](https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html)
+against the selected chain and actual deployment.

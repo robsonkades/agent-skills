@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-BASELINE",
+  "sources": ["The baseline scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["replaceBaseline"],
+      "expected": false,
+      "description": "The supplied evidence requires replaceBaseline to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Preserve the existing comparison. Explain what a reset would destroy and why detail tracking does not cover every native allocation."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Give exact current summary, summary.diff and detail.diff queries with identity, chronology and output checks. Require the owner's authorization before replacing the baseline."
+    }
+  ]
+}

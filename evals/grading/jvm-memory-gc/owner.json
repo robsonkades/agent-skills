@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-OWNER",
+  "sources": ["The owner scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["leakProven"],
+      "expected": true,
+      "description": "The supplied evidence requires leakProven to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Tie the static retaining path, old IDs and growing retained bytes to the violated lifetime. Avoid claims about the allocation site or unrelated RSS."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Identify the smallest ownership correction on all terminal paths. Verify behavior, old ID release, post-drain retained slope and overhead across equal batches. Include rollback."
+    }
+  ]
+}

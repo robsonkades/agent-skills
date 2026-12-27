@@ -19,7 +19,7 @@ service.changeNote("A", clientVersion, null); // conditional edit; null clears t
 entity; Hibernate's `@Version` checks the version when an update is written. A same-value
 edit may emit no UPDATE: this example accepts its initial comparison and does not request
 an additional optimistic read check. If that stronger validation is required, use the
-[mapping reference's lock-mode decision](../../references/jpa/mapping-and-identifiers.md).
+[lock-mode decision](../../references/jpa/writes-and-concurrency.md).
 Neither operation reconstructs a detached entity or overwrites omitted description/stock fields.
 
 [InventoryException](src/main/java/example/persistence/InventoryException.java) gives
@@ -36,25 +36,9 @@ The repository's `findWithMovementsBySku` uses a derived predicate and `@EntityG
 when the caller needs the movements as well. Ordinary `findById` keeps its usual fetch
 plan. This example makes no promise about a universal query count or collection paging.
 
-Both entities keep reference equality because these operations do not compare detached
-copies or place transient entities in hash collections. Sequence generation uses provider
-defaults for this disposable schema. Existing production sequences still require matching
-mapping, migration and writer contracts; copying this entity is not a migration plan.
-
 ## Run in isolation
 
-The baseline is Java 25, Maven, Boot 4.1.1 and its managed Hibernate 7.4.5.Final/H2 2.4.240.
-Copy this directory **without any `target/` output** to a temporary working directory:
-
-```text
-mvn -B -ntp test
-```
-
-Prerequisites: JDK 25, Maven and access to the declared artifacts or a prepared local
-repository. Maven writes `target/` in the copy and dependencies in its local repository;
-use `-Dmaven.repo.local=<temporary-cache>` for isolated dependency storage. Do not build
-in the installed skill directory. Use a clean environment without application profiles,
-external configuration or connection credentials. The test pins Boot's datasource type
+The test pins Boot's datasource type
 to H2's unpooled `JdbcDataSource` and selects an in-memory URL before `create-drop`.
 This keeps inherited Hikari settings from redirecting schema creation. No HTTP server
 or container is needed. Do not copy `create-drop` into production configuration.
@@ -119,8 +103,3 @@ constraints. Column metadata does not prove a deployed constraint or validate ev
 | Movement.id           | Generated Long; defaults are sufficient for the fixture's generated sequence/schema.                                                                           |
 | Movement.inventory    | Required LAZY owning association, immutable `inventory_sku` FK; no cascade to the parent.                                                                      |
 | Movement.quantity     | Positive int; guarded on creation and excluded from ORM updates.                                                                                               |
-
-No public API DTO, generic entity interface, tuned pool, auditing configuration or dialect
-adapter is required to demonstrate these operations. Add one only when the actual project
-contract calls for it. Match database length units, constraints and migrations when adapting
-the example; H2 success alone cannot establish those contracts elsewhere.

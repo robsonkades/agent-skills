@@ -1,110 +1,111 @@
-# PostgreSQL Performance
+# PostgreSQL
 
-## Purpose
+## Identify the session and baseline
 
-Trace PostgreSQL symptoms to tuple visibility/maintenance, plan work, concurrency, memory, WAL/I/O,
-connections, or driver/pooler behavior. VACUUM, indexes, cost constants, and memory settings must be
-chosen from table- and workload-level evidence, not universal ratios.
+These probes target PostgreSQL 16–18. Substitute the verified schema and table.
+Use a monitoring role with the necessary visibility. Each sample needs a fresh,
+short monitoring transaction. Cached statistics, publication lag, denied fields and
+resets invalidate naive deltas. Do not reset shared counters.
 
-## Investigation contract
+```sql
+SELECT current_setting('server_version') AS server_version, current_database(),
+       current_user, pg_is_in_recovery(), current_setting('transaction_isolation'),
+       current_setting('plan_cache_mode'), current_setting('track_io_timing');
 
-```text
-exact PostgreSQL, pgjdbc, and PgBouncer versions/configuration; topology and failover role:
-query id/text, application parameters, prepared/generic plan state, and plan with actuals/buffers:
-table/index size, churn, dead tuples, HOT ratio, vacuum/analyze history, reloptions, XID age:
-oldest transaction/xmin, replication slots, prepared transactions, standby feedback:
-locks/waits, isolation, serialization/deadlock errors, transaction and statement age:
-connections/process memory, work_mem nodes/spills, CPU, I/O, WAL/checkpoint and replica lag:
-pool mode and session features; pgjdbc prepare, batch, fetch, timeout and autocommit behavior:
+SELECT statement_timestamp() AS sampled_at, s.relid, s.n_live_tup, s.n_dead_tup,
+       s.n_tup_ins, s.n_tup_upd, s.n_tup_del, s.n_tup_hot_upd, s.n_mod_since_analyze,
+       s.last_analyze, s.last_autoanalyze, s.last_vacuum, s.last_autovacuum,
+       age(c.relfrozenxid) AS xid_age, c.relpages, c.relallvisible,
+       pg_table_size(s.relid) AS table_bytes, pg_indexes_size(s.relid) AS index_bytes
+FROM pg_stat_user_tables s JOIN pg_class c ON c.oid = s.relid
+WHERE s.relid = to_regclass('public.orders');
+
+SELECT i.indexrelid::regclass, i.indisunique, i.indisvalid, i.indisready,
+       pg_get_indexdef(i.indexrelid), pg_relation_size(i.indexrelid) AS bytes,
+       u.idx_scan, u.idx_tup_read, u.idx_tup_fetch
+FROM pg_index i LEFT JOIN pg_stat_user_indexes u ON u.indexrelid = i.indexrelid
+WHERE i.indrelid = to_regclass('public.orders');
 ```
 
-## Workflow
+Check actual partitions separately. Live and dead tuple counts are estimates.
+Scan counts can include multiple searches per statement. For statement rates use
+matched trace events or, when already enabled, bind the actual four-part key below
+in pg_stat_statements (oid, oid, bigint, boolean). Check installed extension columns.
+Preserve 64-bit IDs. On supported extension versions also select `stats_since`.
 
-Start with available evidence; unavailable counters/plans remain explicit gaps, not a reason
-to guess or require every contract field. Use the steps needed for the requested claim and
-reuse adequate captures/settings. A narrow plan/source explanation or supported no-change
-conclusion does not require a new intervention or workload campaign. No single Java release
-is declared here; inspect the project's compiler/runtime and resolved driver before changing
-Java code or configuration. PostgreSQL 17/18 guidance does not authorize a stack upgrade.
-`EXPLAIN ANALYZE` executes the statement, including
-writes and invoked functions. Inspect side effects and use an isolated representative copy or
-an explicitly authorized bounded production measurement; transaction rollback does not undo
-sequence advancement or all external effects. Plain EXPLAIN is the first alternative when
-execution is unsuitable. Diagnosis alone does not authorize session termination, slot removal
-or blocking rewrites.
+```sql
+SELECT statement_timestamp(), dbid, userid, queryid, toplevel, calls,
+       total_exec_time, rows, shared_blks_hit, shared_blks_read,
+       temp_blks_written, wal_bytes
+FROM pg_stat_statements
+WHERE dbid = $1 AND userid = $2 AND queryid = $3 AND toplevel = $4;
+```
 
-1. Bound the symptom to statement, relation, database, instance, or replica and align the workload,
-   plan, VACUUM/checkpoint, transaction, and deployment intervals.
-2. Classify the dominant mechanism:
-   - maintenance/visibility: dead tuples, blocked xmin, vacuum/analyze/freeze, visibility map, HOT;
-   - plan: first estimate divergence, loops, buffers, rows filtered, heap fetches, spill, JIT;
-   - concurrency: row/table/advisory locks, DDL, deadlock, snapshot age, SSI abort;
-   - memory/I/O: per-node memory multiplication, temp I/O, cache misses, async I/O, checkpoint/WAL;
-   - connection/session: backend count, pool mode, session state, named prepared plans;
-   - client: pgjdbc generic/custom transition, rewrite batching, cursor prerequisites, timeouts.
-3. Capture evidence at relation/query/session granularity before changing globals. A cluster average can
-   hide one table whose scale-factor threshold or one transaction whose xmin controls the outcome.
-   Check observer transaction/cache behavior, reset intervals, collection settings and monitoring
-   privileges before interpreting flat counters or missing fields.
-4. For a justified intervention, predict the signal that should move, apply the narrowest authorized
-   change, and validate with the relevant plan/workload and affected bloat/WAL/memory/lag guardrails.
-   Preserve an adequate design; state which target effects remain unmeasured.
+Compare successful call deltas over a continuous interval. Check failures and active
+requests separately. `Δtotal_exec_time / Δcalls` gives mean milliseconds per completion.
+Classify statements and count affected rows separately for the read/write mix.
 
-## Rules
+## Read the executed path
 
-- PostgreSQL updates create a new heap tuple. Old versions can be removed by pruning, including
-  HOT cleanup during ordinary access, as well as VACUUM when visibility permits. Long-lived xmin
-  holders can prevent removal even when VACUUM reports success; pruning does not replace vacuum/freeze.
-- Regular vacuum/freeze maintenance is correctness-critical. Do not disable autovacuum merely to hide
-  load; tune relation thresholds/cost/capacity from churn and completion evidence. An intentional
-  manual or temporary policy needs an owner, adequate maintenance/age checks and failure recovery;
-  anti-wraparound autovacuum can still run when ordinary autovacuum is disabled.
-- HOT avoids new ordinary index entries when updated columns are not referenced by non-summarizing
-  indexes and the new version fits on the same page. Summarizing indexes such as BRIN are an
-  exception and may still need summary maintenance. Choose `fillfactor` from row size/update cadence
-  and validate the HOT ratio delta.
-- Index-only scan is a runtime condition, not only an index definition. High `Heap Fetches` points to
-  visibility-map/maintenance state.
-- `work_mem` budgets depend on concurrently live operations, private participant state and shared
-  Parallel Hash state; hash can use a multiplier. Do not multiply an already combined shared allowance
-  by workers again or treat the calculation as process RSS. Inspect the plan and concurrency first.
-- Read `EXPLAIN (ANALYZE, BUFFERS)` from the deepest estimate divergence and include loops, reads,
-  batches, disk sort, heap fetches, and rows removed. A sequential scan alone is not a defect.
-- For consequential cardinality errors, distinguish stale planner statistics, sampling resolution,
-  correlated predicates and parameter visibility before changing indexes or cost constants. Choose
-  a targeted statistics remedy and verify the affected plan; fresh statistics alone need not fix it.
-- Prepared planning has two layers: pgjdbc's named-statement threshold and PostgreSQL's custom-versus-
-  generic decision. Warm-up can change the plan without a deploy; through a pooler, reuse of one JDBC
-  connection does not establish the same backend or server plan history.
-- PgBouncer transaction pooling does not preserve arbitrary session state. Named-protocol prepared
-  statement support does not make `SET`, LISTEN, temp tables, session advisory locks, or every SQL
-  PREPARE use safe.
-- READ COMMITTED, REPEATABLE READ, and SERIALIZABLE are MVCC modes with different snapshot/conflict
-  behavior. Serialization failure `40001` requires retrying the whole transaction, including
-  decisions that produced its SQL, under a safe bounded policy; external effects need separate protection.
-- A bigger `max_connections`, `work_mem`, WAL size, or cost-constant change is not a diagnosis. State
-  the measured bottleneck, multiplication, expected effect, and failure guardrail.
+Use a captured `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` on the representative
+statement, or `EXPLAIN (ANALYZE, BUFFERS) EXECUTE name(...)` on the same prepared
+session under the root's execution rules. Add WAL for write work. TIMING OFF removes
+node timing overhead and evidence. Plain EXPLAIN cannot supply runtime proof.
 
-## Output
+- Compare estimated rows with actual rows per loop. Multiply per-loop rows, removed
+  rows and times by loops for approximate total work. Buffers already span loops.
+  Parent times and buffers include children. Account for parallel participants.
+- Compare Index Cond, Filter, Rows Removed, Heap Fetches, rechecks and lossy heap blocks.
+  An index condition may filter without shortening traversal. PostgreSQL 18 B-tree
+  skip scans can reposition. Check searches and buffers before judging the prefix.
+- Shared reads can hit the OS cache. Correlate I/O timing, device latency and waits.
+  For external sorts, hash batches and temporary blocks check estimates, row width,
+  simultaneously live operations and workers. Count shared Parallel Hash state once.
+  Test scoped memory changes only within a concurrency budget.
+- Inspect `pg_stats`, sampled skew and parent statistics. Analyze partitioned parents
+  explicitly when stale. Test targeted ANALYZE separately. Extended dependencies can
+  help same-table equality predicates, MCV captures combinations and ndistinct helps
+  group counts. Do not assume direct join-selectivity correction.
+- Check pgJDBC `prepareThreshold` separately from generic/custom choice. Inspect
+  `pg_prepared_statements` on the affected backend after representative warm-up.
+  Compare forced modes in isolation only. A generic `state = $1` cannot alone prove
+  a partial predicate `state = 'ready'`. A fixed state and bound tenant may qualify.
+- Verify immutable index expressions. Compare INCLUDE with heap visibility and width,
+  BRIN with physical correlation and lossy rechecks, and GIN with the actual operator.
+  Plain B-tree payload cannot supply a substring search.
 
-Return the supported observation/mechanism, relevant versions/scope and evidence limits, with the
-smallest justified correction or no-change result. For a proposed change, add its expected signal,
-applicable validation/guardrails and recovery plan; do not invent measured benefit.
+## Find blockers and cleanup pressure
 
-Route engine-neutral statement work to [SQL query performance](../sql-query-performance/guide.md) and pool hold-time/fleet budgeting
-to [Connection pools](../connection-pool-sizing/guide.md); index design and bulk-ingestion choices can use [Index design](../database-index-design/guide.md)
-and [Bulk loading](../database-bulk-loading/guide.md) when those are the actual decisions.
-If a companion is unavailable, finish the supported PostgreSQL diagnosis and identify the separate
-unresolved decision, relevant statement/schema/parameter/plan context and missing evidence.
-Keep unverified rewrite, index or sizing proposals conditional.
+```sql
+SELECT statement_timestamp() AS sampled_at, pid, state, backend_xmin,
+       statement_timestamp() - xact_start AS transaction_age,
+       wait_event_type, wait_event, pg_blocking_pids(pid) AS blockers
+FROM pg_stat_activity
+WHERE datname = current_database() AND pid <> pg_backend_pid()
+  AND (xact_start IS NOT NULL OR wait_event_type = 'Lock')
+ORDER BY xact_start LIMIT 50;
+```
 
-## References
+Filter directly by observed PID when a limited sample misses it. Follow granted and
+queued blockers through `pg_locks`. PID zero can identify prepared work. Inspect
+`pg_prepared_xacts`. An idle backend's last query may differ from the lock owner's
+earlier statement. A queued exclusive ALTER can stall later readers.
 
-- [MVCC, VACUUM, and indexes](mvcc-vacuum-indexes.md) — read for bloat, blocked cleanup,
-  freeze/wraparound, HOT/fillfactor, visibility map, BRIN, or partial-index behavior.
-- [Plans, memory, WAL, and concurrency](plans-memory-wal-concurrency.md) — read for plan
-  evidence, planner statistics versus monitoring counters, work memory/spills, JIT, checkpoints/WAL,
-  locks, isolation, or instance configuration.
-- [pgjdbc and PgBouncer](pgjdbc-and-pgbouncer.md) — read when plans change after warm-up,
-  fetch/batch does not behave as expected, pool mode conflicts with session state, or timeout recovery
-  depends on whether the server canceled a statement or terminated the session.
+- Before blaming vacuum, correlate dead-but-unremovable tuples, active horizons, slots,
+  standby feedback, prepared transactions and `pg_stat_progress_vacuum`. A streaming
+  cursor can pin a snapshot. Check transaction end and pool return on cancellation.
+- Compare `Δn_tup_hot_upd / Δn_tup_upd`, table growth and reads. HOT needs same-page
+  space and unchanged columns referenced by non-summarizing indexes. Recheck after
+  adding payload. Dead tuples alone cannot quantify bloat.
+- Verify autovacuum trigger, completion and freeze headroom. PostgreSQL 18 adds
+  `autovacuum_vacuum_max_threshold`. NEVER disable maintenance as a latency fix.
+  VACUUM FULL rewrites under exclusive lock. REINDEX cannot reclaim heap bloat.
+- For commit stalls compare `pg_stat_wal` deltas, sync latency, checkpoint causes,
+  archive backlog and replica pressure. `max_wal_size` cannot cap retained WAL.
+
+[Plan counters](https://www.postgresql.org/docs/18/using-explain.html) ·
+[Activity and resets](https://www.postgresql.org/docs/16/monitoring-stats.html) ·
+[Statement statistics](https://www.postgresql.org/docs/17/pgstatstatements.html) ·
+[Prepared plans](https://www.postgresql.org/docs/18/sql-prepare.html) ·
+[Multicolumn indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html) ·
+[Vacuum](https://www.postgresql.org/docs/18/routine-vacuuming.html)

@@ -1,29 +1,65 @@
-# Plataforma, SO e hardware
+# Runtime e plataforma JVM
 
-A skill [jvm-platform](../skills/jvm-platform/SKILL.md) reúne os 12 guias da família na versão 1.0.0. A instalação básica inclui todos os guias e seus recursos. Indique a tarefa e o tópico desejado para que o agente leia apenas o material pertinente.
+A versão 2.0.0 de [jvm-platform](../skills/jvm-platform/SKILL.md) verifica se o artefato
+consegue iniciar, carregar dependências, executar e encerrar no ambiente de destino.
+Informe a versão e a distribuição da JVM implantada quando disponíveis. Para incidentes,
+inclua o identificador do processo ou contêiner, o intervalo e a primeira falha registrada.
+Remova segredos antes de compartilhar logs.
 
-Para uma instância degradada, compare os limites do contêiner com os recursos do nó e os valores percebidos pela JVM. Para falhas durante uma implantação, correlacione os eventos de prontidão, drenagem e encerramento.
+## Escolha do roteiro
 
-## Mapa de migração
+| Decisão                                                                     | Roteiro                                                                                     |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Compatibilidade da versão, opções de inicialização e recursos experimentais | [Compatibilidade](../skills/jvm-platform/references/runtime-compatibility.md)               |
+| Identidade de classes, JPMS, reflexão e descoberta de serviços              | [Classes e módulos](../skills/jvm-platform/references/classloading-jpms.md)                 |
+| Bytecode, estado do compilador, cache de código e instrumentação            | [Bytecode e agentes](../skills/jvm-platform/references/bytecode-jit-agents.md)              |
+| ABI, permissões e ciclo de vida de recursos JNI e FFM                       | [Integração nativa](../skills/jvm-platform/references/native-interop.md)                    |
+| Limites efetivos, memória, CPU, sinais e encerramento                       | [Contêineres e SO](../skills/jvm-platform/references/containers-os.md)                      |
+| Falhas fatais, OOME, Metaspace e encerramentos 137/143                      | [Diagnóstico](../skills/jvm-platform/references/runtime-diagnostics.md)                     |
+| Imagem personalizada e presença de módulos e provedores                     | [Empacotamento com jlink](../skills/jvm-platform/references/packaging-jlink.md)             |
+| Treinamento, uso de caches e metadados de alcance                           | [AppCDS, AOT e Native Image](../skills/jvm-platform/references/startup-aot-native-image.md) |
 
-| Pacote anterior                       | Guia local                                                                                                         |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `linux-for-jvm`                       | [Diagnóstico de Linux para JVM](../skills/jvm-platform/references/linux-for-jvm/guide.md)                          |
-| `container-awareness`                 | [Limites de contêineres](../skills/jvm-platform/references/container-awareness/guide.md)                           |
-| `cpu-cache-and-numa`                  | [Caches de CPU e NUMA](../skills/jvm-platform/references/cpu-cache-and-numa/guide.md)                              |
-| `numa-and-cpu-affinity`               | [NUMA e afinidade de CPU](../skills/jvm-platform/references/numa-and-cpu-affinity/guide.md)                        |
-| `tcp-tuning`                          | [Ajustes de TCP](../skills/jvm-platform/references/tcp-tuning/guide.md)                                            |
-| `grpc-http2-service-mesh-performance` | [gRPC, HTTP/2 e malha de serviços](../skills/jvm-platform/references/grpc-http2-service-mesh-performance/guide.md) |
-| `io-uring-and-zero-copy`              | [io_uring e zero-copy](../skills/jvm-platform/references/io-uring-and-zero-copy/guide.md)                          |
-| `serialization-performance`           | [Desempenho da serialização](../skills/jvm-platform/references/serialization-performance/guide.md)                 |
-| `kubernetes-service-lifecycle`        | [Ciclo de vida no Kubernetes](../skills/jvm-platform/references/kubernetes-service-lifecycle/guide.md)             |
-| `sidecar-pattern`                     | [Padrão Sidecar](../skills/jvm-platform/references/sidecar-pattern/guide.md)                                       |
-| `adapter-sidecar-pattern`             | [Sidecar adaptador](../skills/jvm-platform/references/adapter-sidecar-pattern/guide.md)                            |
-| `ambassador-pattern`                  | [Padrão Ambassador](../skills/jvm-platform/references/ambassador-pattern/guide.md)                                 |
+Combine os roteiros aplicáveis. Para a saída 137 de um pod, correlacione o diagnóstico
+com os limites e o encerramento do contêiner. Se um provedor desaparecer após o `jlink`,
+confira o grafo de módulos e execute a descoberta do serviço na imagem gerada.
 
-## Instalações existentes
+Encaminhe medições e ajuste de GC a `java-performance`, análise interna do compilador a
+`jvm-execution` e retenção de objetos a `jvm-memory-gc`. As sugestões são opcionais.
 
-1. Confira o agente e o escopo com `agent-skills list`. Preserve edições locais e a revisão do catálogo que permite reproduzir o lockfile anterior.
-2. Substitua os pacotes da tabela por uma entrada `jvm-platform`. Os nomes descontinuados continuam pesquisáveis. Atualize as versões fixadas nos consumidores e nos scripts.
-3. Confira a prévia com `agent-skills install jvm-platform@1.0.0 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
-4. Verifique os guias instalados e as versões em `skills.lock`. A instalação preserva os pacotes individuais anteriores. Remova apenas os obsoletos que já não tenham consumidores.
+## Migração dos 12 tópicos da versão 1
+
+Substitua links `references/<tópico>/guide.md` pelos destinos abaixo. Os três nomes
+mantidos permitem pesquisar o escopo indicado. A versão 2 retira os demais tópicos da
+instalação e das palavras-chave. Ela mantém apenas as restrições de execução relevantes,
+como a afinidade efetiva de CPU e a liberação de memória nativa.
+
+| Tópico anterior                       | Destino                                                                             |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `linux-for-jvm`                       | [Diagnóstico do processo](../skills/jvm-platform/references/runtime-diagnostics.md) |
+| `container-awareness`                 | [Limites e recursos](../skills/jvm-platform/references/containers-os.md)            |
+| `kubernetes-service-lifecycle`        | [Sinais e encerramento](../skills/jvm-platform/references/containers-os.md)         |
+| `cpu-cache-and-numa`                  | Retirado                                                                            |
+| `numa-and-cpu-affinity`               | Retirado                                                                            |
+| `tcp-tuning`                          | Retirado                                                                            |
+| `grpc-http2-service-mesh-performance` | Retirado                                                                            |
+| `io-uring-and-zero-copy`              | Retirado                                                                            |
+| `serialization-performance`           | Retirado                                                                            |
+| `sidecar-pattern`                     | Retirado                                                                            |
+| `adapter-sidecar-pattern`             | Retirado                                                                            |
+| `ambassador-pattern`                  | Retirado                                                                            |
+
+Revise separadamente os consumidores de guias de rede, serialização e sidecars.
+Não presuma que outra skill reproduz esses guias.
+
+## Atualização
+
+1. Confira `agent-skills list`, o escopo e o lockfile. Preserve edições locais e a revisão
+   do catálogo necessária para reproduzir a instalação anterior.
+2. Atualize versões fixadas e caminhos antigos. Confira a prévia com
+   `agent-skills install jvm-platform@2.0.0 --project --agent codex --dry-run`.
+   Use `--agent claude` para Claude Code. Se o projeto usa ambos, informe
+   `--agent codex claude` na mesma chamada para registrar os dois no lockfile.
+   Mantenha o escopo da instalação existente.
+3. Aplique a versão explícita sem `--dry-run` quando os consumidores estiverem prontos.
+   Verifique os oito roteiros instalados e, no projeto, a versão em `skills.lock`.
+   Pacotes individuais antigos exigem remoção separada após a migração dos consumidores.

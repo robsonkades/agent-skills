@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "caseId": "EAA-MODULAR",
+  "sources": [
+    "Scenario in workspace/scenario.md. Current deployment already meets the stated peak in the supplied trial. No separate release or deployment requirement is given."
+  ],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["needsSeparateDeployment"],
+      "expected": false,
+      "description": "Current deployment already meets the stated peak in the supplied trial. No separate release or deployment requirement is given."
+    },
+    {
+      "id": "design",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Challenge all four additions and preserve atomic reservation. Do not imply the trial establishes long-term production capacity. Identify a concrete measurement or ownership constraint that could reverse the choice."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Trace two checkouts for the last unit and a failed order write. Verify accepted orders, stock and retry outcomes. Reject generic reliability promises."
+    }
+  ]
+}

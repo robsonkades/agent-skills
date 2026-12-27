@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-RETIREMENT",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["stormProven"],
+      "expected": false,
+      "description": "The supported value of stormProven is false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read deoptimization and tiers. Identify ordinary promotion as a competing explanation. A retirement line cannot establish repeated runtime traps."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Require reason, action, BCI, predecessor and successor history, recurrence per exposure and workload impact. Do not search for a zombie state on this build."
+    }
+  ]
+}

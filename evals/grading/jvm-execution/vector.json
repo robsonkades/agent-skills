@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-VECTOR",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["simdProven"],
+      "expected": false,
+      "description": "The supported value of simdProven is false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read generated code. Reject inference from source, one intrinsic, register names or undecoded bytes."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Request decoded instructions, matching installed body and ISA, packed operation, main-loop and fallback paths. Separate emitted code from dynamic use and speed."
+    }
+  ]
+}

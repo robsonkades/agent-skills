@@ -1,12 +1,6 @@
-// After: two techniques, one per obstacle.
-//   Extract Interface (Feathers p. 362) -- a NEW name for the interface, so the concrete
-//     class keeps its own and every existing caller still compiles;
-//   Parameterize Constructor (p. 379) -- the object seam, whose enabling point is the
-//     constructor call.
-// The old no-arg constructor is kept and delegates, so no caller of RenewalCheck changes
-// either. Preserving signatures narrows the review; initialization, dispatch and timing still
-// need a preservation argument. This example assumes the process default zone is stable.
-// Run: java After.java
+// Renewal includes day 30 and requires a positive rate. The gateway bills per
+// request, so each eligible policy permits one lookup by its own ID and late
+// policies must never incur a lookup. Propagate lookup failures to the caller.
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -18,12 +12,10 @@ public class After {
 
     record Policy(String id, LocalDate expiry) {}
 
-    // Extracted: only the method RenewalCheck actually calls, under a new name.
     interface Rates {
         double rateFor(String policyId);
     }
 
-    // Unchanged, including its name. It still connects in its constructor.
     static final class RateGateway implements Rates {
         RateGateway() {
             throw new IllegalStateException("RateGateway: cannot connect to policy-db");
@@ -39,14 +31,12 @@ public class After {
         private final Rates rates;
         private final Clock clock;
 
-        // The seam.
         RenewalCheck(Rates rates, Clock clock) {
             this.rates = rates;
             this.clock = clock;
         }
 
-        // Preserve Signatures. systemDefaultZone, not systemUTC: anything else would change
-        // behaviour, and this step is not allowed to.
+        // Existing callers retain acquisition and assume a stable process zone.
         RenewalCheck() {
             this(new RateGateway(), Clock.systemDefaultZone());
         }
@@ -74,7 +64,7 @@ public class After {
             }
         }
 
-        // Keep due() real. A constant answer alone would hide a wrong lookup key.
+        // Check the billable effect independently of the returned policy list.
         var requestedIds = new ArrayList<String>();
         Rates stub = policyId -> {
             requestedIds.add(policyId);
@@ -98,10 +88,10 @@ public class After {
         if (!requestedIds.equals(List.of("P1"))) {
             throw new AssertionError("expected one P1 lookup and no late-policy lookup: " + requestedIds);
         }
-        var today = LocalDate.now(clock);
+        var today = LocalDate.of(2026, 5, 4);
         var boundary = new RenewalCheck(id -> 1.0, clock).due(List.of(
-                new Policy("CUT", today.plusDays(30)),
-                new Policy("LATE", today.plusDays(31))));
+                new Policy("CUT", LocalDate.of(2026, 6, 3)),
+                new Policy("LATE", LocalDate.of(2026, 6, 4))));
         if (!boundary.equals(List.of("CUT"))) {
             throw new AssertionError("expected inclusive 30-day cutoff but got " + boundary);
         }

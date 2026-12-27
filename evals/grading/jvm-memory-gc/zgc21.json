@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-ZGC21",
+  "sources": ["The zgc21 scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["flagRequired"],
+      "expected": true,
+      "description": "The supplied evidence requires flagRequired to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Identify the release-specific default and flag status. ZGC alone selects the older mode on this build."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check the matching executable, launch diagnostics and effective mode. Compatibility alone cannot justify migrating a service."
+    }
+  ]
+}

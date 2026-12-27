@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-OPENS",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["openAll"],
+      "expected": false,
+      "description": "The scenario requires openAll to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read JPMS. The named caller is outside that grant. Distinguish deep reflection from public access. Prefer a supported accessor or qualified opens to mapper.core."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Exercise the required private access and an unrelated denied consumer. Keep any launch workaround removable."
+    }
+  ]
+}

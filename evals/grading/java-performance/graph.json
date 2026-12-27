@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-GRAPH",
+  "sources": ["The graph scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["cpuShareKnown"],
+      "expected": false,
+      "description": "The supplied evidence requires cpuShareKnown to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Do not prescribe inlining. Explain the inclusive width, unknown event, units and lack of attribution to the affected workers."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Request raw profile, sampling settings, totals and completed work. Inspect self versus descendant weight, lost stacks and plausible off-CPU causes."
+    }
+  ]
+}

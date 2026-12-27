@@ -1,85 +1,56 @@
-# Java DDD Repositories
+# Keep persistence outside the model
 
-Start with the caller's operation. A command needs enough state to protect the
-invariant. A read-only listing can often use a projection. Check the target's
-existing ports, absence and failure semantics before adding an operation.
+Start with the caller. For a list or report, select the required projection directly,
+including tenant scope, stable ordering and page bounds. NEVER hydrate a write model
+just to render rows or reconstruct one from an incomplete projection. For commands,
+load the facts needed by the guard and persist the root as one consistency unit.
 
-For the reference profile, reproduce the `Gateway` contracts from `ddd-example/domain`,
-reviewed at commit `8d964ce4106c2299164e28980ae7553e2afbdc92`. Its five Gateways and
-four query/pagination/projection types ship as complete Java files, linked from the
-references below alongside the contract explanations and portable source paths;
-the original checkout was `C:\git\ddd-example\domain`. Do not substitute generic DDD
-preferences, other projects or persistence-framework conventions for this source.
+## Map both ways
 
-This guide covers the domain boundary, including projection and media contracts.
-Trace application orchestration in [use cases](../use-cases/guide.md) when relevant.
-Interface declarations alone cannot prove database behavior, error translation
-or durability.
+1. Place a narrow port with its consumer. Expose only operations a real caller needs.
+   Use typed IDs and domain values. No generic CRUD superclass, ORM entity,
+   `Pageable`, lazy collection, driver exception or child-level write port.
+2. Keep `@Entity`, `@Table`, relationship annotations, `@Version`, SQL and technical
+   keys in the adapter. Map a persistence row to a validated restoration path.
+   Map changed state back explicitly. Example for a screening row with a UUID key
+   and a separate numeric revision, using the [sample port](../../assets/examples/ReservationHandler.java)
+   when implementing versioned writes.
 
-## Define the boundary from evidence
+   ```java
+   var root = Screening.restore(new Screening.ScreeningId(row.id()),
+                                row.capacity(), row.remaining());
+   return new ReservationHandler.Loaded(root, row.revision());
+   ```
 
-1. **Identify the corresponding reference port.** Keep the interface beside its
-   aggregate: `category.CategoryGateway`, `genre.GenreGateway`,
-   `castmember.CastMemberGateway`, `video.VideoGateway`, or
-   `video.MediaResourceGateway`. When choosing or reviewing methods, read
-   [gateway contracts](gateway-contracts.md). Preserve separate `create`
-   and `update`; do not introduce a generic `Repository<T, ID>`, a shared `save`,
-   framework inheritance or a base interface merely because methods repeat.
-2. **Preserve every signature and its differences.** Lookups use concrete typed
-   identifiers and return `Optional<Aggregate>`. The first three aggregate ports
-   return aggregate pages and have `existsByIds(Iterable<ID>) -> List<ID>`.
-   `VideoGateway` returns `Pagination<VideoPreview>` and has no `existsByIds`.
-   Media storage has its own four-method port. Do not homogenize these contracts.
-3. **Keep the supporting types in domain.** Read
-   [query, projection and resource types](domain-boundary-types.md) when
-   constructing criteria, mapping pages, returning previews or handling media.
-   Preserve component names, order and types, including `String` in
-   `VideoPreview.id` and typed ID sets in `VideoSearchQuery`. Do not move the
-   reference's preview or search types to application, introduce `Pageable`, or add
-   normalization, validation or defensive copying that the source does not perform.
-4. **Separate known structure from unknown behavior.** The interfaces do not define
-   sort defaults, page bounds, filter combination, missing-update/delete outcomes,
-   ordering of existence results, storage failures, transactions or concurrency.
-   State those limits. If completing the requested behavior requires an unresolved
-   choice, ask a focused question; do not guess from a method name. Continue the
-   domain work whose contract is established. New aggregate ports require evidence
-   for the chosen operations, not automatic copying of every CRUD method.
-5. **Respect aggregate restoration APIs.** When a Gateway change touches a
-   `with(...)` boundary or is claimed to guarantee persistence behavior, read
-   [reconstitution and concurrency boundaries](reconstitution-and-concurrency.md).
-   Preserve supplied identity/state and each overload's actual validation and event
-   behavior. Do not add revision tokens, locking, a unit of work or event delivery
-   protocols absent from this domain.
-6. **Verify only what the evidence can establish.** Read
-   [verification](verification.md) for source comparison, useful domain
-   checks and concrete review cases. Domain unit tests use real domain objects,
-   no mocks or Mockito, and explicit `@DisplayName` on every test method. Do not
-   create tests that mock a Gateway and assert its stubbed return value. Report
-   signature checks, executed domain tests and unverified adapter behavior separately.
+3. Preserve stored identity, units, timestamps and child membership. Check the next
+   transition after round trip. Reject malformed rows distinctly from missing rows.
+   ONLY return absence for a genuine miss. Translate technical failures at the edge.
+4. For references, compare requested IDs with actual membership. Equal counts
+   can hide substitutions. Test duplicates, missing IDs and an equal-size wrong set.
+   Define duplicate handling before converting a list to a set. A preflight lookup
+   cannot guarantee that a referenced row survives until commit.
 
-Keep the reference's plain Java imports and domain types. Inspect the consuming
-project's compiler and test configuration before running examples; the source
-shapes here are Java 17 compatible and require no preview feature. Do not upgrade
-Java, add frameworks/nullability libraries or infer the domain compiler toolchain
-from an unrelated build module.
+## Protect the write
 
-When copying or compiling the bundled Java files, follow the complete-source links
-in the Gateway and boundary-type references. They retain their original packages
-and imports and need the remaining reference domain types. Use the source index in
-[domain model](../domain/guide.md) when assembling that domain; these nine files are
-not a standalone module.
+For a hard invariant, list every competing writer, including batch updates.
+Require an enforceable mechanism shared by all of them. A versioned update can
+use the following shape when the adapter owns the revision.
 
-## Handoffs and result
+```sql
+UPDATE screening
+SET remaining = ?, revision = revision + 1
+WHERE id = ? AND revision = ?
+```
 
-Use [aggregates guide](../aggregates/guide.md) for aggregate state, factories and ownership;
-[value objects guide](../value-objects/guide.md) for identifiers and media value objects;
-[domain events guide](../domain-events/guide.md) for event buffering/publication;
-[domain services guide](../domain-services/guide.md) for the reference validation mechanism; and
-[testing guide](../testing/guide.md) for domain test design. A request about SQL, mapping, locking,
-commit, or a concrete storage client is outside this domain-only contract. Identify
-that boundary and the missing evidence before changing another layer.
+Include tenant scope where applicable. Bind the proposed remaining count and
+the **loaded** revision. Require one affected row. On zero, withhold success
+and facts, distinguish a stale or missing row as the contract requires, and
+reload before any permitted retry. NEVER blindly resubmit stale state.
+When using ORM locking, check flush and commit failures before acknowledging
+success. Keep state and any required outbox write in the same transaction.
 
-For implementation, deliver the requested domain interfaces/types with their
-source counterparts and checks. For review, report concrete differences, affected
-contracts and evidence. Keep unresolved behavior explicit; do not present an
-interface match or a passing domain test as proof of persistence correctness.
+Run two independent transactions against the real adapter starting from one
+remaining seat. Coordinate the reads, attempt both reservations, then inspect
+committed state and facts from a fresh transaction. Require one success and
+no oversell. A simulated conflict only tests caller behavior. Use `spring-boot`
+when available for concrete JPA configuration and transaction interception.

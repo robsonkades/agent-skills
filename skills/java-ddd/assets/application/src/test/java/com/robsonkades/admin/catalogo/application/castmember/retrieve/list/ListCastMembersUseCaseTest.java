@@ -1,9 +1,9 @@
 package com.robsonkades.admin.catalogo.application.castmember.retrieve.list;
 
-import com.robsonkades.admin.catalogo.domain.Fixture;
 import com.robsonkades.admin.catalogo.application.UseCaseTest;
 import com.robsonkades.admin.catalogo.domain.castmember.CastMember;
 import com.robsonkades.admin.catalogo.domain.castmember.CastMemberGateway;
+import com.robsonkades.admin.catalogo.domain.castmember.CastMemberType;
 import com.robsonkades.admin.catalogo.domain.pagination.Pagination;
 import com.robsonkades.admin.catalogo.domain.pagination.SearchQuery;
 import org.junit.jupiter.api.Assertions;
@@ -37,8 +37,8 @@ public class ListCastMembersUseCaseTest extends UseCaseTest {
     public void givenAValidQuery_whenCallsListCastMembers_shouldReturnAll() {
         // given
         final var members = List.of(
-                CastMember.newMember(Fixture.name(), Fixture.CastMembers.type()),
-                CastMember.newMember(Fixture.name(), Fixture.CastMembers.type())
+                CastMember.newMember("Kim", CastMemberType.ACTOR),
+                CastMember.newMember("Lee", CastMemberType.DIRECTOR)
         );
 
         final var expectedPage = 0;
@@ -46,11 +46,14 @@ public class ListCastMembersUseCaseTest extends UseCaseTest {
         final var expectedTerms = "Algo";
         final var expectedSort = "createdAt";
         final var expectedDirection = "asc";
-        final var expectedTotal = 2;
+        final var expectedTotal = 12;
 
-        final var expectedItems = members.stream()
-                .map(CastMemberListOutput::from)
-                .toList();
+        final var expectedItems = List.of(
+                new CastMemberListOutput(members.get(0).getId().getValue(), "Kim", CastMemberType.ACTOR,
+                        members.get(0).getCreatedAt()),
+                new CastMemberListOutput(members.get(1).getId().getValue(), "Lee", CastMemberType.DIRECTOR,
+                        members.get(1).getCreatedAt())
+        );
 
         final var expectedPagination = new Pagination<>(
                 expectedPage,

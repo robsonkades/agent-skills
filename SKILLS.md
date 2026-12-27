@@ -1,6 +1,6 @@
 # SKILLS.md — the skill dictionary
 
-The [family inventory](docs/skills-evolution-inventory.md) lists 15 installable packages. Each includes topic guides that preserve the original 305 entry points as local reading paths. See the [registry](registry/skills.yaml) for versions. Sections 1, 6 and 7 preserve the September 2026 audit.
+The [registry](registry/skills.yaml) lists 16 installable packages. The [family inventory](docs/skills-evolution-inventory.md) records the earlier consolidation of 305 entry points. Sections 1, 6 and 7 preserve the September 2026 audit.
 
 ---
 
@@ -86,23 +86,23 @@ schema change to do it.
 
 Thirteen categories, mutually exclusive — every skill appears in exactly one.
 
-| #   | Category                                     | What belongs in it                                                                                                                                                                                                   |
-| --- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A   | **JVM Memory and Garbage Collection**        | Anything about where objects live and who reclaims them: collectors and their internals, heap and non-heap regions, allocation, retention, leaks, dumps, safepoints and pause attribution.                           |
-| B   | **JVM Execution and Compilation**            | How code becomes machine instructions and what the runtime does with it: interpreter and JIT tiers, inlining, escape analysis, deoptimisation, bytecode, class loading, AOT and native image, native interop.        |
-| C   | **Measurement, Profiling and Observability** | Producing a number you can trust and knowing what it means: profilers, JFR, logging and metrics, tracing, SLOs, benchmarking, load testing, latency statistics, queueing and capacity models.                        |
-| D   | **Concurrency and Parallelism**              | More than one thing happening at once inside one JVM: the memory model, locks and lock-free structures, executors, virtual threads, structured concurrency, reactive pipelines, and diagnosing all of it.            |
-| E   | **Platform, OS and Hardware**                | The layer beneath the JVM and around the pod: kernel and cgroup behaviour, CPU topology, the network stack, byte movement, container lifecycle and the sidecar family.                                               |
-| F   | **Distributed Systems and Messaging**        | Anything that crosses a process boundary: failure and delivery semantics, resilience patterns, consistency and consensus, sharding and caching topology, messaging and streaming.                                    |
-| G   | **Java Language Craftsmanship**              | Writing Java that other people can change: types and contracts, API design, readability, smells and refactoring, and the design principles used as review tools.                                                     |
-| H   | **Design Patterns (Gang of Four)**           | The twenty-three classical patterns in modern Java, plus the guides for choosing between them, telling lookalikes apart and detecting misuse.                                                                        |
-| I   | **Enterprise Application Architecture**      | The PoEAA layer: where business logic lives, layering, the service and web tiers, and the object-relational patterns.                                                                                                |
-| J   | **Architecture Governance and Evolution**    | Deciding, recording and enforcing architectural intent, and moving a system from one architecture to another without a rewrite.                                                                                      |
-| K   | **Testing**                                  | Deciding what to test, at what level, with which doubles — and getting untestable code into a harness.                                                                                                               |
-| L   | **Engineering Process and Delivery**         | The work around the code: order of work, review, debugging method, requirements, estimation, communication, the feature lifecycle from request to completion review, and the rules an AI agent works under.          |
-| M   | **Data Access Performance**                  | Making the database cheap from the application side: the execution plan and the index for one statement, the statements an ORM issues, and the pool between them. The PoEAA data patterns are I; this is their cost. |
-| N   | **Spring Boot**                              | Framework integration, configuration and testing.                                                                                                                                                                    |
-| O   | **Domain-driven design**                     | Bounded contexts, aggregates and domain behavior.                                                                                                                                                                    |
+| #   | Category                                  | What belongs in it                                                                                                                                                                                            |
+| --- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A   | **JVM Memory and Garbage Collection**     | Use GC logs, JFR, retained roots, native tracking and container charges to diagnose memory failures, size heaps and compare collectors.                                                                       |
+| B   | **JVM Execution and Compilation**         | How code becomes machine instructions and what the runtime does with it: interpreter and JIT tiers, inlining, escape analysis, deoptimisation, bytecode, class loading, AOT and native image, native interop. |
+| C   | **JVM Performance and Profiling**         | Measure Java workloads with JFR, async-profiler, GC logs and JMH. Diagnose regressions, test one intervention and verify service outcomes.                                                                    |
+| D   | **Concurrency and Parallelism**           | More than one thing happening at once inside one JVM: the memory model, locks and lock-free structures, executors, virtual threads, structured concurrency, reactive pipelines, and diagnosing all of it.     |
+| E   | **Platform, OS and Hardware**             | The layer beneath the JVM and around the pod: kernel and cgroup behaviour, CPU topology, the network stack, byte movement, container lifecycle and the sidecar family.                                        |
+| F   | **Distributed Systems and Messaging**     | Anything that crosses a process boundary: failure and delivery semantics, resilience patterns, consistency and consensus, sharding and caching topology, messaging and streaming.                             |
+| G   | **Java Language Craftsmanship**           | Writing Java that other people can change: types and contracts, API design, readability, smells and refactoring, and the design principles used as review tools.                                              |
+| H   | **Design Patterns (Gang of Four)**        | The twenty-three classical patterns in modern Java, plus the guides for choosing between them, telling lookalikes apart and detecting misuse.                                                                 |
+| I   | **Enterprise Application Architecture**   | Application boundaries, data ownership, integration contracts, workload constraints, partial failures and recovery decisions.                                                                                 |
+| J   | **Architecture Governance and Evolution** | Deciding, recording and enforcing architectural intent, and moving a system from one architecture to another without a rewrite.                                                                               |
+| K   | **Testing**                               | Deciding what to test, at what level, with which doubles — and getting untestable code into a harness.                                                                                                        |
+| L   | **Engineering Process and Delivery**      | The work around the code: order of work, review, debugging method, requirements, estimation, communication, the feature lifecycle from request to completion review, and the rules an AI agent works under.   |
+| M   | **Data Access Performance**               | Query plans, indexes, ORM statement counts, connection pools and the cost of database access.                                                                                                                 |
+| N   | **Spring Boot**                           | Framework integration, configuration and testing.                                                                                                                                                             |
+| O   | **Domain-driven design**                  | Bounded contexts, aggregates and domain behavior.                                                                                                                                                             |
 
 ---
 
@@ -110,121 +110,125 @@ Thirteen categories, mutually exclusive — every skill appears in exactly one.
 
 ### A. JVM Memory and GC
 
-#### `jvm-memory-gc` — v1.0.1
+#### `jvm-memory-gc` — v2.0.0
 
-Investigate JVM memory growth, leaks, OOM, allocation and GC pauses. Use for heap dumps, retained objects, native or off-heap memory, metaspace, safepoints, GC logs, collector selection, G1, ZGC, Shenandoah and heap sizing. See the [entrypoint](skills/jvm-memory-gc/SKILL.md) and [migration map](docs/jvm-memory-gc.md).
+Diagnose JVM heap and native memory growth, OOMKilled, Java OOMs, allocation stalls, leaks and GC pauses. Use GC logs, JFR, heap dumps, NMT and container limits to size heaps or compare G1, ZGC, Shenandoah, Parallel and Serial. Defer general CPU, JIT and lock analysis. See the [entrypoint](skills/jvm-memory-gc/SKILL.md) and [migration map](docs/jvm-memory-gc.md).
 
 ---
 
 ### B. JVM Execution and Compilation
 
-#### `jvm-execution` — v1.0.0
+#### `jvm-execution` — v2.0.0
 
-Explain or diagnose JVM execution, class loading, bytecode, JIT compilation, warmup, inlining, escape analysis, deoptimization, code cache, assembly and startup. Use for JDK migration, reflection, JNI, FFM, SIMD, GraalVM, Native Image, CDS, CRaC, Leyden and Valhalla. See the [entrypoint](skills/jvm-execution/SKILL.md) and [migration map](docs/jvm-execution.md).
+Diagnose JVM bytecode, HotSpot or Graal JIT decisions, inlining, scalar replacement, deoptimization, OSR, safepoint delays, code cache pressure, generated code and AOT warmup. Use for compiler and execution evidence. Defer GC tuning, general profiling, JMH design, class loading, JVM migration, containers and lock contention. See the [entrypoint](skills/jvm-execution/SKILL.md) and [migration map](docs/jvm-execution.md).
 
 ---
 
-### C. Java Performance and Observability
+### C. Java Performance and Profiling
 
-#### `java-performance` — v3.0.0
+#### `java-performance` — v4.0.0
 
-Investigate Java performance, slow requests, saturation or regressions. Use for profiling with JFR, async-profiler or eBPF, JMH, load tests, incident response, latency percentiles, capacity planning, autoscaling, queueing, metrics, tracing, logging, OpenTelemetry, SLOs and performance checks in CI. See the [entrypoint](skills/java-performance/SKILL.md) and [migration map](docs/java-performance.md).
+Diagnose Java performance regressions with JFR, async-profiler, flame graphs, GC logs and JMH. Use for JVM CPU, p99 latency, allocation, retention, native memory, container OOM kills, JIT behavior and evidence-based flag reviews. Excludes SQL tuning, thread design, framework configuration, autoscaling and observability design. See the [entrypoint](skills/java-performance/SKILL.md) and [migration map](docs/java-performance.md).
 
 ---
 
 ### D. Java Concurrency and Parallelism
 
-#### `java-concurrency` — v2.1.0
+#### `java-concurrency` — v2.2.0
 
-Design, test or diagnose concurrent Java code. Use for Java Memory Model, races, locks, synchronization, atomics, thread safety, executor pools, ForkJoin, CompletableFuture, virtual threads, structured concurrency, reactive streams, backpressure, cancellation, contention and deadlocks. See the [entrypoint](skills/java-concurrency/SKILL.md) and [migration map](docs/java-concurrency.md).
+Design, review, test or diagnose concurrent Java code within one JVM. Use for JMM publication, races, locks, thread safety, executors, virtual threads, CompletableFuture, structured concurrency, cancellation, backpressure, deadlocks and starvation. Defer Spring configuration and Reactor operator wiring. See the [entrypoint](skills/java-concurrency/SKILL.md) and [migration map](docs/java-concurrency.md).
 
 ---
 
-### E. JVM Platform and Hardware
+### E. JVM Runtime and Platform
 
-#### `jvm-platform` — v1.0.0
+#### `jvm-platform` — v2.0.0
 
-Investigate Java services on Linux, containers and Kubernetes. Use for cgroup limits, CPU caches, NUMA, affinity, kernel I/O, TCP, serialization, gRPC, HTTP/2, service mesh, sidecars, probes, draining and pod shutdown. See the [entrypoint](skills/jvm-platform/SKILL.md) and [migration map](docs/jvm-platform.md).
+Check deployed JVM compatibility, launch flags and runtime failures. Use for JPMS, class loading, bytecode and agent issues, JNI/FFM, jlink, AppCDS, AOT caches, GraalVM Native Image, cgroup limits, signal delivery, OOM kills and hs_err logs. Defer profiling, GC tuning, concurrency design, Java idioms and framework configuration. See the [entrypoint](skills/jvm-platform/SKILL.md) and [migration map](docs/jvm-platform.md).
 
 ---
 
 ### F. Distributed Systems and Messaging
 
-#### `distributed-systems` — v2.1.0
+#### `distributed-systems` — v3.0.0
 
-[Distributed systems](skills/distributed-systems/SKILL.md) covers service boundaries,
-communication, recovery, consistency, data placement and messaging. See the
-[45 guides and migration](docs/distributed-systems.md).
+[Distributed systems](skills/distributed-systems/SKILL.md) traces remote effects through
+partitions, retries, ownership changes and recovery. See the [13 protocols, four local
+checks and migration map for 45 former topics](docs/distributed-systems.md).
 
 ---
 
 ### G. Java Language Craftsmanship
 
-#### `java-language` — v1.0.5
+#### `java-language` — v1.1.1
 
-[Java](skills/java-language/SKILL.md) handles language and API contracts, object design,
-builds, application security and behavior-preserving refactoring. Select the guide for
-the affected decision. See the [33 topic routes and migration](docs/java-language.md).
+[Java](skills/java-language/SKILL.md) covers Java source, JDK APIs and behavior-preserving
+refactoring. Resolve the module release first. Use Java 25 without preview for standalone
+examples with no specified target. See the [33 topic routes and migration](docs/java-language.md).
 
 ---
 
 ### H. Design Patterns (Gang of Four)
 
-#### `gof-design-patterns` — v1.0.3
+#### `gof-design-patterns` — v2.0.0
 
-[GoF design patterns](skills/gof-design-patterns/SKILL.md) covers the 23 patterns,
-alternatives, selection, lookalikes, antipatterns and modern Java. See the
-[guide map and migration](docs/gof-design-patterns.md).
+[GoF design patterns](skills/gof-design-patterns/SKILL.md) checks whether a Java
+caller needs another layer. Three guides cover the 23 patterns, simpler alternatives
+and failure checks. See the [guide map and migration](docs/gof-design-patterns.md).
 
 ---
 
 ### I. Enterprise Application Architecture
 
-#### `enterprise-application-architecture` — v2.1.0
+#### `enterprise-application-architecture` — v3.0.0
 
 [Enterprise application architecture](skills/enterprise-application-architecture/SKILL.md)
-covers application boundaries, business logic, persistence, transactions, views
-and remote contracts. See the [21 guides and migration](docs/enterprise-application-architecture.md).
+tests a proposed design against a modular baseline, data ownership, integration
+failures and operating limits. See the [six guides and migration map](docs/enterprise-application-architecture.md).
 
 ---
 
 ### J. Architecture Governance and Evolution
 
-#### `architecture-governance` — v1.1.0
+#### `architecture-governance` — v1.2.0
 
-[Architecture governance](skills/architecture-governance/SKILL.md) covers quality
-scenarios, decision records, enforceable checks and incremental evolution. See the
-[11 guides and migration](docs/architecture-governance.md).
+[Architecture governance](skills/architecture-governance/SKILL.md) covers enforceable
+standards, ADRs, drift audits, CI gates and expiring waivers. See the
+[checks and 11 migration routes](docs/architecture-governance.md).
 
 ---
 
 ### K. Testing
 
-#### `java-testing-strategy` — v2.0.1
+#### `java-testing-strategy` — v3.0.0
 
-Choose test boundaries, design cases and doubles, apply TDD, characterize legacy behavior and define quality gates. See the [entrypoint](skills/java-testing-strategy/SKILL.md) and [migration map](docs/java-testing-strategy.md).
+Select Java tests by failure risk, isolate infrastructure, diagnose flakes and verify execution. See the [entrypoint](skills/java-testing-strategy/SKILL.md) and [migration map](docs/java-testing-strategy.md).
 
 ---
 
 ### L. Engineering Process and Delivery
 
-#### `engineering-workflow` — v1.1.0
+#### `engineering-workflow` — v2.0.0
 
-Define, plan, implement, debug, review and communicate a change. Maintain engineering skills. See the [entrypoint](skills/engineering-workflow/SKILL.md) and [migration map](docs/engineering-workflow.md).
+Scope, plan, debug, implement, verify and review a software change. See the [entrypoint](skills/engineering-workflow/SKILL.md) and [migration map](docs/engineering-workflow.md).
+
+#### `skill-engineering` — v3.0.0
+
+Create, audit, refactor and stress-test agent skills. See the [entrypoint](skills/skill-engineering/SKILL.md) and [review method](skills/skill-engineering/references/review-and-modernization.md).
 
 ---
 
 ### M. Databases and Performance
 
-#### `database-performance` — v2.1.0
+#### `database-performance` — v3.0.0
 
-Locate bottlenecks in SQL, indexes, ORM access and connection pools. Plan data loads and migrations. See the [entrypoint](skills/database-performance/SKILL.md) and [migration map](docs/database-performance.md).
+Diagnose SQL with executed plans, locks and workload measurements. Verify index costs, ORM query counts, pool capacity, bounded writes and online migrations. See the [entrypoint](skills/database-performance/SKILL.md) and [migration map](docs/database-performance.md).
 
 ---
 
 ### N. Spring Boot
 
-#### `spring-boot` — v3.0.0
+#### `spring-boot` — v3.1.0
 
 Configure, implement and test Spring Boot applications. Generate [complete API documentation](skills/spring-boot/references/web/complete-api-documentation.md). See the [entrypoint](skills/spring-boot/SKILL.md) and [migration map](docs/spring-boot.md).
 
@@ -232,87 +236,93 @@ Configure, implement and test Spring Boot applications. Generate [complete API d
 
 ### O. Domain-driven design
 
-#### `java-ddd` — v2.0.2
+#### `java-ddd` — v2.1.0
 
-Model domains and implement bounded contexts and aggregates in Java. See the [entrypoint](skills/java-ddd/SKILL.md) and [migration map](docs/java-ddd-skills.md).
+Decide when Java DDD is warranted and enforce aggregate invariants. Use Java 25 for new projects. See the [entrypoint](skills/java-ddd/SKILL.md) and [migration map](docs/java-ddd-skills.md).
 
 ---
 
 ## 4. Quick lookup
 
-| Package                               | Family | Use for                                                                                                             |
-| ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------- |
-| `architecture-governance`             | J.     | Decide, record, test and evolve architectural boundaries.                                                           |
-| `database-performance`                | M.     | Locate bottlenecks in SQL, indexes, ORM access and connection pools. Plan data loads and migrations.                |
-| `distributed-systems`                 | F.     | Diagnose, design and verify distributed operations and messaging.                                                   |
-| `engineering-workflow`                | L.     | Define, plan, implement, debug, review and communicate a change. Maintain engineering skills.                       |
-| `enterprise-application-architecture` | I.     | Trace application responsibilities, persistence, transactions and representations.                                  |
-| `gof-design-patterns`                 | H.     | Compare, implement and verify Gang of Four patterns and simpler alternatives.                                       |
-| `java-concurrency`                    | D.     | Check thread safety, task lifetimes and parallel execution                                                          |
-| `java-ddd`                            | O.     | Model domains and implement bounded contexts and aggregates in Java.                                                |
-| `java-language`                       | G.     | Design, review, refactor and verify Java contracts and implementations.                                             |
-| `java-performance`                    | C.     | Measure Java workloads and diagnose performance regressions                                                         |
-| `java-testing-strategy`               | K.     | Choose test boundaries, design cases and doubles, apply TDD, characterize legacy behavior and define quality gates. |
-| `jvm-execution`                       | B.     | Analyze bytecode, JIT decisions, startup and JVM upgrades                                                           |
-| `jvm-memory-gc`                       | A.     | Diagnose JVM memory, heap pressure and garbage collection                                                           |
-| `jvm-platform`                        | E.     | Diagnose Linux, container, network and hardware constraints                                                         |
-| `spring-boot`                         | N.     | Configure, implement and test Spring Boot applications.                                                             |
+| Package                               | Family | Use for                                                                                                 |
+| ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------- |
+| `architecture-governance`             | J.     | Enforce standards, audit drift and review ADRs and waivers.                                             |
+| `database-performance`                | M.     | Diagnose SQL plans, indexes, locks, ORM query counts and pool waits. Verify bulk writes and online DDL. |
+| `distributed-systems`                 | F.     | Diagnose, design and verify distributed operations and messaging.                                       |
+| `engineering-workflow`                | L.     | Scope, plan, debug, implement, verify and review a software change.                                     |
+| `enterprise-application-architecture` | I.     | Decide application boundaries, integration contracts, capacity and recovery.                            |
+| `gof-design-patterns`                 | H.     | Compare, implement and verify Gang of Four patterns and simpler alternatives.                           |
+| `java-concurrency`                    | D.     | Check thread safety, task lifetimes and parallel execution                                              |
+| `java-ddd`                            | O.     | Decide when Java DDD is warranted and enforce aggregate invariants.                                     |
+| `java-language`                       | G.     | Design, review, refactor and verify Java contracts and implementations.                                 |
+| `java-performance`                    | C.     | Profile JVM bottlenecks and verify performance changes                                                  |
+| `java-testing-strategy`               | K.     | Select Java tests by failure risk, isolate infrastructure, diagnose flakes and verify execution.        |
+| `jvm-execution`                       | B.     | Verify JVM bytecode, JIT decisions and warmup                                                           |
+| `jvm-memory-gc`                       | A.     | Diagnose JVM memory, heap pressure and garbage collection                                               |
+| `jvm-platform`                        | E.     | Verify JVM compatibility, packaging and runtime failures                                                |
+| `skill-engineering`                   | L.     | Author, audit and evaluate agent skills.                                                                |
+| `spring-boot`                         | N.     | Configure, implement and test Spring Boot applications.                                                 |
 
 ## 5. Routing guide
 
 Select a package and open the guide for the specific decision.
 
-| Request                                                     | Owner                                         | Note                                                                                                           |
-| ----------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| "p99 tripled after yesterday's deploy, no code change."     | `java-performance`                            | Start with the affected population and baseline                                                                |
-| "Here is our JVM_OPTS, 38 inherited flags — are they sane?" | `java-performance` (JVM performance review)   | Artefact audit, not symptom triage                                                                             |
-| "GC log attached; are the pauses our problem?"              | `jvm-memory-gc` (GC logs)                     | Collector choice is `jvm-memory-gc` (Collector and heap sizing)                                                |
-| "Pod OOMKilled, heap sitting at 40%."                       | `jvm-memory-gc` (JVM memory regions)          | cgroup detection is `jvm-platform` (Container limits); host kernel is `jvm-platform` (Linux diagnostics)       |
-| "Should we move from G1 to ZGC?"                            | `jvm-memory-gc` (Collector and heap sizing)   | Operating them afterwards is `jvm-memory-gc` (ZGC and Shenandoah)                                              |
-| "What does `To-space exhausted` mean?"                      | `jvm-memory-gc` (G1 regions)                  |                                                                                                                |
-| "p99.9 is ten times p99."                                   | `java-performance` (Tail latency)             |                                                                                                                |
-| "Load test says p99 8 ms, production says 300 ms."          | `java-performance` (Coordinated omission)     |                                                                                                                |
-| "Write a JMH benchmark comparing these two."                | `java-performance` (JMH)                      |                                                                                                                |
-| "My JMH `Error` is 40% of `Score`."                         | `java-performance` (Advanced JMH)             |                                                                                                                |
-| "Flame graph shows 60% under `main`."                       | `java-performance` (Flame graphs)             |                                                                                                                |
-| "Which profiler should I run in production?"                | `java-performance` (JFR and async-profiler)   |                                                                                                                |
-| "async-profiler returns an empty graph in our container."   | `java-performance` (Advanced async-profiler)  |                                                                                                                |
-| "Should we enable virtual threads service-wide?"            | `java-concurrency` (Virtual thread migration) | Sizing is `java-concurrency` (Thread sizing); model choice is `java-concurrency` (Reactive or virtual threads) |
-| "Thread dump full of BLOCKED on a `synchronized` block."    | `java-concurrency` (Monitor inflation)        |                                                                                                                |
-| "Is this class thread-safe?"                                | `java-concurrency` (Thread safety)            | happens-before is `java-concurrency` (Java Memory Model)                                                       |
-| "Deadlock suspected, no detector reports one."              | `java-concurrency` (Concurrency diagnostics)  |                                                                                                                |
-| "Cold start is 45 s and we are on Lambda."                  | `jvm-execution` (Startup and snapshots)       | Leaving the JVM is `jvm-execution` (Native Image)                                                              |
-| "Metaspace grows after every redeploy."                     | `jvm-execution` (Class loading)               | Internals are `jvm-memory-gc` (Metaspace)                                                                      |
-| "How many pods for 5k rps at p99 < 200 ms?"                 | `java-performance` (Capacity planning)        |                                                                                                                |
-| "Adding pods stopped increasing throughput."                | `java-performance` (Scalability law)          |                                                                                                                |
-| "`-Xlog:gc` is set but the file is empty."                  | `java-performance` (Unified logging)          |                                                                                                                |
-| "Latency spikes with no GC event behind them."              | `jvm-memory-gc` (Safepoints)                  | Attribution across layers is `jvm-memory-gc` (Pause attribution)                                               |
-| "Which design pattern fits this problem?"                   | `gof-design-patterns`                         | For application-level choices use `enterprise-application-architecture`                                        |
-| "Is this class a Decorator or a Proxy?"                     | `gof-design-patterns`                         |                                                                                                                |
-| "Our codebase is full of factories that do nothing."        | `gof-design-patterns`                         | **overlap** with `enterprise-application-architecture`, `java-language` — three lenses on one symptom          |
-| "The page issues 400 selects; the ORM is killing us."       | `database-performance`                        | Count the statements first, then choose the mechanism                                                          |
-| "This query does a full table scan. What index?"            | `database-performance`                        | Selectivity decides whether the scan is wrong at all                                                           |
-| "We are upgrading JDK 17 → 25. What breaks?"                | `jvm-execution` (JDK upgrades)                | Retired flags stay with `java-performance` (JVM performance review)                                            |
-| "It is degrading now. What do I capture before a restart?"  | `java-performance` (Incident evidence)        | Owns the order and the budget, not the tools                                                                   |
-| "Add asynchronous processing to order dispatch."            | `engineering-workflow`                        | Classifies the depth first; the transport is a decision, not a default                                         |
-| "The project uses Kafka, so this feature will too, right?"  | `engineering-workflow`                        | `PROJECT_EXISTING` does not promote itself to a requirement                                                    |
-| "Where did we get to on this feature? Someone else started" | `engineering-workflow`                        | Check the recorded status against current acceptance criteria and evidence before reporting progress           |
+| Request                                                        | Owner                                         | Note                                                                                                           |
+| -------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| "p99 tripled after yesterday's deploy, no code change."        | `java-performance`                            | Start with the affected population and baseline                                                                |
+| "Here is our JVM_OPTS, 38 inherited flags — are they sane?"    | `jvm-platform` (Runtime compatibility)        | Verify launcher expansion and effective options. Use `java-performance` for measured tuning.                   |
+| "GC log attached; are the pauses our problem?"                 | `jvm-memory-gc` (GC logs)                     | Align the affected requests with GC, safepoints and host events                                                |
+| "Pod OOMKilled, heap sitting at 40%."                          | `jvm-platform` (Runtime diagnostics)          | Match the victim and cgroup to the incident. Route retained-memory analysis to `jvm-memory-gc`.                |
+| "A service provider disappeared after jlink."                  | `jvm-platform` (Packaging)                    | Check JPMS service declarations and exercise discovery in the linked image.                                    |
+| "Our native executable fails only on one plugin."              | `jvm-platform` (Startup and native images)    | Reproduce that path with missing-registration reporting.                                                       |
+| "Should we move from G1 to ZGC?"                               | `jvm-memory-gc` (Collector selection)         | Check memory headroom, useful throughput and allocation stalls                                                 |
+| "What does `To-space exhausted` mean?"                         | `jvm-memory-gc` (G1)                          | Reconstruct the failure and subsequent recovery                                                                |
+| "p99.9 is ten times p99."                                      | `java-performance` (Verification)             |                                                                                                                |
+| "Load test says p99 8 ms, production says 300 ms."             | `java-performance` (Verification)             |                                                                                                                |
+| "Write a JMH benchmark comparing these two."                   | `java-performance` (JMH)                      |                                                                                                                |
+| "My JMH `Error` is 40% of `Score`."                            | `java-performance` (JMH)                      |                                                                                                                |
+| "Flame graph shows 60% under `main`."                          | `java-performance` (Profiling)                |                                                                                                                |
+| "Which profiler should I run in production?"                   | `java-performance` (Profiling)                |                                                                                                                |
+| "async-profiler returns an empty graph in our container."      | `java-performance` (Profiling)                |                                                                                                                |
+| "Should we enable virtual threads service-wide?"               | `java-concurrency` (Virtual thread migration) | Sizing is `java-concurrency` (Thread sizing); model choice is `java-concurrency` (Reactive or virtual threads) |
+| "Thread dump full of BLOCKED on a `synchronized` block."       | `java-concurrency` (Monitor inflation)        |                                                                                                                |
+| "Is this class thread-safe?"                                   | `java-concurrency` (Thread safety)            | happens-before is `java-concurrency` (Java Memory Model)                                                       |
+| "Deadlock suspected, no detector reports one."                 | `java-concurrency` (Concurrency diagnostics)  |                                                                                                                |
+| "Cold start is 45 s and we are on Lambda."                     | `java-performance` (Profiling)                | Hand compilation and AOT effects to `jvm-execution` and image compatibility to `jvm-platform`.                 |
+| "Did the JIT inline this lambda and eliminate its allocation?" | `jvm-execution` (Dispatch and allocation)     | Match the allocation BCI and inline tree to the installed compilation and actual workload.                     |
+| "Metaspace grows after every redeploy."                        | `jvm-platform` (Class loading and JPMS)       | Compare loader generations and pass retained-root analysis to `jvm-memory-gc`.                                 |
+| "RSS rose but the post-GC floor is stable."                    | `java-performance` (GC and memory)            | Reconcile native mappings, resident heap and cgroup charge                                                     |
+| "Should we rewrite this Stream pipeline?"                      | `java-performance` (Hot paths and JIT)        | Require measured cost at the caller before changing code                                                       |
+| "`-Xlog:gc` is set but the file is empty."                     | `java-performance` (GC and memory)            |                                                                                                                |
+| "Latency spikes with no GC event behind them."                 | `jvm-memory-gc` (GC logs)                     | Separate safepoints, per-thread stalls and scheduling delays                                                   |
+| "Which design pattern fits this problem?"                      | `gof-design-patterns`                         | For application-level choices use `enterprise-application-architecture`                                        |
+| "Is this class a Decorator or a Proxy?"                        | `gof-design-patterns`                         |                                                                                                                |
+| "Our codebase is full of factories that do nothing."           | `gof-design-patterns`                         | Use `java-language` for local simplification.                                                                  |
+| "Should we split billing from orders?"                         | `enterprise-application-architecture`         | Check ownership, independent release needs and what survives a failed charge.                                  |
+| "The page issues 400 selects; the ORM is killing us."          | `database-performance`                        | Count the statements first, then choose the mechanism                                                          |
+| "This query does a full table scan. What index?"               | `database-performance`                        | Check actual work, selectivity, existing keys and write costs before proposing an index                        |
+| "We are upgrading JDK 17 → 25. What breaks?"                   | `jvm-platform` (Runtime compatibility)        | For compiler changes use `jvm-execution`. For measured regressions use `java-performance`.                     |
+| "It is degrading now. What do I capture before a restart?"     | `java-performance` (Profiling)                | Preserve volatile evidence within the recovery deadline                                                        |
+| "Add asynchronous processing to order dispatch."               | `engineering-workflow`                        | Trace the effect and risk before choosing a transport                                                          |
+| "The project uses Kafka, so this feature will too, right?"     | `enterprise-application-architecture`         | Check if replay, retention or independent consumption rules out a simpler queue or job.                        |
+| "Where did we get to on this feature? Someone else started"    | `engineering-workflow`                        | Check the recorded status against current acceptance criteria and evidence before reporting progress           |
 
-**31 of 33 now have a single unambiguous owner** — the four unowned rows were the gaps this audit found, and all four have been built; the last three rows arrived with the feature
-engineering suite. The two overlaps are identified in the table above.
+For mixed requests, settle application boundaries and integration guarantees first.
+Use `distributed-systems` for protocol details and `engineering-workflow` for delivery planning.
 
 ### Entry points, when the request is vague
 
 | Situation                                             | Start here                            |
 | ----------------------------------------------------- | ------------------------------------- |
 | Java API, type, build or refactoring decision         | `java-language`                       |
-| A performance symptom with no known cause             | `java-performance`                    |
+| A JVM performance symptom with no known cause         | `java-performance`                    |
 | A concurrency requirement, construct undecided        | `java-concurrency`                    |
-| Anything crossing a process boundary                  | `distributed-systems`                 |
+| Delivery or coordination protocol details             | `distributed-systems`                 |
 | An incident whose shape you recognise but cannot name | `distributed-systems`                 |
-| An unfamiliar enterprise codebase                     | `enterprise-application-architecture` |
+| Application boundaries and integration trade-offs     | `enterprise-application-architecture` |
 | A change whose order of work is unclear               | `engineering-workflow`                |
 | A feature request, of any size, from first reading    | `engineering-workflow`                |
+| Creating or auditing an agent skill                   | `skill-engineering`                   |
 | "Which pattern fits?"                                 | `gof-design-patterns`                 |
 
 ---
@@ -435,8 +445,8 @@ The historical review findings summarized below have been implemented or resolve
 | `incident-evidence-capture`          | C        | 1.0.0   | G-03. Capture order by cost, the survival matrix, the budget conversation                        |
 | `performance-methodology`            | C        | 1.1.0   | G-05. A `reporting-a-finding` reference: the five parts of a result, and the refusals that count |
 
-All four new skills are reachable from `java-performance`'s routing table, and the router's own
-description now names the database in both its routes-to and does-not-cover lists.
+The current `java-performance` entrypoint routes database work to `database-performance`
+and keeps bounded incident capture and comparison design in its own references.
 
 **The feature engineering suite**, fourteen packages in L, added after the audit closed. It owns
 the lifecycle of one feature — depth classification, the discovery ledger, the questioning

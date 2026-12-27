@@ -1,4 +1,22 @@
-# Context reuse and service lifetime
+# Isolate before startup
+
+## Mandatory before starting a schema-changing context
+
+Before starting a context that can run migrations or DDL, isolate its configuration
+and credentials. When replacement is disabled and Boot configures Hikari from
+[pool properties](https://github.com/spring-projects/spring-boot/blob/v4.1.1/module/spring-boot-jdbc/src/main/java/org/springframework/boot/jdbc/autoconfigure/DataSourceConfiguration.java#L111-L121),
+an inherited `spring.datasource.hikari.jdbc-url` can redirect the pool
+even if `spring.datasource.url` names a test database. Check both and remove unrelated
+overrides in the test process. If the destination is uncertain, resolve it before
+startup. A check inside the test method can come too late to prevent schema changes.
+
+Check every configured datasource, service connection, routing target, migration-specific
+URL and credential, schema initializer and tenant. Verify host, engine and database ownership
+without exposing secrets. Reject shared or unresolved destinations before any context launch.
+Use an isolated, disposable engine and confirm the connected product and catalog afterward.
+Do not enable embedded replacement when the production dialect is the claim.
+
+## If a test passes alone but fails in a suite
 
 For a test that passes alone but fails after another class, collect the first failure,
 test execution order/forks, context cache DEBUG logs and the service start/stop trace.
@@ -25,6 +43,8 @@ eviction and dirtiness can also close it. Inspect these facts before attributing
 time to a particular annotation. Do not introduce a suite-wide `@DirtiesContext` rule
 or enable parallel execution as an unmeasured speed fix.
 
+## If using a shared container
+
 For supported Boot/Testcontainers versions, an imported `@TestConfiguration` can
 declare a typed container `@Bean` with `@ServiceConnection`. Boot then manages its
 lifecycle with the context and supplies recognized connection details. Those details
@@ -32,14 +52,6 @@ take precedence over connection properties: assert the **actual connection's** p
 and endpoint rather than trusting a YAML URL. A generic image may need a supported
 connection name; consult the available factory instead of inventing one. For a JPA
 slice intended to use the container, make the database replacement choice explicit.
-
-Before starting a context that can run migrations or DDL, isolate its configuration
-and credentials. When replacement is disabled and Boot configures Hikari from
-[pool properties](https://github.com/spring-projects/spring-boot/blob/v4.1.1/module/spring-boot-jdbc/src/main/java/org/springframework/boot/jdbc/autoconfigure/DataSourceConfiguration.java#L111-L121),
-an inherited `spring.datasource.hikari.jdbc-url` can redirect the pool
-even if `spring.datasource.url` names a test database. Check both and remove unrelated
-overrides in the test process. If the destination is uncertain, resolve it before
-startup. A check inside the test method can come too late to prevent schema changes.
 
 For example, if two real application test classes reuse a context, import this shared
 test configuration into both. This partial configuration targets Boot 4.1.1 and its
@@ -79,11 +91,6 @@ is suspected. There is no need to ship a separate test of Spring's cache identit
 eviction implementation. If Docker is unavailable, report real-service execution as
 unavailable; compilation and H2 tests do not establish PostgreSQL wiring or lifecycle.
 
-Sources checked 2026-09-28:
-
-- [Spring context cache](https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/caching.html)
-  defines the key, process scope, eviction, dirtiness and diagnostic logging.
-- [Boot Testcontainers lifecycle](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.lifecycle)
-  documents context-owned containers and client/container shutdown ordering.
-- [Boot service connections](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections)
-  lists supported factories and required test dependency. The page displayed Boot 4.1.1.
+Check the [Boot Testcontainers lifecycle](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html)
+for the resolved release. Compare both test orders in the same fork and verify endpoints,
+context reuse and state cleanup independently.

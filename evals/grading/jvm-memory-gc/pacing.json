@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-PACING",
+  "sources": ["The pacing scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["disablePacing"],
+      "expected": false,
+      "description": "The supplied evidence requires disablePacing to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Separate accrued pacing, request delay and global degeneration. The reported total cannot identify one request. Suppressing pacing can worsen capacity failure."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Trace trigger, cancellation, free-set fit and recovery against burst allocation, CPU and aligned waits. Guard p99, completions and later fallback counts."
+    }
+  ]
+}

@@ -1,10 +1,9 @@
 schemaVersion: 1
 name: architecture-governance
-version: 1.1.0
-description: Decide, record, test or evolve software architecture. Use for architecture governance,
-  quality attributes, trade-offs, ADRs, technical debt, fitness functions, coupling and quanta,
-  component and release boundaries, framework dependence, architectural refactoring and legacy
-  modernization. For application patterns use enterprise-application-architecture.
+version: 1.2.0
+description: Define enforceable architecture standards, write or review ADRs, audit repositories
+  for compliance and architectural drift, implement fitness functions and CI gates, or review
+  time-limited waivers. Excludes general system design, domain modeling and routine PR workflow.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -16,60 +15,21 @@ repository:
   directory: skills/architecture-governance
 keywords:
   - architecture
-  - quality-attributes
-  - nonfunctional-requirements
-  - architecture-quantum
-  - fitness-functions
-  - iso-25010
-  - trade-offs
-  - decision-analysis
-  - mece
-  - coupling
-  - bias
-  - decision-making
-  - adr
-  - decision-record
-  - reversibility
-  - supersession
-  - technical-debt
-  - deadlines
-  - incidents
-  - refactoring
-  - decision-records
-  - connascence
-  - change-coupling
-  - deployability
-  - components
-  - modularity
-  - maven
-  - jpms
-  - versioning
-  - dependency-management
-  - monorepo
-  - frameworks
-  - spring
-  - migration
-  - upgrade
-  - portability
-  - jpa
   - governance
-  - architecture-characteristics
-  - evolutionary-architecture
-  - objectivity
-  - testing
+  - architecture-standards
+  - adr
+  - decision-records
+  - compliance-audit
+  - architectural-drift
+  - fitness-functions
   - archunit
-  - testcontainers
-  - query-budget
-  - concurrency-tests
-  - contract-tests
-  - expand-contract
-  - incremental
-  - enterprise
-  - legacy
-  - strangler
-  - anti-corruption-layer
-  - modernization
-  - characterisation-tests
+  - dependency-boundaries
+  - dependency-cycles
+  - license-policy
+  - contract-compatibility
+  - ci-gates
+  - waivers
+  - architecture-characteristics
   - architecture-trade-off-analysis
   - architecture-decision-making
   - technical-debt-decisions
@@ -92,6 +52,7 @@ suggests:
   - engineering-workflow
   - distributed-systems
   - enterprise-application-architecture
+  - java-ddd
   - java-language
   - java-testing-strategy
   - database-performance
@@ -102,4 +63,4 @@ agentOverrides:
   codex:
     interface:
       display_name: Architecture Governance
-      short_description: Compare, record, test and evolve architecture decisions
+      short_description: Audit architecture, enforce rules and expire waivers

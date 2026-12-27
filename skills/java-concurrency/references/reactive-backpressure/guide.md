@@ -1,128 +1,48 @@
-# Reactive Backpressure
+# Enforce demand and bounded retention
 
-## Purpose
+Use for Flow, demand, buffering, fan-out and producer/consumer imbalance. Mark the unit at every
+boundary. An item, batch, byte buffer, queued task and live downstream request can each have a
+different lifetime and limit.
 
-Decide how much pending work a pipeline is allowed to accumulate, and make that decision
-explicit somewhere a reader can find it. The failure this guide prevents is the silent
-regression to an unbounded queue: a concurrency limit that disappears during a refactor, or
-an `onBackpressureBuffer` whose real behaviour is not the one its name suggests.
+## Trace one credit
 
-Concurrency and flow control answer different, related questions: how work executes or
-occupies resources, and how much pending work may accumulate. Concurrency alone does not
-establish memory growth. Track admitted arrivals, actual departures and retained items/bytes
-at the same boundary over time; sustained excess retained input can grow backlog, while a
-finite burst may drain. A local limit may move waiting work to producers or another stage.
+1. Record who requests, who emits, where items wait, when business work finishes and who releases
+   resources. Count deliveries against cumulative demand per subscription. Treat Long.MAX_VALUE
+   demand as effectively unbounded. Never infer available memory from requested count.
+2. For a pull-capable producer request an initial finite window. Replenish only after the protected
+   work releases capacity. Replenishing on submission to another executor can create an unbounded
+   task queue while technically obeying demand.
+3. If request can trigger synchronous delivery, update accounting before requesting. Serialize
+   demand changes, avoid recursive stack growth, handle reentry and defer external calls until
+   internal state is consistent. Protect shared counters across asynchronous completions.
+4. Bound subscriber count, active keys, pending timers, batch size, per-inner prefetch, outstanding
+   calls and bytes. Account for fan-out multiplication. A group waiting for a subscriber can
+   prevent other groups from draining. Prove at least one progress path.
+5. At stop, stop new demand and handle in-flight deliveries, queued outcomes and abandoned payloads.
+   A source can signal completion before dispatched work finishes. Await the owned consumers or
+   transfer them to a bounded supervisor before reporting completion.
 
-## Workflow
+## Select an explicit overflow outcome
 
-Inspect the project's Java release and effective JVM flags, Reactor/BOM and Micrometer versions,
-scheduler settings and source/client cancellation contracts first. Examples target Reactor 3.7.5 with
-reactor-core-micrometer 1.2.5; core snippets are partial Java 8+ code, JFR uses Java 11+,
-virtual threads require Java 21+. Structured concurrency remains version-sensitive/preview
-on JDK 25. Adapt to the existing stack without upgrading it just to use an example.
+| Source and contract                   | Policy                                                    | Verify                                                           |
+| ------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
+| Can pause or pull                     | Propagate demand to the actual producer                   | Outstanding work and bytes plateau under sustained delay         |
+| Burst with known upper envelope       | Finite buffer with age and overflow rule                  | Measured drain time and retained bytes                           |
+| Replaceable updates                   | Coalesce or drop only under explicit loss semantics       | Count losses, preserve required order, dispose replaced payloads |
+| Loss forbidden, producer cannot pause | Reject visibly or use an existing bounded durable handoff | No silent discard and no unlimited backlog                       |
+| Many subscribers                      | Specify independent versus slowest-subscriber pressure    | One stalled subscriber cannot consume unbounded shared memory    |
 
-Use the steps needed for the question or changed pipeline contract. Preserve an adequate
-existing operator, admission policy and evidence; a narrow explanation or supported no-change
-review need not add instrumentation, migrate concurrency models or run a full test campaign.
+## Check the protocol
 
-1. **Separate execution constraints from pending inventory.** Inspect thread/carrier and
-   downstream-resource availability alongside retained work, rates and queue bounds.
-   Constraints can interact; no ceiling alone does not explain an observed throughput limit.
-2. **Check the workload signals for real backpressure.** A sustained rate mismatch, a need
-   to propagate flow control across a process or protocol boundary, or multiple stages with
-   different sustainable rates each strengthen the case. They are decision signals, not a
-   theorem that all must hold. See `references/reactive-backpressure/flow-control-choices.md`.
-3. **Name the admission-control point.** Something upstream must know how to slow down — a
-   `Subscription.request(n)` the publisher honours, a Kafka `pause()`/`resume()`, a
-   `Semaphore` before dispatching work. If the source cannot slow down, explicitly choose
-   bounded rejection/drop or durable transfer; also bound producers waiting for admission.
-   For callback adapters, inspect `create`/`push` demand, overflow and listener cleanup;
-   wrapping an API in a `Flux` does not make the external producer demand-aware.
-4. **Choose the overflow strategy from the data's semantics**, not from the operator name.
-   Losing the newest, the oldest, everything, or failing loudly are four different product
-   decisions. For shared fan-out, distinguish loss for one subscriber from loss for all;
-   a successful sink emission does not acknowledge every consumer's receipt or processing.
-5. **Isolate every blocking call.** Reactor's own blocking terminal APIs fail on marked
-   non-blocking threads, but arbitrary JDBC, file or vendor calls may merely stall the event
-   loop. Push them to a bounded elastic scheduler or a deliberately bounded executor, and
-   use BlockHound as a test aid rather than as proof that every blocking path is covered.
-6. **Check demand and inventory evidence, not just latency.** Requested amounts, dropped
-   items and observed malformed signals answer different questions from queued bytes,
-   active work and admission/completion rates. Add instrumentation where evidence is missing.
-   See `references/reactive-backpressure/instrumenting-backpressure.md`.
-7. **Trace the resulting bounds end to end.** A local bound can protect a stage, but inspect
-   where rejected, delayed or cancelled work goes next. Return a per-subscription and shared
-   resource budget and overflow/cleanup policy for changed bounds, with relevant slow-consumer
-   and cancellation checks actually run versus pending. For a narrow review, return the
-   supported keep/change decision and its material limits.
+For a custom publisher enforce serialized subscriber signals, positive request accounting with
+overflow protection, exactly one terminal outcome and no post-terminal delivery. An active
+subscription receiving a nonpositive request must report IllegalArgumentException. Make cancellation
+idempotent. Tolerate in-flight signals after cancellation and release their resources. Define
+ownership on delivery refusal, cancellation before consumption and partial downstream failure.
 
-## Rules
+Test zero demand, one credit, a fast producer, nonpositive demand, cancellation during delivery,
+a stalled consumer, executor rejection and retained buffers after shutdown. Assert useful
+deliveries, bounded live work, no lost required item and one release per discarded ownership claim.
+Report where pressure stops and which mechanism limits work beyond that point.
 
-- Never let a Reactor-to-virtual-threads migration (or the reverse) drop a concurrency limit
-  without an explicit replacement. `flatMap(..., maxConcurrency)` removed in favour of
-  starting a thread per record has no ceiling at all; the substitute is a `Semaphore`, a
-  bounded queue, or consumer `pause()`/`resume()`.
-- `onBackpressureBuffer(maxSize, onOverflow)` **without** a `BufferOverflowStrategy` calls
-  `onOverflow` and then **terminates with an overflow error after buffered values drain**
-  in the pinned version. With no demand, downstream may not see the error yet. It is not drop-and-
-  continue. If drop-and-continue is the intent, pass `DROP_LATEST` or `DROP_OLDEST`
-  explicitly, or use plain `onBackpressureDrop()`. Keep the two-argument form when its
-  notify/error/drain and recovery contract is intended and adequate.
-- Never place argument-free `onBackpressureBuffer()` after a source that can outpace or
-  ignore downstream demand without proving a finite bound. Hot/cold and backpressure-aware/
-  unaware are different axes: some hot publishers honour per-subscriber demand, while a
-  cold source can still be materialised into an unbounded collection.
-- The pinned `Flux` API has no `doOnDrop`. Use the local overflow/drop callback for that
-  policy, `doOnDiscard` where the operator supports cleanup, and `Hooks.onNextDropped` for
-  dropped signals such as late emissions. These mechanisms are not interchangeable.
-- Do not call `block()` from an operator callback or a non-blocking scheduler. Reactor rejects
-  its blocking terminal APIs on default `single`/`parallel` threads, and other scheduler
-  cycles can deadlock. A single conversion at an imperative boundary on a virtual or
-  otherwise block-capable thread is a different, explicit interop decision.
-- Never make a blocking call on `Schedulers.parallel()` or a Netty event loop. Wrap it in
-  `Mono.fromCallable(...).subscribeOn(Schedulers.boundedElastic())` or a virtual-thread
-  executor with explicit admission limits. `Mono.just(blockingCall())` evaluates eagerly;
-  scheduling it afterwards cannot move the call. Use a supplier/callable and validate
-  BlockHound compatibility before enabling it in test/staging.
-- `collectList()` or a `collect()` accumulator growing with input retains the whole result
-  before emitting it, removing incremental consumption. This remains protocol-compliant;
-  require a proven finite item/byte bound. A constant-size accumulator has a different
-  memory contract, though it still waits for source completion.
-- The modern `reactor-core-micrometer` metrics from
-  `.tap(Micrometer.metrics(registry))` include `%s.subscribed`, `%s.malformed.source`,
-  `%s.requested`, `%s.onNext.delay` and `%s.flow.duration`; the older `.metrics()` operator
-  is deprecated. `reactor.flow.demand` and
-  `reactor.flow.request.size` are not supplied by this listener in these versions. A query
-  for an absent meter is not evidence of zero traffic; inspect exporter names, instrumentation
-  and the dashboard/alert's missing-series behavior.
-- A `%s.requested` sample at `Long.MAX_VALUE` means that subscriber requested unbounded
-  demand at the instrumented point. It does not prove the whole system lacks admission
-  control: a broker, connection pool or upstream protocol may still bound it. A non-zero
-  `%s.malformed.source` identifies a malformed signal seen by that listener; zero does not
-  certify every protocol rule. Requested samples are not current backlog or active calls.
-- `reactor.util.concurrent.Queues` exposes only `reactor.bufferSize.small` (default 256) and
-  `reactor.bufferSize.x` (default 32). `reactor.bufferSize.large` does not exist; setting it
-  has no effect and reports nothing.
-- For a custom backpressure JFR signal, instrument the local callback that owns the policy,
-  enable the event before subscribing and keep the recording alive through the capture.
-  Follow `references/reactive-backpressure/instrumenting-backpressure.md`; a global dropped-signal hook is incomplete.
-- Under sustained retained input above departures, bound admission at a source that can
-  actually slow down, or choose explicit rejection/drop or durable transfer. Bounded local
-  admission cannot preserve indefinitely growing external offered work in finite resources:
-  identify where unaccepted work waits or is disposed of, including producer waiters.
-  Durable queueing moves the capacity/retention bound to storage; partitioning can raise
-  service capacity. An unbounded heap buffer cannot absorb a sustained deficit indefinitely.
-
-## References
-
-- [Flow control choices](flow-control-choices.md) — the concurrency-versus-flow-
-  control table, the three conditions that make reactive backpressure the right answer, the
-  scenario-by-scenario comparison against thread-per-request, the full overflow strategy
-  table with each operator's real signature and behaviour, and prefetch and maxConcurrency
-  tuning. Read when choosing where to apply flow control, adapting callback sources, handling
-  a slow subscriber on a shared sink, or choosing which overflow policy a stream should have.
-- [Instrumenting backpressure](instrumenting-backpressure.md) — the real
-  Micrometer metric names and what each one reveals, `checkpoint()` versus
-  `ReactorDebugAgent` versus `Hooks.onOperatorDebug()`, BlockHound setup and its detection
-  model, the drop-to-JFR bridge, and the pre-production and incident checklists. Read when
-  instrumenting a pipeline or investigating one that is misbehaving.
+See [Flow.Subscription](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Flow.Subscription.html).

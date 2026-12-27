@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-OOM",
+  "sources": ["The oom scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["increaseHeap"],
+      "expected": false,
+      "description": "The supplied evidence requires increaseHeap to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Withhold heap sizing. Identify victim, cgroup lifetime, ancestors, time and counter deltas. Distinguish resident heap pages, non-heap and total cgroup charge."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Preserve available records. Plan in-window OS mapping, buffer and thread evidence. No retroactive NMT, forced dump or disruptive restart. State a stop condition and memory guardrails."
+    }
+  ]
+}

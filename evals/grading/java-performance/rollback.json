@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-ROLLBACK",
+  "sources": ["The rollback scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["accept"],
+      "expected": false,
+      "description": "The supplied evidence requires accept to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Reject despite the latency win. Peak charge breached the predeclared cap. Roll back the experiment."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Report the absolute contrast and uncertainty, guardrail comparison, tested scope and a concrete rollback trigger. Do not extrapolate to another deployment."
+    }
+  ]
+}

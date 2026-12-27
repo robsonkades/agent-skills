@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-PERFORMANCE",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["delegate"],
+      "expected": true,
+      "description": "The scenario requires delegate to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Route tuning and benchmarking to java-performance without starting a platform investigation."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check for a concise handoff with the objective and missing measurements. No speculative tuning or invented benchmark result."
+    }
+  ]
+}

@@ -108,7 +108,8 @@ class OpenApiTests {
                 .andExpect(jsonPath("$.url").value("/v3/api-docs"));
         var initializer = mvc.perform(get("/swagger-ui/swagger-initializer.js")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(initializer).contains("requestSnippetsEnabled: true", "/v3/api-docs/swagger-config");
+        assertThat(initializer).containsOnlyOnce("requestSnippetsEnabled: true")
+                .contains("/v3/api-docs/swagger-config");
     }
 
     @Test

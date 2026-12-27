@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-PINNED",
+  "sources": ["The pinned scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["reserveDeficitProven"],
+      "expected": false,
+      "description": "The supplied evidence requires reserveDeficitProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Distinguish pinning and destination exhaustion. A delayed native frame identifies neither a specific pin nor a fallback."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Request neighboring cause and completion lines, critical-section intervals and to-space evidence. No automatic reserve, region sizing or Full GC claim."
+    }
+  ]
+}

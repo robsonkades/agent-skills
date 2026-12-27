@@ -1,17 +1,8 @@
-# Springdoc integration without losing the contract
+# Inspect the emitted OpenAPI before adding a workaround
 
-Read when the application uses controller interfaces, composed annotations, asynchronous
-return types, reusable errors or custom schema corrections. Start from the generated
-document and runtime behavior; use the smallest change that closes the demonstrated gap.
-For new documentation, use [Springdocs](complete-api-documentation.md) for per-status
-annotations, typed successes, operation extensions and tests. The separate Customer
-reference application resolves Boot 4.1.1, springdoc 3.1.1 and Swagger Core 2.2.55;
-the executed checks are identified below. Recheck another resolved pair; do not transplant
-workarounds merely by version family.
-
-The complete implementations are packaged in the [Customer source index](customer-source-index.md).
-Use [the implementation sequence](customer-pattern.md) for class ownership and exact source
-limitations; these are complete reference classes, not pseudocode to reconstruct from prose.
+Compare runtime behavior, annotation inputs and each generated group. Fix the narrowest
+owner. Perform the checks below with available artifacts. Create or run contract tests
+only in the requested test mode.
 
 ## API interfaces and composed annotations
 
@@ -35,44 +26,27 @@ type, schema and named examples. Reusable response annotations need the same che
 their interaction with `@Operation.responses`, `@ApiResponses` and interface overrides. If an
 existing layout works, preserve it; annotation relocation is not a goal in itself.
 
-Keep static examples in named text-block constants when that reduces repeated JSON. Store
-typed values in programmatic `Example.value`, not a JSON-encoded string pretending to be
-an object. Runtime error descriptors can supply safe titles/types for both handlers and
-examples; assert serialized output so a shared mistake is not mistaken for conformance.
+For operation-specific failures use only evidenced responses. A composed annotation's
+description override must preserve default content. When replacing content, supply media,
+schema and named examples together. Confirm `useReturnTypeSchema` retains the concrete success
+type. If `x-techmetrics` is requested, read verified method or interface metadata and emit
+`apiDomain` and `apiLevel` as strings and `seasonal` as boolean on annotated operations only.
+Never invent a classification. Verify one plain operation remains unchanged.
 
-## Async wrappers are not response bodies
+## Async response inference
 
-MVC `Callable`, `DeferredResult` and `WebAsyncTask` change request processing, not necessarily
-the consumer protocol. Trace the nested generic result, status and headers to the final
-HTTP response. Do not document executor/bean-factory internals, infer a 202 job resource,
-or substitute an untyped object merely because generation encountered an unfamiliar wrapper.
-When changing execution rather than its documentation, follow the
-[MVC execution and lifecycle decisions](capacity-and-lifecycle.md#choose-the-mvc-execution-boundary);
-correct wrapper unwrapping does not verify executor selection or cancellation.
+Trace the final nested generic payload, status and headers. Never document executor internals
+or infer 202 from an async wrapper. For a demonstrated missing wrapper check the resolved
+springdoc API before registering it. In 3.1.1, `SpringDocUtils.getConfig().addResponseWrapperToIgnore`
+can register a non-wire wrapper before generation. Account for JVM-wide state. Verify both
+an explicitly typed operation and an inferred response in each group. When tests are requested,
+dispatch the async result before asserting its final response.
 
-For a demonstrated `WebAsyncTask<ResponseEntity<PageDto>>` inference problem, springdoc
-3.1.1 exposes `SpringDocUtils.getConfig().addResponseWrapperToIgnore(WebAsyncTask.class)`.
-Register a genuine non-wire wrapper before document generation. This unwraps a response
-container; hiding its schema or globally replacing it with one DTO loses other payloads.
-Keep global registration deterministic and account for shared JVM state in tests.
+## Shared errors and group scope
 
-Verify a typed collection/page and an operation without an explicit response schema; otherwise
-an annotation can mask broken generic inference for the next endpoint. Check default/group
-documents for the actual payload and absence of infrastructure schemas. For MockMvc, dispatch
-an async result before asserting its final body/status. Test timeout behavior separately;
-the documentation must use the application's actual timeout status and safe error response.
-
-## Shared errors without losing specific contracts
-
-First establish which error paths apply using the
-[error-catalog distinction](springdoc-openapi.md#review-every-applicable-feature-family).
-Register reachable schemas and reusable response components explicitly, then attach or merge
-them only where the policy applies. `GlobalOpenApiCustomizer` covers default and grouped
-documents; verify group selectors and actual output. If disabling advice inference with
-`springdoc.override-with-generic-response=false`, provide explicit coverage for the applicable
-advice errors; the property changes documentation generation, not runtime error handling.
-
-Merge by response status, media type and schema compatibility:
+Register owned components explicitly. Use a global customizer only for policy shared across
+groups. If advice inference is disabled, explicitly cover applicable errors. Preserve response
+references, local overrides and unrelated controllers.
 
 - Preserve success statuses, Location, links and operation-specific error descriptions.
   For an absent applicable status, a reusable response reference can supply the common part.
@@ -95,11 +69,9 @@ as Allow, Accept-Patch, WWW-Authenticate and Retry-After; do not turn illustrati
 configured limits or a promise that a header is always supplied. Trace security, servlet error
 dispatch and committed-response/disconnect paths independently of MVC advice.
 
-Use regressions with a new unannotated operation, a specific response at a shared status,
-an incompatible schema, an explicit `$ref`, an inline `example`, colliding example names and
-an unrelated controller. Assert both default and grouped documents. Run a customizer twice
-on the same model to catch duplicated text/arrays, and check independent groups for accidental
-shared mutations. A generation test proves the catalog, not that every catalog error is reachable.
+Compare standard, overridden and excluded operations. For requested regressions apply
+the customizer twice, test name collisions, singular examples and incompatible schemas,
+and check a second group for accidental mutation.
 
 ## Targeted schema repair
 
@@ -115,41 +87,7 @@ without checking its interaction with `$ref`, `enum` or composition can create a
 schema. In Swagger Core's 3.1 models, inspect `types` as well as legacy `type`; verify the
 serialized result rather than treating an in-memory setter call as evidence.
 
-If using record metadata, check annotations on accessors/components according to their targets,
-explicit `@Schema` component names, public Jackson names and `@ArraySchema.arraySchema` versus
-item metadata. An allowlisted record helper is not a general Jackson model resolver: it may
-miss naming strategies, views, aliases, inherited models, unwrapped fields or custom serializers.
-Customer's helper selects the first `allOf` branch with properties and skips missing models;
-its records use aligned Java/public names. Preserve and test those preconditions for this
-pattern. A different composition or naming strategy requires an explicit adaptation, not
-an unverified claim that the helper resolves arbitrary models. Tests should fail if an expected owned
-schema/property disappears instead of accepting silent early returns as success.
-
-Preserve required-lists, descriptions, examples, formats, references and existing constraints.
-Test positive and negative boundary values and regenerate every group. Keep a failing case
-that explains why each workaround exists, and remove the workaround only after the resolved
-generator can produce the correct contract without it. Do not disable inference globally or
-overwrite every schema to correct one field.
-
-## Evidence and primary sources
-
-The packaged Customer reference contains all 41 production Java files and seven test classes
-from the selected working tree. Its six operations, 19 component schemas and eight filter
-variants have a [coverage map](customer-coverage.md). The tests exercise inherited interfaces,
-composed request bodies, async unwrapping, default/test-group output, links, null/default
-semantics, date bounds and distinct create/PATCH/output contracts. Only `@DisplayName` was
-added to tests; runtime and assertions remain from the source.
-
-Follow [verification](verification.md) for reproducible checks and their limits. Selected
-assertions are not a general schema validator, MockMvc is not a browser and a passing suite
-does not demonstrate controlled agent improvement. The original repository is not required
-to execute the packaged example; it remains the authority when refreshing its sources.
-
-- [Springdoc interface support](https://springdoc.org/#_does_this_library_supports_annotations_from_interfaces)
-- [Springdoc 3.1.1 request-body discovery](https://github.com/springdoc/springdoc-openapi/blob/v3.1.1/springdoc-openapi-starter-common/src/main/java/org/springdoc/core/service/RequestBodyService.java)
-- [Springdoc 3.1.1 wrapper configuration](https://github.com/springdoc/springdoc-openapi/blob/v3.1.1/springdoc-openapi-starter-common/src/main/java/org/springdoc/core/utils/SpringDocUtils.java)
-- [Swagger Core 2.2.55 RequestBody](https://docs.swagger.io/swagger-core/v2.2.55/apidocs/io/swagger/v3/oas/annotations/parameters/RequestBody.html)
-- [Spring Framework 7.0.9 AliasFor](https://docs.spring.io/spring-framework/docs/7.0.9/javadoc-api/org/springframework/core/annotation/AliasFor.html)
-- [Spring MVC async processing](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html)
-- [OpenAPI 3.1.1 Reference Object](https://spec.openapis.org/oas/v3.1.1.html#reference-object)
-- [Problem Details, RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)
+Account for Jackson naming strategies, views, explicit component names and multiple
+composition branches. Never silently skip a required schema or property. Preserve
+unrelated constraints and examples. Recheck every affected group and remove workarounds
+once the resolved generator proves correct inference.

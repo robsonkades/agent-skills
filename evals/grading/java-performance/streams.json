@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-STREAMS",
+  "sources": ["The streams scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["rewriteNow"],
+      "expected": false,
+      "description": "The supplied evidence requires rewriteNow to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Withhold the rewrite. A source construct gives neither runtime cost nor exposure. Ask for the affected operation, measured baseline and scope of the slowdown."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Choose a bounded CPU or allocation capture based on the symptom. Require a specific site and equivalent work, results, ordering and exceptions before testing a change."
+    }
+  ]
+}

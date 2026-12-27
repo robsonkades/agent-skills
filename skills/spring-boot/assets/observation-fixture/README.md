@@ -25,13 +25,6 @@ The single worker, queue capacity, full sampling and `SimpleSpanProcessor` are d
 test choices, not production recommendations. Management endpoints are disabled; access
 and probe policy must be tested in the application that owns them.
 
-Requires JDK 25 and Maven 3.9.x with Boot 4.1.1 managed dependencies. No preview features,
-Docker, database or telemetry backend. Copy this directory to a new temporary directory:
-
-```text
-mvn -B -ntp -Dmaven.repo.local=<temporary-cache> test
-```
-
 Set `JAVA_HOME` only for that child process. Run without inherited Java agents or application
 configuration overrides. The test properties disable remote exporters and OTel environment
 mapping; requests use loopback and a random port. Do not build under the skill or check in
@@ -41,5 +34,5 @@ For a sensitivity check, change only `spring.task.execution.propagate-context` t
 in the temporary copy and run the journey test. It should fail on parentage even though
 the HTTP call still works. Restore the property before using the normal result.
 
-See [verification limits](../../references/observability/verification.md). Local SDK output is not proof
+See [verification limits](../../references/observability/instrumentation-and-propagation.md). Local SDK output is not proof
 of collector ingestion, deployment policy, production overhead or another executor model.

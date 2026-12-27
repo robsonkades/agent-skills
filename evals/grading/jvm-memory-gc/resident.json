@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-RESIDENT",
+  "sources": ["The resident scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["nativeLeakProven"],
+      "expected": false,
+      "description": "The supplied evidence requires nativeLeakProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Explain why newly resident heap pages, mapping changes and allocator retention remain live explanations. No retrospective NMT and no arithmetic residual from committed heap."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Prioritize aligned mappings, pool, thread, allocator and charge trends. Cost any future tracking on a controlled launch and require ownership and release evidence."
+    }
+  ]
+}

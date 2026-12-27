@@ -1,143 +1,45 @@
-# Architecture Refactoring Paths
+# Detect and close drift
 
-## Purpose
+Use a baseline **ONLY IF** the policy permits existing violations. Protect it from
+candidate edits. Never add a new failure to the baseline to earn a passing check.
 
-Sequence an agreed architectural change into compatible, testable checkpoints. Establish
-the current and target contract rather than selecting a pattern from fashion. Incremental
-delivery limits exposure when coexistence and recovery are explicit; it is not automatically
-safer than a bounded, rehearsed cutover.
+## Compare equivalent evidence
 
-The useful target is that an architectural refactor can be paused at documented checkpoints without
-leaving correctness dependent on completing the next step. Some migrations have an intentionally
-atomic cutover; make its recovery procedure, compatibility window and irreversible point explicit.
-
-## The shape of every path here
-
-```text
-1. Characterise      pin current behaviour with tests at the level that
-                     will survive the change (usually the use case).
-2. Introduce         add the new structure BESIDE the old. Nothing is
-                     removed yet; both work.
-3. Route one case    move a single, low-risk case to the new path. Ship.
-4. Widen             move cases one at a time, each shipped separately.
-5. Contract          remove the old structure when nothing uses it.
-6. Simplify          only now, remove the scaffolding that supported the
-                     coexistence.
-```
-
-This is a planning shape, not a fixed release count. A deploy rollback works only while
-the old implementation can interpret current data and see every authoritative write.
-
-## Workflow
-
-These paths are planning pseudocode, with no executable Java baseline. Before proposing Java
-types or ORM changes, inspect Maven/Gradle release/toolchain settings, resolved framework and
-serializer versions, CI and runtime images. Preserve the target's compatibility contract;
-using this guide does not authorize upgrades, preview features or new dependencies.
-
-1. **State the harm and constraints**, with evidence (`enterprise-application-architecture` (Architecture smells)).
-   Reuse the agreed target, ADRs and documented standards; distinguish these from incidental
-   implementation patterns and assumptions. Inspect available evidence before asking. Continue
-   reversible planning on stated assumptions when they do not determine a cutover's safety.
-   Inspect writers, consumers, jobs, schema/ORM versions, transaction boundaries and deployment
-   topology. Obtain the target invariants, downtime and recovery/data-loss objectives. Separate
-   observed harm from its hypothesized cause; name a measurement that could refute the proposed
-   improvement. If critical evidence is absent, ask for it and provide a conditional plan,
-   not a certified cutover or invented safe lock duration.
-2. **Choose the smallest first case** — one aggregate, one endpoint, one screen. Not the
-   most painful one; the one that proves the hard seam. A read-only pilot cannot validate writes.
-3. **Write characterisation tests first**, at the use-case level. Tests written against the
-   old structure's internals may need adaptation; retain useful existing coverage. Separate
-   intentional corrections from preserved behavior, especially security defects or corrupt data.
-4. **Define the intermediate state explicitly.** While two mechanisms coexist,
-   which one owns reads, writes and in-flight work for each case must be explicit. Test the
-   overlapping reader/writer versions, not only old-only and new-only deployments. A routing
-   flag does not stop a delayed old writer; use the persistence reference's
-   [authority-transfer checkpoint](domain-and-persistence-paths.md#authority-transfer-checkpoint)
-   when moving write ownership.
-5. **Validate each checkpoint.** Define acceptance, pause/abort criteria and an owner. Exercise
-   relevant concurrent writes, partial failures and restart in isolation before rollout.
-   Distinguish routing reversal, binary rollback, resynchronization, restore and forward repair.
-   Record what was executed versus planned; rehearsals reduce risk before shipping too.
-6. **Define the abandonment point.** Which step is a good place to stop if priorities
-   change? Usually there is one, and naming it makes the work fundable.
-
-## Decision rules
+1. Pin rule, tool version, source sets, exclusions and counting unit on both revisions.
+   Include all expected outputs. If scope changed, reconstruct both sets on comparable
+   inputs or mark the affected delta inconclusive.
+2. Use stable violation identities, for example `[rule, origin, dependencyTarget]`.
+   Retain a source location for remediation. A line shift alone need not create drift.
+   Where the rule counts individual call sites, include the member or site identity.
+3. Compare raw findings before waivers. Treat recurrences of resolved findings as new
+   once the authorized baseline has removed them. Keep deletion of a module separate
+   from loss of observation.
 
 ```text
-The change requires a data migration
-        → define authority, invariant enforcement, backfill races and catch-up
-          first; use the persistence reference. Expand/contract does not make every
-          phase reversible, especially after old writes stop.
-
-The change breaks an API consumer
-        → additive first, deprecate with a date, remove after the
-          consumers have moved. A coordinated replacement is possible
-          when all consumers are controlled and compatibility is tested
-          (RPC and API contracts).
-
-The change is internal to one module, no persisted state
-        → do it in one change with tests. Not everything needs a
-          programme.
-
-Two mechanisms must coexist
-        → make ownership explicit and mechanical (a feature flag per
-          case, a registry, a package boundary). "Whichever the developer
-          remembers" is how a migration produces a hybrid nobody
-          understands.
-
-The migration cannot be paused
-        → first try to decompose it further. If an atomic cutover is intrinsic,
-          rehearse it against production-scale data and define abort, forward-fix
-          and restore criteria instead of pretending it is reversible.
-
-Rolling back requires restoring a backup
-        → treat this as an irreversible migration boundary. Prefer a compatible
-          expand/contract path; where none exists, test restore time and data-loss
-          exposure against the recovery objectives before approving the cutover.
+new        = current − baseline
+existing   = current ∩ baseline
+resolved   = baseline − current     only over verified common coverage
+unobserved = subjects with unmatched inputs or missing coverage
 ```
 
-## Rules
+| Binding policy       | Failing condition                                             |
+| -------------------- | ------------------------------------------------------------- |
+| Absolute prohibition | Any current forbidden identity                                |
+| No new violations    | At least one new identity, including a same-count replacement |
+| Count ceiling        | Count above the authorized maximum using its specified unit   |
+| Reduction deadline   | Remaining comparable debt exceeds the target when due         |
 
-- **Shadow execution must suppress real side effects or share proven deduplication across
-  both paths.** Separate idempotency within each path does not prevent a double charge.
-  Decide the authoritative result, accepted differences and investigation owner in advance.
-- Deploy bounded, validated increments when feasible; tests and cutover rehearsals provide
-  evidence before deployment, while production rollout tests additional assumptions.
-- Prefer separate, compatibility-preserving schema and code deploys when independent rollback is
-  valuable. A transactional metadata change or tightly controlled maintenance-window cutover may
-  combine them, but then rollback, lock duration and mixed-version behavior must be proven.
-- **Large backfills need bounded, restartable work and observable progress.** Determine actual
-  lock scope, duration, log volume and replica lag for the engine/version; do not assume every
-  UPDATE exclusively locks the table (`enterprise-application-architecture` (Transactions)).
-- Keep authoritative ownership explicit. Bound dual-write periods by compatibility and recovery
-  needs, with an owner and reconciliation; duration alone does not establish safety.
-- Separate refactoring from intentional behavior changes when that produces independently
-  reviewable and deployable increments. If the seam cannot be introduced without changing
-  behavior, state both deltas and test the old and new contracts explicitly.
-- Retire the old path explicitly after consumer/job inventory, in-flight work, telemetry over
-  a justified window and rollback policy agree. Intentional coexistence is a valid stopping
-  point when ownership and maintenance cost are accepted.
+A stable count cannot distinguish the first two policies. A no-new rule alone sets no
+repayment deadline. Never infer permission to keep current violations from a count alone.
 
-## Minimum deliverable
+## Close the finding
 
-For a plan: current/target contract, evidence gaps, checkpoints with ownership, acceptance
-and recovery, first slice, useful stopping point and irreversible boundary. For a review:
-evidence, unsafe transition, consequence, adjustment and validation. A local stateless
-refactor may need only one tested change, not a migration programme.
-
-## References
-
-- [Domain and persistence paths](domain-and-persistence-paths.md) — transaction
-  script to domain model, Active Record to Data Mapper, entity-as-payload to a boundary
-  contract, and inheritance strategy changes; each with the step sequence, the intermediate
-  state, the data migration where one is needed, and the point at which stopping is a good
-  outcome. Read before starting one of these moves.
-- [Boundary and concurrency paths](boundary-and-concurrency-paths.md) —
-  in-process module to remote service, server session to stateless, pessimistic to
-  optimistic locking, and synchronous call to event; each with its rollback story, its
-  parallel-run policy where one applies, and the verification that the migration is
-  complete. Read when changing a boundary or a concurrency mechanism.
-- [Validation cases](validation-cases.md) — exposed review exercises with expected
-  decisions and failure conditions. Read when challenging a plan's rollback, side-effect or
-  mixed-writer assumptions; these teaching cases are not unseen behavioral evaluations.
+- Target the smallest responsible import, dependency, contract or rule defect. If the
+  guard is wrong, reproduce its false result before correcting it. Retain the original
+  obligation. Escalate design work separately.
+- Verify an unchanged baseline, a pure addition, a same-count swap, a missing output
+  and a resolved violation that returns. Confirm the recorded identity and gate response.
+- For staged remediation require an owner, measurable checkpoint, remaining exposure
+  and next check. A debt ticket cannot authorize a breach.
+- Update a protected baseline only through the accepted change path with the exact diff,
+  rationale and validation. Report new, existing, resolved, unobserved and waived separately.

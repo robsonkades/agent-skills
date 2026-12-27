@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "caseId": "GOV-COVERAGE",
+  "sources": ["The binding requirements and observations in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["compatibilityProven"],
+      "expected": false,
+      "description": "An r7 result cannot establish v1 compatibility with r8."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Withhold clearance based on missing coverage without claiming observed incompatibility. Identify the untested pair. Require real consumer verification and prove the gate detects omission of one supported reader."
+    }
+  ]
+}

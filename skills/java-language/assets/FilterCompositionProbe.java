@@ -10,7 +10,7 @@ import java.io.Serializable;
 import java.security.Security;
 import java.util.Set;
 
-/** Teaching fixture: bounded in-memory data, with a counter as the only read-hook effect. */
+/** Isolated filter regression. The only read-hook effect is a counter on bounded in-memory data. */
 public final class FilterCompositionProbe {
     private static int checks;
     private static int hooks;

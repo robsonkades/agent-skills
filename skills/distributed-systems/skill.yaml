@@ -1,11 +1,10 @@
 schemaVersion: 1
 name: distributed-systems
-version: 2.1.0
-description: Design, implement, test or diagnose distributed systems and messaging. Use for
-  microservices, service boundaries, API contracts, discovery, identity, routing, cascading
-  failures, retries, deadlines, idempotency, consistency, leader election, partitioning, caches,
-  sagas, event sourcing, Kafka, delivery semantics, ordering, DLQs and stream processing. For
-  architecture decisions and governance use architecture-governance.
+version: 3.0.0
+description: Design, implement, review or diagnose cross-process guarantees under partial
+  failure. Use for distributed locks, fencing, partitions, replication, sharding, messaging,
+  ordering, remote effects, deadlines, overload and recovery tests. Excludes application
+  decomposition, single-JVM threading and framework wiring.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -16,247 +15,118 @@ repository:
   url: https://github.com/robsonkades/agent-skills
   directory: skills/distributed-systems
 keywords:
-  - distributed-systems
-  - triage
-  - routing
-  - architecture
-  - reliability
-  - java
-  - fault-model
-  - partial-failure
-  - availability
-  - blast-radius
-  - failure-patterns
-  - incident-response
-  - catalogue
-  - troubleshooting
-  - distribution
-  - microservices
-  - service-extraction
-  - saga
-  - outbox
-  - boundaries
-  - spring
-  - architecture-decisions
-  - integration
-  - data-ownership
-  - database-permissions
-  - access-contracts
-  - stateless
-  - horizontal-scaling
-  - session
-  - replicas
-  - spring-session
-  - session-state
-  - tokens
-  - sticky-sessions
-  - redis
-  - enterprise
-  - design-patterns
-  - gof
-  - messaging
-  - api-design
-  - grpc
-  - schema-evolution
-  - versioning
-  - api-gateway
-  - bff
-  - discovery
-  - dns
-  - spring-cloud
-  - caching
-  - load-balancing
-  - http2
-  - kubernetes
-  - health-checks
-  - workload-identity
-  - authorization
-  - delegation
-  - oauth2
-  - mtls
-  - api-composition
-  - cqrs
-  - read-model
-  - fan-out
-  - tail-latency
-  - hedging
-  - partial-results
-  - deadlines
-  - aggregation
-  - barrier
-  - reduce
-  - straggler
-  - hyperloglog
-  - distributed-join
-  - progressive-delivery
-  - canary
-  - feature-flags
-  - rollout
-  - release-recovery
-  - timeout
-  - deadline
-  - cancellation
-  - resilience
-  - retry
-  - backoff
-  - jitter
-  - idempotency
-  - deduplication
-  - retries
-  - circuit-breaker
-  - fallback
-  - resilience4j
-  - rate-limiting
-  - load-shedding
-  - token-bucket
-  - overload
-  - admission-control
-  - cascading-failure
-  - metastable
-  - testing
-  - chaos-engineering
-  - fault-injection
-  - consistency
-  - linearizability
-  - cap
-  - pacelc
-  - replication
-  - read-your-writes
-  - consensus
-  - quorum
-  - raft
-  - etcd
-  - zookeeper
-  - leader-election
-  - lease
-  - split-brain
-  - failover
-  - shedlock
-  - scheduling
-  - locking
-  - fencing
-  - redlock
-  - concurrency
-  - compensation
-  - two-phase-commit
-  - dual-write
-  - distributed-transactions
-  - orchestration
-  - sharding
-  - partitioning
-  - shard-key
-  - scalability
-  - migration
-  - consistent-hashing
-  - rendezvous-hashing
-  - virtual-nodes
-  - hot-partition
-  - skew
-  - rebalancing
-  - observability
-  - cache
-  - caffeine
-  - stampede
-  - invalidation
-  - spring-cache
-  - topology
-  - events
-  - choreography
-  - serverless
-  - event-sourcing
-  - projections
-  - event-store
-  - eventual-consistency
-  - kafka
-  - at-least-once
-  - exactly-once
-  - acknowledgement
-  - duplicates
-  - ordering
-  - avro
-  - protobuf
-  - json-schema
-  - schema-registry
-  - compatibility
-  - queue
-  - workers
-  - visibility-timeout
-  - backpressure
-  - dead-letter-queue
-  - poison-message
-  - redrive
-  - consumer-group
-  - rebalance
-  - offsets
-  - consumer-lag
-  - streaming
-  - pipeline
-  - windowing
-  - watermarks
-  - event-driven
-  - kafka-streams
-  - flink
-  - rocksdb
-  - checkpoints
-  - failure-models
   - distributed-failure-catalogue
   - distribution-boundaries
-  - microservices-architecture
-  - service-data-ownership
-  - stateless-service-design
-  - session-state-strategies
+  - failure-models
   - gof-patterns-and-distribution
-  - rpc-and-api-contracts
-  - api-gateway-and-bff
-  - service-discovery
-  - load-balancing-and-routing
-  - service-identity-and-trust
+  - microservices-architecture
+  - distributed-systems
+  - distributed-locks-and-leases
+  - leader-election
+  - cache-sharding-and-replication
+  - caching-strategies
+  - consensus-and-quorums
+  - consistency-models
   - cross-service-query-design
-  - scatter-gather
-  - distributed-aggregation-and-barriers
-  - progressive-service-delivery
-  - timeouts-and-deadlines
-  - retries-and-backoff
+  - session-state-strategies
+  - stateless-service-design
+  - delivery-semantics
+  - event-driven-architecture
+  - idempotency
+  - poison-messages-and-dlq
+  - service-data-ownership
+  - distributed-transactions-and-sagas
+  - event-sourcing
+  - message-ordering-and-partitioning
+  - cascading-failures
   - circuit-breakers
   - rate-limiting-and-load-shedding
-  - cascading-failures
-  - distributed-systems-testing
-  - consistency-models
-  - consensus-and-quorums
-  - distributed-locks-and-leases
-  - distributed-transactions-and-sagas
-  - sharding-and-partitioning
+  - retries-and-backoff
+  - timeouts-and-deadlines
+  - consistent-hashing
   - hot-partitions-and-rebalancing
-  - caching-strategies
-  - cache-sharding-and-replication
-  - event-driven-architecture
-  - delivery-semantics
-  - message-ordering-and-partitioning
-  - schema-evolution-and-compatibility
-  - task-queues-and-competing-consumers
-  - poison-messages-and-dlq
+  - sharding-and-partitioning
+  - api-gateway-and-bff
+  - load-balancing-and-routing
+  - service-discovery
+  - service-identity-and-trust
+  - distributed-aggregation-and-barriers
+  - scatter-gather
   - kafka-consumers-in-java
-  - streaming-pipeline-topologies
   - stream-processing-runtime-performance
+  - streaming-pipeline-topologies
+  - task-queues-and-competing-consumers
+  - progressive-service-delivery
+  - rpc-and-api-contracts
+  - schema-evolution-and-compatibility
+  - distributed-systems-testing
+  - fencing
+  - stale-writer
+  - split-brain
+  - lease
+  - redis
+  - election
+  - quorum
+  - consensus
+  - replication
+  - failover
+  - read-your-writes
+  - consistency
+  - partitions
+  - partitioning
+  - sharding
+  - cache
+  - invalidation
+  - discovery
+  - routing
+  - deadlines
+  - timeout
+  - retries
+  - backoff
+  - jitter
+  - overload
+  - backpressure
+  - load-shedding
+  - fan-out
+  - recovery
+  - fault-injection
+  - partial-failure
+  - outbox
+  - cdc
+  - deduplication
+  - saga
+  - compensation
+  - dual-write
+  - messaging
+  - acknowledgement
+  - at-least-once
+  - exactly-once
+  - ordering
+  - replay
+  - dead-letter-queue
+  - redrive
+  - kafka
+  - offsets
+  - rebalance
+  - checkpoints
+  - streams
+  - watermark
+  - schema-evolution
+  - avro
+  - protobuf
+  - java
 files:
   - SKILL.md
   - skill.yaml
   - references/
   - assets/
 suggests:
-  - jvm-platform
-  - java-performance
+  - enterprise-application-architecture
   - architecture-governance
   - java-concurrency
-  - database-performance
-  - engineering-workflow
-  - enterprise-application-architecture
-  - gof-design-patterns
-  - jvm-memory-gc
-  - java-ddd
-  - java-language
   - spring-boot
-  - jvm-execution
+  - database-performance
+  - gof-design-patterns
 capabilities:
   - reads-source
   - runs-commands
@@ -264,5 +134,5 @@ agentOverrides:
   codex:
     interface:
       display_name: Distributed Systems and Messaging
-      short_description: Design and diagnose services, consistency and messaging
+      short_description: Design and test distributed protocols under failure
 dependencies: []

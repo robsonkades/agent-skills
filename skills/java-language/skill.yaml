@@ -1,13 +1,11 @@
 schemaVersion: 1
 name: java-language
-version: 1.0.5
+version: 1.1.1
 description: >-
-  Write, review, debug or refactor Java code and its public contracts. Use for API
-  design, clean code, SOLID, object construction, records, equality, immutability,
-  generics, enums, annotations, null safety, Optional, exceptions, resource lifetime,
-  numbers, dates, text, lambdas, streams, Java application security, serialization,
-  Maven or Gradle dependencies and automated refactoring. For JVM profiling,
-  concurrency, domain modeling or Spring wiring use the corresponding specialist.
+  Write, debug, review or refactor Java source and JDK APIs. Use for release-compatible
+  syntax, value types, collections, null and failure contracts, resource ownership
+  and Java-level performance pitfalls. Route framework wiring, domain modeling,
+  concurrency architecture and JVM profiling to their specialists.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -20,6 +18,11 @@ repository:
 keywords:
   - java
   - jdk
+  - java-25
+  - records
+  - pattern-matching
+  - sealed-types
+  - virtual-threads
   - maven
   - gradle
   - refactoring
@@ -67,24 +70,18 @@ files:
   - skill.yaml
   - references/
   - scripts/
-  - examples/
   - assets/
 dependencies: []
 suggests:
-  - jvm-memory-gc
-  - architecture-governance
   - java-concurrency
-  - database-performance
-  - distributed-systems
-  - jvm-platform
-  - engineering-workflow
   - java-performance
-  - enterprise-application-architecture
-  - gof-design-patterns
+  - jvm-memory-gc
   - jvm-execution
+  - jvm-platform
   - java-ddd
   - java-testing-strategy
   - spring-boot
+  - gof-design-patterns
 capabilities:
   - reads-source
   - runs-commands
@@ -93,4 +90,4 @@ agentOverrides:
   codex:
     interface:
       display_name: Java
-      short_description: Java language, API contracts, security, builds and refactoring
+      short_description: Modern Java, JDK APIs and behavior-preserving refactoring

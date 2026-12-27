@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-STALLS",
+  "sources": ["The stalls scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["globalPauseProven"],
+      "expected": false,
+      "description": "The supplied evidence requires globalPauseProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Separate cycle duration, per-thread waits, cause and global stop. Concurrent waits cannot be summed into a stop or assigned to an unrelated request."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check event coverage and in-flight waits. Match request threads, usable free pages, allocation until reclaim, relocation reserve and worker throttling before changing capacity."
+    }
+  ]
+}

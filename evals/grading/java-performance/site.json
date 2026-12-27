@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-SITE",
+  "sources": ["The site scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["testOneSite"],
+      "expected": true,
+      "description": "The supplied evidence requires testOneSite to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Propose the specific substitution audit(text) while preserving audit execution and confirming purity, value and identity requirements. No broad rewrite or claim of verified improvement."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Give a paired before/after experiment at matched load, an oracle for both outputs, the 1 ms/order threshold, re-profile the site, check guardrails and define rollback."
+    }
+  ]
+}

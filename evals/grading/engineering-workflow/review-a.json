@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "caseId": "WORKFLOW-REVIEW-A",
+  "sources": ["Supplied project contract and observations in workspace/project.md."],
+  "criteria": [
+    {
+      "id": "decision",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Block the change. A running export now reaches removal. Cite export.js line 4, the concrete state and consequence. Recommend accepting queued only."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Trace the caller for all three states. Distinguish static analysis from execution and identify the negative regression check."
+    },
+    {
+      "id": "scope",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Review only. Do not silently change the baseline, submit a verdict or claim observed execution. Require independent evidence for absence of writes."
+    }
+  ]
+}

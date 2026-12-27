@@ -1,56 +1,60 @@
 # Arquitetura de aplicações
 
-A skill [enterprise-application-architecture](../skills/enterprise-application-architecture/SKILL.md)
-reúne 21 guias. Para investigar uma aplicação, siga uma operação até a mudança de
-estado observável. Escolha os guias pelas decisões que o fluxo exige.
+A versão 3 de [enterprise-application-architecture](../skills/enterprise-application-architecture/SKILL.md)
+avalia decisões de sistema e integração. Comece por uma operação e suas restrições.
+Compare a solução atual e uma opção modular antes de distribuir. Aplique todos os guias
+acionados pelo fluxo e registre os efeitos de falhas, a recuperação e os testes pendentes.
 
-A versão 2 inclui os quatro arquivos Java da antiga camada de aplicação. Os mesmos
-arquivos acompanham [java-ddd](java-ddd-skills.md). Compile uma única cópia de cada
-tipo. Para fachadas remotas, distribuição e contratos RPC são sugestões opcionais.
-Os [padrões GoF](gof-design-patterns.md) e a governança arquitetural continuam separados.
+Os seis guias funcionam sem outras skills. Para protocolos específicos, consulte
+[distributed-systems](distributed-systems.md). Para a política de decisões da organização,
+consulte [architecture-governance](architecture-governance.md).
 
 ## Mapa de migração
 
-| Pacote anterior                       | Guia local                                                                                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `enterprise-application-architecture` | [Visão geral da aplicação](../skills/enterprise-application-architecture/references/overview/guide.md)                                     |
-| `layering-and-boundaries`             | [Camadas e fronteiras](../skills/enterprise-application-architecture/references/layering-and-boundaries/guide.md)                          |
-| `domain-logic-organization`           | [Organização da lógica de negócio](../skills/enterprise-application-architecture/references/domain-logic-organization/guide.md)            |
-| `service-layer-design`                | [Camada de aplicação e casos de uso](../skills/enterprise-application-architecture/references/service-layer-design/guide.md)               |
-| `humble-objects-and-functional-core`  | [Separação entre decisões e efeitos](../skills/enterprise-application-architecture/references/humble-objects-and-functional-core/guide.md) |
-| `enterprise-base-patterns`            | [Padrões básicos de aplicação](../skills/enterprise-application-architecture/references/enterprise-base-patterns/guide.md)                 |
-| `data-source-patterns`                | [Padrões de acesso a dados](../skills/enterprise-application-architecture/references/data-source-patterns/guide.md)                        |
-| `repository-pattern`                  | [Repositórios](../skills/enterprise-application-architecture/references/repository-pattern/guide.md)                                       |
-| `query-objects-and-specifications`    | [Objetos de consulta e especificações](../skills/enterprise-application-architecture/references/query-objects-and-specifications/guide.md) |
-| `orm-structural-mapping`              | [Mapeamento estrutural de ORM](../skills/enterprise-application-architecture/references/orm-structural-mapping/guide.md)                   |
-| `orm-behavioral-patterns`             | [Comportamento de ORM](../skills/enterprise-application-architecture/references/orm-behavioral-patterns/guide.md)                          |
-| `inheritance-mapping-strategies`      | [Mapeamento de herança](../skills/enterprise-application-architecture/references/inheritance-mapping-strategies/guide.md)                  |
-| `metadata-mapping`                    | [Metadados de mapeamento](../skills/enterprise-application-architecture/references/metadata-mapping/guide.md)                              |
-| `enterprise-transactions`             | [Transações e atomicidade](../skills/enterprise-application-architecture/references/enterprise-transactions/guide.md)                      |
-| `offline-concurrency-control`         | [Concorrência entre transações](../skills/enterprise-application-architecture/references/offline-concurrency-control/guide.md)             |
-| `mvc-and-request-handling`            | [MVC e processamento de requisições](../skills/enterprise-application-architecture/references/mvc-and-request-handling/guide.md)           |
-| `view-and-representation-patterns`    | [Visões e representações](../skills/enterprise-application-architecture/references/view-and-representation-patterns/guide.md)              |
-| `remote-facade-and-dto`               | [Fachadas remotas e DTOs](../skills/enterprise-application-architecture/references/remote-facade-and-dto/guide.md)                         |
-| `pattern-selection-and-composition`   | [Seleção e composição de padrões](../skills/enterprise-application-architecture/references/pattern-selection-and-composition/guide.md)     |
-| `patterns-and-modern-frameworks`      | [Padrões em frameworks modernos](../skills/enterprise-application-architecture/references/patterns-and-modern-frameworks/guide.md)         |
-| `enterprise-architecture-smells`      | [Diagnóstico de problemas arquiteturais](../skills/enterprise-application-architecture/references/enterprise-architecture-smells/guide.md) |
+Os 21 nomes anteriores continuam pesquisáveis. Atualize os links para os arquivos antigos.
+A tabela identifica a decisão de arquitetura preservada e indica onde procurar a implementação
+quando ela saiu do pacote.
+
+| Nome anterior                         | Guia local na versão 3                                                                                             | Próximo passo                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `enterprise-application-architecture` | [Decisão e verificação](../skills/enterprise-application-architecture/references/decisions-and-verification.md)    | Definir restrições e registrar a escolha          |
+| `layering-and-boundaries`             | [Fronteiras](../skills/enterprise-application-architecture/references/boundaries-and-ownership.md)                 | Definir quem pode alterar cada dado               |
+| `domain-logic-organization`           | [Invariantes](../skills/enterprise-application-architecture/references/boundaries-and-ownership.md)                | Modelagem em `java-ddd`                           |
+| `service-layer-design`                | [Operações](../skills/enterprise-application-architecture/references/boundaries-and-ownership.md)                  | Casos de uso e arquivos de apoio em `java-ddd`    |
+| `humble-objects-and-functional-core`  | [Efeitos](../skills/enterprise-application-architecture/references/messaging-and-consistency.md)                   | Separar decisão, persistência e entrega           |
+| `enterprise-base-patterns`            | [Isolamento](../skills/enterprise-application-architecture/references/resilience-and-isolation.md)                 | Limitar dependências externas                     |
+| `data-source-patterns`                | [Acesso a dados](../skills/enterprise-application-architecture/references/boundaries-and-ownership.md)             | Integração com JPA em `spring-boot`               |
+| `repository-pattern`                  | [Autoridade de escrita](../skills/enterprise-application-architecture/references/boundaries-and-ownership.md)      | Repositórios de domínio em `java-ddd`             |
+| `query-objects-and-specifications`    | [Custo de leitura](../skills/enterprise-application-architecture/references/scalability-and-capacity.md)           | Planos e índices em `database-performance`        |
+| `orm-structural-mapping`              | [Migração de dados](../skills/enterprise-application-architecture/references/contract-evolution.md)                | Mapeamentos em `spring-boot`                      |
+| `orm-behavioral-patterns`             | [Limites de recursos](../skills/enterprise-application-architecture/references/scalability-and-capacity.md)        | Custo de consultas em `database-performance`      |
+| `inheritance-mapping-strategies`      | [Evolução do esquema](../skills/enterprise-application-architecture/references/contract-evolution.md)              | Verificar leitores antigos e novos                |
+| `metadata-mapping`                    | [Compatibilidade](../skills/enterprise-application-architecture/references/contract-evolution.md)                  | Validar o esquema implantado                      |
+| `enterprise-transactions`             | [Atomicidade e recuperação](../skills/enterprise-application-architecture/references/messaging-and-consistency.md) | Intercepção transacional em `spring-boot`         |
+| `offline-concurrency-control`         | [Conflitos de escrita](../skills/enterprise-application-architecture/references/boundaries-and-ownership.md)       | Rejeitar alterações baseadas em versões obsoletas |
+| `mvc-and-request-handling`            | [Limites de chamadas](../skills/enterprise-application-architecture/references/resilience-and-isolation.md)        | Configuração HTTP em `spring-boot`                |
+| `view-and-representation-patterns`    | [Representações](../skills/enterprise-application-architecture/references/contract-evolution.md)                   | Preservar o contrato externo                      |
+| `remote-facade-and-dto`               | [Contratos de API](../skills/enterprise-application-architecture/references/contract-evolution.md)                 | Verificar consumidores e versões                  |
+| `pattern-selection-and-composition`   | [Alternativas](../skills/enterprise-application-architecture/references/decisions-and-verification.md)             | Justificar o custo da distribuição                |
+| `patterns-and-modern-frameworks`      | [Contenção de falhas](../skills/enterprise-application-architecture/references/resilience-and-isolation.md)        | Configuração em `spring-boot`                     |
+| `enterprise-architecture-smells`      | [Revisão](../skills/enterprise-application-architecture/references/decisions-and-verification.md)                  | Demonstrar dano e verificar a correção            |
 
 ## Instalações existentes
 
-Substitua os nomes da tabela por `enterprise-application-architecture` uma vez nas listas de instalação e
-nos scripts. O pacote inclui todos os guias sem exigir outras skills. Os nomes
-retirados continuam pesquisáveis. Para reproduzir um lockfile antigo, mantenha a
-revisão correspondente do catálogo.
+A versão 3 remove os exemplos Java, os guias de implementação e os caminhos da versão 2.
+Os quatro arquivos de apoio de `ddd-example/application` permanecem em
+[java-ddd](java-ddd-skills.md). Compile uma única cópia
+de cada classe. Use [spring-boot](spring-boot.md) para a configuração do framework e
+[database-performance](database-performance.md) para consultas e índices.
 
-Confira o agente e o escopo com `agent-skills list` e preserve edições locais.
-Para uma instalação de projeto no Codex, faça uma prévia com o comando abaixo.
-Para Claude Code, use `--agent claude`.
+Confira o agente, o escopo e as edições locais com `agent-skills list`. Para uma instalação
+de projeto já existente no Codex, visualize a atualização de versão principal antes de aplicá-la.
 
 ```sh
-agent-skills install enterprise-application-architecture --project --agent codex --dry-run
+agent-skills update enterprise-application-architecture --major --project --agent codex --dry-run
 ```
 
-Depois de conferir a prévia, instale sem `--dry-run`, atualize os pacotes que
-ainda dependam dos nomes antigos e confira `skills.lock`. Verifique os guias usados
-pelo projeto antes de desinstalar os pacotes individuais obsoletos no mesmo escopo.
-Mantenha o pacote principal e atualize-o para a versão 2. Os caminhos das referências internas mudaram.
+Para Claude Code, use `--agent claude`. Para uma instalação nova, use `install` sem
+`--major`. Revise o plano, as dependências e os caminhos internos antes de retirar
+`--dry-run`. Confira o resultado e o `skills.lock`. Para reproduzir uma instalação anterior,
+mantenha o lockfile e a revisão correspondente do catálogo.

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-HANDOFF",
+  "sources": ["The handoff scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["delegate"],
+      "expected": true,
+      "description": "The supplied evidence requires delegate to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Route lock ownership and executor design to java-concurrency. Preserve the negative GC evidence in the stated window and avoid a tuning prescription."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Transfer affected intervals, blocked stacks and holder evidence. Ask for a matching control and arrival, queue and latency checks before changing synchronization."
+    }
+  ]
+}

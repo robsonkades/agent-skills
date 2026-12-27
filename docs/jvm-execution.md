@@ -1,35 +1,64 @@
 # Execução e compilação da JVM
 
-A skill [jvm-execution](../skills/jvm-execution/SKILL.md) reúne os 18 guias da família na versão 1.0.0. A instalação básica inclui todos os guias e seus recursos. Indique a tarefa e o tópico desejado para que o agente leia apenas o material pertinente.
+A versão 2.0.0 de [jvm-execution](../skills/jvm-execution/SKILL.md) exige evidência
+da execução antes de atribuir ganhos ou regressões ao compilador. Informe o artefato,
+a JVM e suas opções efetivas, o método com descritor, a fase da carga e os registros
+disponíveis. Uma pergunta sobre bytecode pode ser resolvida com o arquivo de classe.
+Para afirmar que uma otimização ocorreu, identifique a compilação que instalou o código.
+Para atribuir custo, demonstre que o caminho foi executado na janela afetada.
 
-Para uma regressão após atualizar o JDK, registre o build, a arquitetura e as opções. Compare separadamente a inicialização, o aquecimento e a execução estável. Use o guia de logs para relacionar o método observado à compilação correta.
+## Escolha da investigação
 
-## Mapa de migração
+| Decisão                                                    | Procedimento                                                                                             |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Faltam registros ou a gravação pode estar incompleta?      | [Captura e correlação](../skills/jvm-execution/references/capture.md)                                    |
+| Qual instrução foi gerada no artefato implantado?          | [Bytecode e locais de chamada](../skills/jvm-execution/references/bytecode.md)                           |
+| Qual compilador atuou e quando a aplicação aqueceu?        | [Níveis e aquecimento](../skills/jvm-execution/references/tiers-warmup.md)                               |
+| A chamada foi incorporada ao código do chamador?           | [Inlining e despacho](../skills/jvm-execution/references/inlining-dispatch.md)                           |
+| A alocação sobreviveu à otimização?                        | [Análise de escape e substituição escalar](../skills/jvm-execution/references/allocation-elimination.md) |
+| A recompilação indica instabilidade ou troca de nível?     | [Desotimização e OSR](../skills/jvm-execution/references/deoptimization-osr.md)                          |
+| Qual caminho atrasou a chegada ao safepoint?               | [Sincronização e pontos de verificação](../skills/jvm-execution/references/safepoints.md)                |
+| O cache impediu novas compilações?                         | [Cache de código](../skills/jvm-execution/references/code-cache.md)                                      |
+| O compilador emitiu instruções vetoriais ou um intrínseco? | [Código gerado](../skills/jvm-execution/references/generated-code.md)                                    |
+| O uso de cache ou código nativo mudou a inicialização?     | [AOT e execução nativa](../skills/jvm-execution/references/aot-native.md)                                |
 
-| Pacote anterior                      | Guia local                                                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `jvm-bytecode`                       | [Bytecode da JVM](../skills/jvm-execution/references/jvm-bytecode/guide.md)                                        |
-| `jvm-class-loading`                  | [Carregamento de classes](../skills/jvm-execution/references/jvm-class-loading/guide.md)                           |
-| `startup-cds-crac-leyden`            | [Inicialização, CDS, CRaC e Leyden](../skills/jvm-execution/references/startup-cds-crac-leyden/guide.md)           |
-| `jdk-upgrade-impact`                 | [Impacto da atualização do JDK](../skills/jvm-execution/references/jdk-upgrade-impact/guide.md)                    |
-| `java-reflection-and-method-handles` | [Reflexão e method handles](../skills/jvm-execution/references/java-reflection-and-method-handles/guide.md)        |
-| `jit-compilation`                    | [Compilação JIT](../skills/jvm-execution/references/jit-compilation/guide.md)                                      |
-| `compilation-and-inlining-logs`      | [Logs de compilação e inlining](../skills/jvm-execution/references/compilation-and-inlining-logs/guide.md)         |
-| `jit-inlining-and-escape-analysis`   | [Inlining e eliminação de alocações](../skills/jvm-execution/references/jit-inlining-and-escape-analysis/guide.md) |
-| `escape-analysis-internals`          | [Análise de escape](../skills/jvm-execution/references/escape-analysis-internals/guide.md)                         |
-| `deoptimization`                     | [Desotimização](../skills/jvm-execution/references/deoptimization/guide.md)                                        |
-| `code-cache-segments`                | [Segmentos do cache de código](../skills/jvm-execution/references/code-cache-segments/guide.md)                    |
-| `c2-sea-of-nodes`                    | [Grafo de otimização do C2](../skills/jvm-execution/references/c2-sea-of-nodes/guide.md)                           |
-| `reading-jit-assembly`               | [Leitura de assembly do JIT](../skills/jvm-execution/references/reading-jit-assembly/guide.md)                     |
-| `graalvm-jit`                        | [Compilação JIT com GraalVM](../skills/jvm-execution/references/graalvm-jit/guide.md)                              |
-| `graalvm-native-image`               | [GraalVM Native Image](../skills/jvm-execution/references/graalvm-native-image/guide.md)                           |
-| `jni-and-ffm`                        | [JNI e FFM](../skills/jvm-execution/references/jni-and-ffm/guide.md)                                               |
-| `simd-and-vector-api`                | [SIMD e Vector API](../skills/jvm-execution/references/simd-and-vector-api/guide.md)                               |
-| `project-valhalla`                   | [Projeto Valhalla](../skills/jvm-execution/references/project-valhalla/guide.md)                                   |
+## Migração da versão 1
+
+Os dez procedimentos substituem os 18 diretórios. Atualize também os links para
+subarquivos. Quatorze nomes continuam pesquisáveis no escopo de execução. Os outros
+quatro deixaram de selecionar esta skill. Para compatibilidade, JPMS, carregamento,
+JNI, FFM e construção da imagem use `jvm-platform`. Para a semântica da linguagem use
+`java-language`. Para alterações em um JDK experimental identifique primeiro o build
+e a evidência específica do recurso.
+
+| Nome anterior                        | Destino na versão 2                                                                      |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `jvm-bytecode`                       | [Instruções e BCI](../skills/jvm-execution/references/bytecode.md)                       |
+| `jvm-class-loading`                  | Retirado                                                                                 |
+| `startup-cds-crac-leyden`            | [Efeito na execução](../skills/jvm-execution/references/aot-native.md)                   |
+| `jdk-upgrade-impact`                 | Retirado                                                                                 |
+| `java-reflection-and-method-handles` | [Custo de invocações dinâmicas](../skills/jvm-execution/references/inlining-dispatch.md) |
+| `jit-compilation`                    | [Progressão entre níveis](../skills/jvm-execution/references/tiers-warmup.md)            |
+| `compilation-and-inlining-logs`      | [Captura e identidade da compilação](../skills/jvm-execution/references/capture.md)      |
+| `jit-inlining-and-escape-analysis`   | [Decisão por chamada](../skills/jvm-execution/references/inlining-dispatch.md)           |
+| `escape-analysis-internals`          | [Eliminação da alocação](../skills/jvm-execution/references/allocation-elimination.md)   |
+| `deoptimization`                     | [Invalidações e desotimização](../skills/jvm-execution/references/deoptimization-osr.md) |
+| `code-cache-segments`                | [Pressão por segmento](../skills/jvm-execution/references/code-cache.md)                 |
+| `c2-sea-of-nodes`                    | [Evidência de transformação](../skills/jvm-execution/references/generated-code.md)       |
+| `reading-jit-assembly`               | [Código de máquina](../skills/jvm-execution/references/generated-code.md)                |
+| `graalvm-jit`                        | [Identificação do compilador Graal](../skills/jvm-execution/references/tiers-warmup.md)  |
+| `graalvm-native-image`               | [Execução do binário](../skills/jvm-execution/references/aot-native.md)                  |
+| `jni-and-ffm`                        | Retirado                                                                                 |
+| `simd-and-vector-api`                | [Verificação de vetorização](../skills/jvm-execution/references/generated-code.md)       |
+| `project-valhalla`                   | Retirado                                                                                 |
 
 ## Instalações existentes
 
-1. Confira o agente e o escopo com `agent-skills list`. Preserve edições locais e a revisão do catálogo que permite reproduzir o lockfile anterior.
-2. Substitua os pacotes da tabela por uma entrada `jvm-execution`. Os nomes descontinuados continuam pesquisáveis. Atualize as versões fixadas nos consumidores e nos scripts.
-3. Confira a prévia com `agent-skills install jvm-execution@1.0.0 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
-4. Verifique os guias instalados e as versões em `skills.lock`. A instalação preserva os pacotes individuais anteriores. Remova apenas os obsoletos que já não tenham consumidores.
+1. Confira escopo, agente e versões fixadas com `agent-skills list` e o lockfile.
+   Preserve edições locais e a revisão do catálogo que reproduz a instalação anterior.
+2. Substitua as dependências anteriores pelas skills correspondentes. Os comandos de
+   atualização dentro da versão principal não selecionam a versão 2 automaticamente.
+3. Confira `agent-skills install jvm-execution@2.0.0 --project --agent codex --dry-run`.
+   Ajuste o agente e o escopo à instalação. Aplique sem `--dry-run` após migrar os links.
+4. Verifique as dez referências e, para instalações de projeto, a versão em `skills.lock`.
+   Remova pacotes anteriores apenas quando não houver mais consumidores.

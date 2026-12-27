@@ -1,50 +1,69 @@
-# Performance, profiling e observabilidade
+# Diagnóstico de desempenho da JVM
 
-A skill [java-performance](../skills/java-performance/SKILL.md) reúne os 33 guias da família na versão 3.0.0. A instalação básica inclui todos os guias e seus recursos. Indique a tarefa e o tópico desejado para que o agente leia apenas o material pertinente.
+A versão 4.0.0 de [java-performance](../skills/java-performance/SKILL.md) concentra a investigação
+em evidências da JVM. Registre o ambiente, a carga e o objetivo. Sem uma medição de referência
+e evidência do mecanismo, entregue o próximo teste seguro e suspenda a recomendação de ajuste.
 
-Comece pela triagem se a causa for incerta. Para incidentes, priorize a mitigação e as evidências que podem se perder. Os casos de avaliação de capacidade passam a usar esta skill. A instrumentação inclui [testes de contrato do OpenTelemetry](../skills/java-performance/references/opentelemetry-performance/contract-checks.md).
+Para investigar um processo encerrado por falta de memória, combine
+[limites do contêiner](../skills/java-performance/references/runtime-container.md) e
+[GC e memória](../skills/java-performance/references/gc-memory.md). Um aumento de RSS
+com ocupação estável após o GC exige examinar também páginas residentes e memória nativa.
+Para escrever um benchmark, use [JMH](../skills/java-performance/references/jmh-benchmarking.md).
+Uma melhora local precisa de validação no serviço antes de justificar uma mudança em produção.
 
-## Mapa de migração
+## Migração da versão 3
 
-| Pacote anterior                   | Guia local                                                                                                             |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `java-performance`                | [Triagem de desempenho](../skills/java-performance/references/triage/guide.md)                                         |
-| `performance-incident-response`   | [Resposta a incidentes de desempenho](../skills/java-performance/references/performance-incident-response/guide.md)    |
-| `incident-evidence-capture`       | [Coleta de evidências em incidentes](../skills/java-performance/references/incident-evidence-capture/guide.md)         |
-| `performance-methodology`         | [Método de investigação](../skills/java-performance/references/performance-methodology/guide.md)                       |
-| `jvm-performance-review`          | [Revisão de desempenho da JVM](../skills/java-performance/references/jvm-performance-review/guide.md)                  |
-| `architecture-and-performance`    | [Arquitetura e desempenho](../skills/java-performance/references/architecture-and-performance/guide.md)                |
-| `jfr-and-async-profiler`          | [JFR e async-profiler](../skills/java-performance/references/jfr-and-async-profiler/guide.md)                          |
-| `jfr-advanced`                    | [Análise avançada com JFR](../skills/java-performance/references/jfr-advanced/guide.md)                                |
-| `async-profiler-advanced`         | [Análise avançada com async-profiler](../skills/java-performance/references/async-profiler-advanced/guide.md)          |
-| `flame-graph-analysis`            | [Leitura de flame graphs](../skills/java-performance/references/flame-graph-analysis/guide.md)                         |
-| `ebpf-for-jvm`                    | [eBPF para JVM](../skills/java-performance/references/ebpf-for-jvm/guide.md)                                           |
-| `continuous-profiling`            | [Profiling contínuo](../skills/java-performance/references/continuous-profiling/guide.md)                              |
-| `unified-logging`                 | [Logging unificado da JVM](../skills/java-performance/references/unified-logging/guide.md)                             |
-| `structured-logging`              | [Logs estruturados](../skills/java-performance/references/structured-logging/guide.md)                                 |
-| `metrics-and-cardinality`         | [Métricas e cardinalidade](../skills/java-performance/references/metrics-and-cardinality/guide.md)                     |
-| `distributed-tracing-design`      | [Rastreamento distribuído](../skills/java-performance/references/distributed-tracing-design/guide.md)                  |
-| `opentelemetry-performance`       | [Desempenho do OpenTelemetry](../skills/java-performance/references/opentelemetry-performance/guide.md)                |
-| `jmh-microbenchmarks`             | [Microbenchmarks com JMH](../skills/java-performance/references/jmh-microbenchmarks/guide.md)                          |
-| `jmh-advanced`                    | [Experimentos avançados com JMH](../skills/java-performance/references/jmh-advanced/guide.md)                          |
-| `load-testing`                    | [Testes de carga](../skills/java-performance/references/load-testing/guide.md)                                         |
-| `load-testing-advanced`           | [Testes de carga avançados](../skills/java-performance/references/load-testing-advanced/guide.md)                      |
-| `coordinated-omission`            | [Omissão coordenada](../skills/java-performance/references/coordinated-omission/guide.md)                              |
-| `performance-regression-ci`       | [Regressões de desempenho em CI](../skills/java-performance/references/performance-regression-ci/guide.md)             |
-| `jvm-ml-inference`                | [Inferência de modelos na JVM](../skills/java-performance/references/jvm-ml-inference/guide.md)                        |
-| `capacity-planning`               | [Planejamento de capacidade](../skills/java-performance/references/capacity-planning/guide.md)                         |
-| `latency-statistics`              | [Estatísticas de latência](../skills/java-performance/references/latency-statistics/guide.md)                          |
-| `tail-latency-analysis`           | [Latência de cauda](../skills/java-performance/references/tail-latency-analysis/guide.md)                              |
-| `littles-law-and-queueing`        | [Lei de Little e filas](../skills/java-performance/references/littles-law-and-queueing/guide.md)                       |
-| `queueing-models`                 | [Modelos de filas](../skills/java-performance/references/queueing-models/guide.md)                                     |
-| `universal-scalability-law`       | [Lei Universal de Escalabilidade](../skills/java-performance/references/universal-scalability-law/guide.md)            |
-| `low-latency-jvm`                 | [Baixa latência na JVM](../skills/java-performance/references/low-latency-jvm/guide.md)                                |
-| `slo-and-alerting`                | [SLOs e alertas](../skills/java-performance/references/slo-and-alerting/guide.md)                                      |
-| `performance-engineering-program` | [Programa de engenharia de desempenho](../skills/java-performance/references/performance-engineering-program/guide.md) |
+Os 33 nomes anteriores aparecem abaixo uma única vez. Cada link indica a parte do trabalho
+ainda atendida. As seis referências são instaladas com a skill. Os nomes marcados como
+**Retirado** saíram do pacote e da busca por aliases. Preserve a revisão do catálogo e o
+lockfile da versão 3 se precisar reproduzir um fluxo antigo, inclusive o teste de contrato
+do OpenTelemetry. Não há substituição automática para cálculo de réplicas ou desenho de alertas.
 
-## Instalações existentes
+| Nome anterior                     | Escopo da versão 4                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `java-performance`                | [Escolher a primeira medição](../skills/java-performance/references/profiling.md)                             |
+| `performance-incident-response`   | [Coletar sem atrasar a recuperação](../skills/java-performance/references/profiling.md)                       |
+| `incident-evidence-capture`       | [Preservar dados do processo afetado](../skills/java-performance/references/profiling.md)                     |
+| `performance-methodology`         | [Definir a comparação e a decisão](../skills/java-performance/references/verification.md)                     |
+| `jvm-performance-review`          | [Verificar flags, coletor e limites do contêiner](../skills/java-performance/references/runtime-container.md) |
+| `architecture-and-performance`    | Retirado                                                                                                      |
+| `jfr-and-async-profiler`          | [Escolher evento e janela](../skills/java-performance/references/profiling.md)                                |
+| `jfr-advanced`                    | [Conferir cobertura e limites de eventos](../skills/java-performance/references/profiling.md)                 |
+| `async-profiler-advanced`         | [Verificar mecanismo, prazo e encerramento](../skills/java-performance/references/profiling.md)               |
+| `flame-graph-analysis`            | [Interpretar pesos e pilhas](../skills/java-performance/references/profiling.md)                              |
+| `ebpf-for-jvm`                    | [Identificar a lacuna que exige análise do kernel](../skills/java-performance/references/profiling.md)        |
+| `continuous-profiling`            | [Reaproveitar gravações existentes](../skills/java-performance/references/profiling.md)                       |
+| `unified-logging`                 | [Coletar e interpretar logs de GC e safepoints](../skills/java-performance/references/gc-memory.md)           |
+| `structured-logging`              | Retirado                                                                                                      |
+| `metrics-and-cardinality`         | Retirado                                                                                                      |
+| `distributed-tracing-design`      | Retirado                                                                                                      |
+| `opentelemetry-performance`       | Retirado                                                                                                      |
+| `jmh-microbenchmarks`             | [Construir o experimento](../skills/java-performance/references/jmh-benchmarking.md)                          |
+| `jmh-advanced`                    | [Validar estado, forks, resultados e perfis](../skills/java-performance/references/jmh-benchmarking.md)       |
+| `load-testing`                    | [Reproduzir a carga da JVM](../skills/java-performance/references/verification.md)                            |
+| `load-testing-advanced`           | [Controlar carga oferecida e interferência](../skills/java-performance/references/verification.md)            |
+| `coordinated-omission`            | [Detectar viés de chegada](../skills/java-performance/references/verification.md)                             |
+| `performance-regression-ci`       | [Validar os resultados antes da promoção](../skills/java-performance/references/verification.md)              |
+| `jvm-ml-inference`                | Retirado                                                                                                      |
+| `capacity-planning`               | Retirado                                                                                                      |
+| `latency-statistics`              | [Comparar distribuições e incerteza](../skills/java-performance/references/verification.md)                   |
+| `tail-latency-analysis`           | [Atribuir a latência da coorte lenta](../skills/java-performance/references/verification.md)                  |
+| `littles-law-and-queueing`        | Retirado                                                                                                      |
+| `queueing-models`                 | Retirado                                                                                                      |
+| `universal-scalability-law`       | Retirado                                                                                                      |
+| `low-latency-jvm`                 | [Correlacionar variações de latência com compilação](../skills/java-performance/references/hot-path-jit.md)   |
+| `slo-and-alerting`                | Retirado                                                                                                      |
+| `performance-engineering-program` | Retirado                                                                                                      |
 
-1. Confira o agente e o escopo com `agent-skills list`. Preserve edições locais e a revisão do catálogo que permite reproduzir o lockfile anterior.
-2. Substitua os pacotes da tabela por uma entrada `java-performance`. Os nomes descontinuados continuam pesquisáveis. Atualize as versões fixadas nos consumidores e nos scripts.
-3. Confira a prévia com `agent-skills install java-performance@3.0.0 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
-4. Verifique os guias instalados e as versões em `skills.lock`. A instalação preserva os pacotes individuais anteriores. Remova apenas os obsoletos que já não tenham consumidores.
+Encaminhe SQL e pools JDBC a `database-performance`, concorrência a `java-concurrency`,
+uso da linguagem a `java-language` e configuração web a `spring-boot`. Para análises
+mais profundas, consulte `jvm-memory-gc`, `jvm-execution` ou `jvm-platform` conforme a evidência.
+Essas sugestões são opcionais.
+
+## Atualização
+
+1. Confira agente, escopo, versão fixada e edições locais com `agent-skills list` e o lockfile.
+2. Revise a prévia com `agent-skills install java-performance@4.0.0 --project --agent codex --dry-run`.
+   Para Claude Code use `--agent claude`. Preserve o escopo da instalação anterior.
+3. Aplique a versão explícita sem `--dry-run` quando os consumidores estiverem preparados.
+   Confira as seis referências e a versão em `skills.lock` nas instalações de projeto.

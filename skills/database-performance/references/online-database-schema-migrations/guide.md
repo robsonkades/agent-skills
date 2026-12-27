@@ -1,144 +1,61 @@
-# Online Database Schema Migrations
+# Online schema rollout
 
-## Purpose and boundary
+## Define what must remain available
 
-Produce a rollout whose intermediate states are usable and whose recovery actions match
-the data already written. Online means the agreed workload remains within its availability
-budget; it does not mean lock-free, free of rewrites, or reversible by redeploying any old binary.
+Inventory the exact schema, largest tables and partitions, dependent views, jobs,
+CDC readers, replicas, prepared statements, triggers and every allowed application
+artifact. Trace the runner, history, effective target and transaction mode. Identify
+the authoritative writer and the oldest version that may return during recovery.
 
-This guide owns the operational rollout within one relational engine. For conceptual
-refactoring sequences, use `architecture-governance` (Refactoring paths); for ingestion mechanism and
-chunk/replay implementation, use [Bulk loading](../database-bulk-loading/guide.md). Cross-engine selection and cutover
-belong to [Engine selection and migration](../database-engine-selection-and-migration/guide.md), and API/event wire compatibility to
-`distributed-systems` (Schema evolution). Use [PostgreSQL](../postgresql-performance/guide.md), [MySQL and InnoDB](../mysql-innodb-performance/guide.md)
-or [SQL Server](../sql-server-performance/guide.md) for engine diagnosis and tuning, and [Index design](../database-index-design/guide.md)
-when the question is which index to build. These are optional handoffs, not prerequisites.
-For Boot persistence-unit, datasource/pool and mapping design, compose with `spring-boot` (JPA);
-this guide owns the migration lifecycle and schema compatibility gates.
-Pass the affected schema, application artifacts, runner configuration and unresolved decision
-to a handoff. If that specialist is unavailable, preserve the existing design and identify the
-specific missing evidence; do not guess a replacement architecture.
+Record workload-derived limits for lock acquisition, blocked time, operation and job
+duration, p99, errors, disk, log, replication lag and acceptable write pause. Classify
+each operation using the root's DDL controls. NEVER promise zero downtime from syntax
+alone. If budgets or actual support are unknown, withhold deployment clearance.
 
-## Establish the execution contract
+## Gate each transition
 
-Inspect the existing schema, migrations, deployment manifests and writer code before choosing
-a sequence. Record the evidence relevant to this change:
+| Phase               | Required proof before advancing                                                                                                                                             | Abort or recovery                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Expand              | Add compatible representation. Test old and new reads, positional inserts, explicit projections, prepared queries and old updates against new rows.                         | Leave compatible additions intact if deploy fails. Reconcile interrupted DDL.          |
+| Protect live writes | Establish a single authority and atomic bridge, verified capture boundary or bounded pause. Cover inserts, updates, deletes, retries and all old writers.                   | Stop copying if any writer can bypass the bridge.                                      |
+| Backfill            | Bound ordered key ranges. Lock current rows or use a version check. Commit progress with data. Account for every earlier key and newer writes below the cursor.             | Pause between transactions. Resolve uncertain commits and exceptions before resuming.  |
+| Validate            | Compare logical values under one valid snapshot or coordinated ranges. Verify constraints, changed keys, collisions, deletes, triggers, replica apply and new reader plans. | Block cutover on mismatches. Preserve examples for correction.                         |
+| Switch readers      | Confirm current and rollback writers maintain the new representation. Check actual traffic, errors and latency on each target.                                              | Restore compatible readers while old data remains authoritative.                       |
+| Transfer writes     | Drain or fence admitted old work, jobs, restarts and delayed retries. Record final old commit and verified catch-up before accepting new-only writes.                       | If authority is unclear, stop admissions and reconcile before resuming.                |
+| Contract            | Prove all supported binaries, jobs, restore images and dependent objects have retired the old contract. Drop in a separate bounded operation.                               | After divergence use forward repair or a proven reverse path for every accepted write. |
 
-- Exact engine version, edition/service variant, table size/shape, indexes, constraints,
-  triggers, partitioning, replication and read routing. Include long transactions and
-  dependent views, jobs, CDC consumers or reports that will see the new shape.
-- Runner version, database plugin/driver, effective transaction settings, history schema,
-  checksum/validation policy, deployment concurrency and recovery conventions.
-- Current, overlapping and rollback application artifacts; every writer, including batch
-  jobs, native SQL, retries and images that autoscaling or recovery can restart. Inspect
-  positional inserts, `SELECT *`, ORM schema validation and cached statement/result mappings.
-- Required data invariant, acceptable write pause and latency/replica-lag budgets, resource
-  headroom, rollback window, recovery-point objective and tested restore capability.
+## Apply the backfill protocol
 
-There is no Java baseline imposed here. Preserve the project's compiler/runtime, framework
-and driver versions; a database change does not authorize upgrading them. Boot-specific
-guidance identifies its checked release separately. For a widened type, inspect Java
-mappings, serialization and arithmetic as well as SQL storage.
+Load bounded writes for chunk selection and checkpoint recovery. Never copy a stale
+value read outside the owned transaction. For a widening from an integer amount to
+bigint, recompute from the locked current value. An insert below the cursor must
+already be bridged. An update racing with the worker must retain the newest value.
+A deletion must never be resurrected.
 
-For Spring integration claims, use the [official Boot documentation](https://docs.spring.io/spring-boot/)
-for the project's resolved release. When compatibility depends on repository behavior, consult
-the matching [Spring Data JPA reference](https://docs.spring.io/spring-data/jpa/reference/jpa.html).
-Prefer these primary sources and version-tagged implementation evidence for uncertain behavior;
-the documentation's current default version is not an upgrade instruction.
+For a PostgreSQL example with old-authoritative `total_cents` and a new bigint
+column, run the following on covered primary ranges with a workload budget.
+Bind the actual low and high IDs. Require full range coverage and future enforcement.
 
-If evidence is missing, draft the compatible phases and identify the unresolved gate. Do not
-invent lock duration, a supported online algorithm, or a safe rollback target. A plan/review
-does not authorize applying SQL to a live database; preserve existing task authorization.
+```sql
+SELECT count(*) AS mismatches
+FROM public.invoice
+WHERE id > $1 AND id <= $2
+  AND total_cents_v2 IS DISTINCT FROM total_cents::bigint;
+```
 
-## Design the rollout
+Reject cutover on any discrepancy. Equal counts alone cannot prove equality.
+An old fallback reader can hide missing values. The first new-only write can
+invalidate old-reader rollback even when its value still fits the old type.
 
-1. **Define compatibility per phase.** List the schema, authoritative representation,
-   permitted reader/writer artifacts, enabled value domain and oldest safe rollback artifact.
-   Test old code against new data, including an old-code update that might erase a new field.
-   Adding a nullable column is not automatically compatible with every client.
-2. **Choose expansion and execution boundaries.** Compare direct DDL with an additive
-   replacement or a bounded maintenance window using actual lock/rewrite evidence. Separate
-   short metadata changes, nontransactional operations and long validation/backfill work.
-   Read [DDL and runner control](ddl-and-runner-control.md) before recommending
-   SQL, runner configuration, or recovery from a migration failure.
-   For Boot-managed Flyway/Liquibase, read [Boot migration lifecycle](spring-boot-lifecycle.md)
-   to choose the datasource, schema owner, initialization order and deploy-job/startup boundary.
-3. **Protect concurrent writes before copying.** Establish one authority. Use atomic writes
-   within the same database, a verified bridge trigger, or a change-capture protocol with a
-   defined start position and catch-up gate. Application dual writes cover only participating
-   binaries. An old writer still running needs a bridge, replacement/drain, or a write pause.
-   Include inserts, updates, deletes, key changes and delayed retries.
-4. **Bound and resume the backfill.** Specify stable key/range ownership, transaction limits,
-   checkpoint commit, stale-write protection and how unfinished keys are revisited. A cursor
-   is progress evidence only when every earlier key is complete or durably queued. A zero-row
-   conditional update can mean a race, deletion or already-correct data; account for it.
-   Read the [worked rollout](worked-rollout.md) when a backfill races with live
-   writes or the rollback boundary is unclear.
-5. **Validate before changing readers or authority.** Reconcile logical values and invariants,
-   not counts alone. State the snapshot/watermark and treatment of live writes, deletes,
-   nulls, precision and normalization collisions. Samples and hashes provide limited evidence;
-   constraints and exact comparisons may provide stronger guarantees. Resolve mismatches,
-   prove future writes preserve the invariant, and check replicas and reader plans.
-6. **Transfer authority deliberately.** A flag change does not drain already-admitted work.
-   Prevent old writers/retries from committing after transfer, using a proven drain/write
-   pause or enforcement at the write boundary. Record the final old write/catch-up point.
-   Keep incompatible new values disabled while an older rollback artifact remains promised.
-7. **Contract only after retiring the old contract.** Verify no supported reader, writer,
-   rollback artifact or dependent object still uses it. Remove old writes/bridges and drop
-   columns or constraints in distinct recoverable steps where needed. Retaining an old
-   column whose values have stopped updating does not preserve application rollback.
+## Rehearse failures and record state
 
-Keep a small state record: completed operation IDs, actual schema/catalog state, runner
-history state, backfill high-water mark/checkpoint, validation result and current authority.
-It must allow a new operator to distinguish a completed step from an unknown outcome.
+Use an isolated, version-matched database, actual migrations and deployed artifacts.
+Test competing migrators, blocked DDL, writer collisions, missing acknowledgement,
+checkpoint restart, late writers, mismatch and an unrepresentable value. Exercise
+old artifacts after new data exists. Separate a simulated failure from a real driver
+or database failure. Application startup alone cannot validate rollout safety.
 
-## Failure and recovery decisions
-
-- **Lock wait or load budget exceeded:** pause new migration work; inspect blockers, active
-  transactions, WAL/log space, replication and application latency. Use bounded attempts with
-  backoff. Do not repeatedly queue DDL or kill arbitrary application sessions. Cancellation
-  can require cleanup and may not immediately release load or locks.
-- **Runner failed or disconnected:** reconcile both database state and migration history.
-  An error is not proof of rollback; a success row is not proof of the intended schema.
-  Resume only from a verified state. Do not use history repair, checksum acceptance or
-  `IF EXISTS` to conceal an unknown partial result.
-- **Backfill interrupted:** resume from committed progress after resolving an uncertain
-  commit; retain the write bridge. Throttle or pause without changing data authority.
-  A failed row must block its range or enter a durable exception set that blocks cutover.
-- **Mismatch or uniqueness collision:** stop progression to cutover, preserve diagnostic
-  examples and decide the business mapping/correction. Do not silently pick a winner,
-  discard rejected rows, or treat equal counts as reconciliation.
-- **Application defect before divergence:** redeploy the verified compatible artifact while
-  leaving an additive schema in place. After new-only writes or unrepresentable values,
-  prefer a corrective forward release or a proven reverse synchronization. A destructive
-  down migration is not an application rollback.
-- **Restore required:** name the recoverable point, lost or replayable accepted writes,
-  dependent systems and restore duration. Prove restore in isolation. Restoring a whole
-  database to undo one column change can erase unrelated work; it is a separate recovery
-  decision, not a routine fallback for failed DDL.
-
-## Rehearsal and deliverable
-
-For a consequential rollout, use an isolated version-matched database and representative
-schema/data. Exercise overlap and rollback with each permitted artifact; force a live-write
-collision, interruption before/after checkpoint commit, an unknown commit response, a blocked
-DDL statement and a validation mismatch. Also test a delayed old writer at authority transfer.
-Do not connect a rehearsal to production by inheriting a default connection string.
-
-For the PostgreSQL worked protocol, the [observable rehearsal schedule](postgresql-rehearsal.md)
-specifies session barriers, fault placement and expected committed state. Use it with the
-project's existing fixture and artifacts; it is an authored test design, not runtime evidence.
-
-Return the phases and their evidence-based gates, SQL/configuration changes requested, bounded
-execution and stop conditions, and recovery for the current state. A narrow review can return
-only the defective step and corrected gate. Distinguish authored plans, static/source checks,
-model/example tests and actual database/application rehearsals; report unavailable runtime
-proof explicitly. Documentation establishes semantics, not production duration or capacity.
-
-For Boot, use the project's chosen runner, real migration history and existing application
-integration tests. The [worked Boot integration](spring-boot-lifecycle.md#start-with-the-existing-application)
-shows the minimal configuration and how to select checks for the changed risk. A new migration
-does not require an example application, generic test harness or a second migration tool.
-Exercise failed/repeated startup only when that lifecycle is in question. Application
-compatibility requires its actual reads/writes and supported artifacts; H2 or simplified
-replacement entities cannot establish vendor DDL behavior or release compatibility.
+Return phase, permitted writers/readers, actual catalog and history state, checkpoint,
+observed budget, stop condition, next allowed transition and last safe rollback.
+A backup restore can erase unrelated accepted work. Require a tested recovery point,
+replay boundary and duration before counting it as feasible recovery.

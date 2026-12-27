@@ -1,90 +1,61 @@
-# Architecture Fitness Functions
+# Build a gate that can fail
 
-An architectural fitness function assesses a stated architectural property. The
-[Thoughtworks definition](https://www.thoughtworks.com/radar/techniques/architectural-fitness-function)
-includes tests, metrics and monitors; it does not require every assessment to block delivery.
-This guide adds the governance decision: who interprets the result, when, and what action follows.
-An advisory check can be useful; a configured gate is not proof that the intended property holds.
+Start from an authorized predicate. Inspect the repository's existing toolchain, pinned
+versions, test discovery and failure propagation. Reuse the smallest check that observes
+the actual property. Preserve current compiler targets and dependency policy.
 
-The governance method has no Java baseline and ships no executable Java examples. When a control
-depends on Java tooling, inspect the project's compiler release/toolchains, resolved tool versions,
-test runner and CI/runtime JDKs before choosing it. Applying this guide does not authorize upgrades,
-preview features or new dependencies; keep unsupported tool choices conditional.
+## Bind the evidence
 
-## Workflow
+Record the standard ID, protected subjects and exclusions, predicate, threshold source,
+execution command, required inputs, expected output, tier, action point and owner.
+Choose the earliest reliable site.
 
-1. **Establish the promise and evidence.** Obtain the characteristic/scenario, protected scope,
-   acceptance policy and owner. Inspect existing rules, pipeline wiring, suppressions, recent
-   verdicts and relevant incidents. Separate approved policy from an incidental current threshold.
-   If a decision-changing characteristic or policy remains unknown after inspection, record a
-   provisional interpretation and ask for that decision; do not invent a threshold or
-   retire a check because its original author is unavailable.
-2. **Triage inherited checks.** For each, record enabled/skipped state, evidence actually
-   collected, protected property, observed signal/noise and response. Use history to recover
-   rationale. For an escaped incident, distinguish missing coverage, wrong threshold, stale or
-   absent data, bypassed execution and ignored results. An incident alone does not prove that
-   tightening a threshold fixes the problem; name a replay or fixture that could confirm it.
-3. **Define an evaluable contract.** Specify input population, scope/window, metric or rubric,
-   threshold and justification, sampling/uncertainty, and what counts as pass, violation or
-   inconclusive. Bind evidence to the evaluated revision/artifact, control configuration and
-   applicable environment; freshness alone does not make a verdict applicable to this change.
-   Missing data, tool failure, no matching classes and an empty scan must not
-   silently count as success. If evidence is unavailable, continue with a conditional design
-   and list the validation still needed.
-4. **Choose placement and response.** Read [catalogue.md](catalogue.md) when choosing
-   a measurement or execution site. Pick the earliest site that can produce representative
-   evidence at acceptable cost; combine PR, scheduled, runtime and manual checks where needed.
-   Specify owner, detection/response time, action, exception authority and review trigger.
-5. **State coverage and gaps.** Read [ungoverned.md](ungoverned.md) for composites,
-   judgement-based checks or uncovered concerns. Multiple controls may protect one characteristic;
-   one control may protect several. A single contributor still benefits from controls against
-   costly errors and external drift. No contributor-count rule determines whether a check stays.
-6. **Test the control and hand off.** Exercise known passing, violating and unavailable-evidence
-   cases safely, including an in-scope skipped check or a reused report with incompatible inputs.
-   Verify that the control ran on its intended population and test the actual response
-   path: nonzero exit propagated to the gate, alert
-   routed to an owner, or manual verdict recorded with follow-up. Record what was executed.
-   Delegate application test implementation to [Architecture tests](../testing/guide.md) and rollout/baseline
-   integration to `java-testing-strategy` (Quality gates).
+| Property                      | Gate                                                               | Missing evidence to exercise                     |
+| ----------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| Forbidden dependency or cycle | Build graph or production bytecode in PR                           | Drop one required module                         |
+| Schema and wire contract      | Compare released artifacts and execute supported peer pairs        | Omit a required reader version                   |
+| Dependency or license policy  | Check the resolved shipped inventory on change and on feed refresh | Remove inventory, license metadata or feed       |
+| Recovery or latency           | Representative scheduled or pre-release check                      | Remove required samples or disable the probe     |
+| Runtime behavior              | Monitor eligible events over the agreed window                     | Simulate absent or stale telemetry               |
+| Waiver lifetime               | Validate protected records on change and daily                     | Expire one record without changing the candidate |
 
-## Decision rules
+1. Bind the result to the evaluated revision or artifact, rule configuration, graph,
+   environment, observation window and evidence source. Invalidate cached results after
+   material changes, including a changed external feed.
+2. Compare expected versus examined subjects. Require proof the intended tests ran.
+   A successful enclosing job, an empty report or zero matching classes cannot pass.
+3. Exercise a compliant fixture, a compiling violation and unavailable evidence. Restore
+   the valid fixture and rerun. Require the intended assertion or classification.
+   A dependency-resolution error cannot stand in for a detected violation.
+4. Observe the actual response. For HARD BLOCK require a failing required check at the
+   decision point. For WARN verify delivery and assigned action. For ADVISORY expose the
+   evidence. Confirm suppressed findings remain visible with their exact waiver.
+5. For a noisy gate test the measurement first. Record sampling, false positives,
+   missed violations and runtime cost. NEVER change the baseline, repeat until green
+   or quietly downgrade severity to bypass a failure.
 
-- Distinguish an assessment from its consequence. A result may trigger review, repair work,
-  rollout hold or an authorized exception. Do not label every SLO a dynamic/holistic gate or
-  every quality gate an architectural fitness function.
-- Automated does not mean deterministic; manual does not mean arbitrary. Calibrate noisy
-  measurements and human rubrics before attaching irreversible consequences.
-- Green evidence covers only the stated population and property. A dependency rule cannot
-  prove domain boundaries are appropriate; a vulnerability scan cannot prove security.
-- Fix a violation, correct a defective check, or record an authorized, scoped exception with
-  owner, expiry and compensating action. Retire only with a reason and the resulting gap or
-  replacement documented. Re-running until green and silently refreezing are not remediation.
-- When checks conflict, compare their scenarios, assumptions and required outcomes. Route the
-  design trade-off to [Trade-off analysis](../trade-off-analysis/guide.md); do not relax whichever check is easier.
-- Distinguish no-new-violations from required debt reduction. A stable baseline can satisfy the
-  former indefinitely; a shrinking deadline needs a separate policy and measurement. For no-new
-  policies, compare violation identities against the accepted baseline, not just totals: fixing
-  one old violation does not authorize a different new one. Read the baseline guidance in
-  [catalogue.md](catalogue.md) when defining that comparison.
+## CI integration
 
-## Deliverable and reusable checker
+For implementation return a runnable command and the exact job change. Adapt this
+shell step to an existing CI job using trusted tooling and fresh, job-local inputs.
+The example evaluates hard gates using the bundled waiver format. The scanner must
+export **all** findings before suppressions. It must fail on collection errors.
 
-For a small review: evidence, defect/gap, consequence, proposed adjustment and validation.
-For a new control: property/scope, metric or rubric, justified threshold, evidence requirements,
-site/cadence, response/exception policy, owner and known limits. Include execution cost and
-unverified assumptions where material.
+```sh
+set -eu
+: "${GOVERNANCE_SKILL:?}" "${POLICY:?}" "${REPORT:?}" "${CANDIDATE:?}"
+node "$GOVERNANCE_SKILL/scripts/check-waivers.mjs" "$POLICY" "$REPORT" --revision="$CANDIDATE"
+```
 
-Finish a design or review when each requested concern has a supported disposition or an explicit
-evidence gap with its next action. Do not call a proposed control operational until its detection,
-population and response have been exercised. For implementation handoffs, pass the approved
-contract, baseline/population, tool versions and passing/violating/inconclusive cases; request
-execution evidence back. If the named skill is unavailable, provide those actionable inputs and
-state what remains unverified; do not reopen approved decisions or claim implementation occurred.
-
-For a JSON register matching the bundled schema, follow [ungoverned.md](ungoverned.md)
-for the checker, prerequisites, test command and exit codes. A different schema needs
-its own checks. Verify execution, coverage and approval separately from metadata.
-
-For contested benefit claims or behavioral evaluation of this guide, read
-[disagreements-and-evidence.md](disagreements-and-evidence.md). Do not present written
-cases or checker unit tests as measured improvement in an agent's decisions.
+- Run after the collector in an isolated job. Remove any success fallback, swallowed
+  pipeline status or allow-failure setting on the blocking path. Ensure failed
+  prerequisites cannot yield a successful required result.
+- Bind the required result to the candidate being merged or released, including a merge
+  queue candidate when used. Exercise an in-scope change that previously skipped the job.
+  Make out-of-scope decisions explicit and report their reason.
+- Schedule the policy-only invocation daily with current UTC time. Route a nonzero result
+  to the owner and recheck active waivers before release, even for unchanged commits.
+- For a native gate without waivers, propagate its failure directly. Do not translate
+  build failures into synthetic findings. Keep blocking status distinct from report upload.
+- If implementation is outside scope, supply a targeted patch or command proposal and
+  expected signals. Label it unexecuted until a real run confirms detection and response.

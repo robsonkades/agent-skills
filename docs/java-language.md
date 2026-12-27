@@ -1,9 +1,28 @@
 # Java language migration
 
-Use `java-language` for the 33 topics formerly published separately in family G.
-The [entrypoint](../skills/java-language/SKILL.md) selects a local guide by the
-decision being made. The package includes all the guides, supporting material and
-executable examples. Ordinary installation requires no additional skill.
+Use `java-language` for Java source and JDK API decisions. The
+[entrypoint](../skills/java-language/SKILL.md) resolves the project release and routes
+each affected contract to a local guide. The 33 former package names remain searchable.
+Ordinary installation requires no additional skill.
+
+## Changes in 1.1.0
+
+- For existing modules preserve the effective compiler target and supported runtimes.
+  Standalone examples with no specified target use Java 25 without preview.
+- Start Java source work with [modern Java](../skills/java-language/references/modern-java.md).
+  For shared state, tasks and context also use the
+  [concurrency checks](../skills/java-language/references/concurrency.md).
+  The entrypoint links every guide directly. Replace bookmarks to removed catalogues
+  and examples with the corresponding topic below.
+- The build and security routes now focus on Java compilation, API compatibility and
+  JDK trust boundaries. Use the framework specialist for Spring configuration. The
+  [password migration regression](../evals/fixtures/java-language/password-migration.md)
+  and its external dependencies are outside the installed skill.
+- The eight suggestions cover concurrency, performance, memory, JVM execution, testing,
+  DDD, Spring and design patterns. `--with-suggests` no longer brings in architecture
+  governance, database performance, distributed systems, JVM platform, engineering
+  workflow or enterprise application architecture through this skill. Existing companions
+  stay installed. Preview the selected graph before opting in.
 
 ## Existing installations
 
@@ -27,12 +46,23 @@ in the current index. An update cannot rename installations or rewrite old pins.
 If a project must reproduce an old lockfile, keep it on its matching registry
 revision until the project can migrate.
 
-The security guide retains local secret handling and verification. For log pipeline
-work, the manifest suggests `java-performance`, which includes the
-[structured logging guide](../skills/java-performance/references/structured-logging/guide.md).
-The unified manifest combines topic suggestions, so `--with-suggests` can select
-many additional packages. Preview it before opting in. Concurrency, performance,
-testing, DDD and Spring retain separate packages.
+## Maintainer checks
+
+From the repository root, run the migration test after the workspace build. It checks
+both projected agent layouts, direct Markdown routes and reachable probe inputs.
+Use a JDK 25 toolchain for the separate executable checks. The typed-ID probe also
+requires a POSIX shell such as Git Bash on Windows.
+
+```sh
+node --test --test-name-pattern="^each java-language migration" scripts/java-language.test.mjs
+node scripts/check-java-language-examples.mjs
+sh skills/java-language/scripts/primitive-obsession/verify.sh
+```
+
+The Java check extracts the shipped code blocks, compiles them with preview disabled
+for their declared releases and runs them with assertions enabled. It also runs the
+object, temporal and filter probes. A newer runtime executing older bytecode does
+not verify that older runtime. The synthetic password check has separate prerequisites.
 
 ## Topic map
 

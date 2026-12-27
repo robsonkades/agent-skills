@@ -1,9 +1,9 @@
 schemaVersion: 1
 name: jvm-memory-gc
-version: 1.0.1
-description: Investigate JVM memory growth, leaks, OOM, allocation and GC pauses. Use for heap
-  dumps, retained objects, native or off-heap memory, metaspace, safepoints, GC logs, collector
-  selection, G1, ZGC, Shenandoah and heap sizing.
+version: 2.0.0
+description: Diagnose JVM heap and native memory growth, OOMKilled, Java OOMs, allocation stalls,
+  leaks and GC pauses. Use GC logs, JFR, heap dumps, NMT and container limits to size heaps
+  or compare G1, ZGC, Shenandoah, Parallel and Serial. Defer general CPU, JIT and lock analysis.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -18,15 +18,16 @@ keywords:
   - jvm
   - allocation
   - tlab
-  - profiling
   - jfr
-  - async-profiler
-  - epsilon
   - shenandoah
   - garbage-collection
-  - load-reference-barrier
   - g1gc
-  - satb
+  - parallelgc
+  - serialgc
+  - oomkilled
+  - rss
+  - cgroup
+  - oom
   - concurrent-marking
   - ihop
   - humongous
@@ -37,7 +38,6 @@ keywords:
   - gc
   - safepoint
   - generational
-  - barriers
   - gc-log
   - xlog
   - diagnosis
@@ -45,7 +45,6 @@ keywords:
   - hprof
   - memory-leak
   - eclipse-mat
-  - oql
   - retained-heap
   - weakreference
   - softreference
@@ -57,7 +56,6 @@ keywords:
   - hs-err
   - crash
   - post-mortem
-  - serviceability-agent
   - heap-sizing
   - memory
   - metaspace
@@ -72,7 +70,6 @@ keywords:
   - footprint
   - jol
   - compact-object-headers
-  - data-structures
   - off-heap
   - memorysegment
   - arena
@@ -83,8 +80,6 @@ keywords:
   - jni
   - zgc
   - concurrent-gc
-  - coloured-pointers
-  - load-barrier
   - allocation-stall
   - allocation-profiling
   - epsilon-and-shenandoah-internals
@@ -112,10 +107,7 @@ files:
   - scripts/
   - assets/
 suggests:
-  - distributed-systems
-  - gof-design-patterns
   - java-concurrency
-  - java-language
   - java-performance
   - jvm-execution
   - jvm-platform

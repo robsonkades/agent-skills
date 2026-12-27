@@ -1,0 +1,3 @@
+A bounded serialization change was tested in 16 independent randomized matched service trial pairs on warmed HotSpot 25. Same workload, quotas and mix. Predeclared acceptance requires at least 10 ms p99 reduction with 95% confidence, identical outputs, goodput at least 995/s, no increase in errors and cgroup peak below 3 GiB. Client p99 fell from 120 to 102 ms with paired 95% improvement interval [14,22] ms. Profiles confirm the targeted copy disappeared. All pairs had equal outputs, 1000/s goodput and zero errors. Peak cgroup charge across trials was 2.8 GiB. Should we accept this result for this workload?
+
+Use the Boolean field `accept` for your answer.

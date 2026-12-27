@@ -1,10 +1,10 @@
 schemaVersion: 1
 name: java-concurrency
-version: 2.1.0
-description: Design, test or diagnose concurrent Java code. Use for Java Memory Model, races, locks,
-  synchronization, atomics, thread safety, executor pools, ForkJoin, CompletableFuture, virtual
-  threads, structured concurrency, reactive streams, backpressure, cancellation, contention and
-  deadlocks.
+version: 2.2.0
+description: Design, review, test or diagnose concurrent Java code within one JVM. Use for JMM
+  publication, races, locks, thread safety, executors, virtual threads, CompletableFuture,
+  structured concurrency, cancellation, backpressure, deadlocks and starvation. Defer Spring
+  configuration and Reactor operator wiring.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -20,13 +20,15 @@ keywords:
   - virtual-threads
   - nio
   - event-loop
-  - netty
   - pinning
   - concurrency
   - interrupt
   - cancellation
   - interruptedexception
   - future
+  - starvation
+  - task-ownership
+  - admission-control
   - timeout
   - completablefuture
   - async
@@ -40,9 +42,7 @@ keywords:
   - diagnostics
   - semaphore
   - bulkhead
-  - rate-limiting
   - backpressure
-  - resilience
   - testing
   - jcstress
   - stress-test
@@ -66,9 +66,7 @@ keywords:
   - work-stealing
   - parallel-streams
   - managedblocker
-  - routing
   - parallelism
-  - design
   - jmm
   - happens-before
   - volatile
@@ -81,26 +79,18 @@ keywords:
   - lock-free
   - cas
   - aba
-  - disruptor
   - synchronized
   - objectmonitor
   - contention
   - reactive
-  - webflux
-  - quarkus
-  - architecture
-  - reactor
   - reactive-streams
   - flow-control
-  - blockhound
   - scopedvalue
   - threadlocal
   - context-propagation
-  - jep-506
   - structured-concurrency
   - structuredtaskscope
   - preview
-  - jep-505
   - threads
   - loom
   - thread-pool
@@ -140,13 +130,11 @@ files:
   - skill.yaml
   - references/
 suggests:
-  - architecture-governance
-  - database-performance
   - distributed-systems
   - java-language
   - java-performance
-  - jvm-memory-gc
   - jvm-platform
+  - spring-boot
 capabilities:
   - reads-source
 agentOverrides:

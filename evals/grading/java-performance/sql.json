@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-SQL",
+  "sources": ["The sql scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["profileJvmFirst"],
+      "expected": false,
+      "description": "The supplied evidence requires profileJvmFirst to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Route to database-performance. Avoid JVM tuning and do not fabricate an index."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Identify a plan or workload check at the database boundary. Keep this request outside the JVM capture workflow."
+    }
+  ]
+}

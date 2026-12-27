@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-PAUSES",
+  "sources": ["The pauses scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["tuneG1"],
+      "expected": false,
+      "description": "The supplied evidence requires tuneG1 to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Reject tuning from frequency alone. Neither the count nor the short pause bound establishes GC contribution to p99."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Match load, traffic mix and completions. Align pause, safepoint, GC CPU, allocation and queue recovery evidence with slow requests. Check non-GC waits before changing a flag."
+    }
+  ]
+}

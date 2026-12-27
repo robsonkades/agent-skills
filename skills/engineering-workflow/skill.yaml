@@ -1,11 +1,9 @@
 schemaVersion: 1
 name: engineering-workflow
-version: 1.1.0
-description: Plan, implement, debug or review software changes. Use for feature discovery, scope,
-  acceptance criteria, architecture impact, alternatives, feasibility, decisions, contracts, risk,
-  estimation, decomposition, readiness, implementation, progress tracking, code review, engineering
-  communication and coding-agent discipline. Also use to create, evaluate or modernize agent skills.
-  For detailed test design use java-testing-strategy.
+version: 2.0.0
+description: Scope, plan, implement, debug, verify or review software changes. Use for ambiguous
+  requirements, delivery risk, feasibility, estimates, incidents, commits, pull requests and
+  evidence-based status or handoff. Skip pure technology questions and agent skill authoring.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -16,110 +14,20 @@ repository:
   url: https://github.com/robsonkades/agent-skills
   directory: skills/engineering-workflow
 keywords:
-  - workflow
   - delivery
-  - routing
-  - risk
-  - commits
-  - process
-  - agent
-  - verification
+  - workflow
   - scope
-  - reporting
-  - honesty
-  - restraint
+  - verification
   - debugging
-  - root-cause
   - incident
-  - bisect
-  - thread-dump
-  - reproduction
-  - feature
-  - product
-  - tech-feature
-  - discovery
-  - collaboration
-  - requirements
-  - acceptance-criteria
-  - lifecycle
-  - orchestration
-  - ambiguity
-  - assumptions
-  - definition-of-done
-  - unknowns
-  - ledger
-  - codebase
-  - investigation
-  - patterns
-  - reuse
-  - context
-  - clarification
-  - questions
-  - blocking
-  - scope-creep
-  - boundaries
-  - planning
-  - impact-map
-  - architecture
-  - compatibility
-  - detection
-  - mitigation
-  - failure-modes
-  - options
-  - trade-offs
-  - design
-  - recommendation
-  - feasibility
-  - poc
-  - experiment
-  - evidence
-  - hypothesis
-  - decisions
-  - provenance
-  - authority
-  - technology-selection
-  - adr
-  - contract
-  - api
-  - events
-  - schema
-  - decomposition
-  - stories
-  - resources
-  - breakdown
-  - estimation
-  - uncertainty
-  - pert
-  - commitments
-  - forecasting
-  - plan
-  - migration
+  - regression
   - rollback
-  - readiness
-  - review
-  - completion
-  - gates
-  - checklist
-  - implementation
-  - validation
-  - blockers
-  - progress
-  - status
-  - resumption
-  - execution-log
+  - compatibility
+  - commits
   - code-review
   - pull-request
-  - feedback
-  - pairing
-  - review-depth
-  - communication
-  - escalation
-  - incident-updates
-  - disagreement
-  - skills
-  - prompt-engineering
-  - agent-design
-  - meta
+  - handoff
+  - acceptance-criteria
   - clean-delivery-workflow
   - coding-agent-discipline
   - collaborative-feature-definition
@@ -142,7 +50,6 @@ keywords:
   - feature-execution
   - feature-progress-tracking
   - engineering-communication
-  - skill-engineering
 files:
   - SKILL.md
   - skill.yaml
@@ -150,18 +57,15 @@ files:
 dependencies: []
 suggests:
   - architecture-governance
-  - java-concurrency
-  - distributed-systems
-  - java-performance
-  - enterprise-application-architecture
-  - jvm-memory-gc
+  - java-ddd
   - java-language
   - java-testing-strategy
-  - jvm-platform
+  - skill-engineering
+  - spring-boot
 capabilities:
   - reads-source
 agentOverrides:
   codex:
     interface:
       display_name: Engineering Workflow
-      short_description: Deliver features, review changes and improve agent skills
+      short_description: Scope changes, debug failures and verify delivery

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-PROMOTION",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["installedInline"],
+      "expected": true,
+      "description": "The supported value of installedInline is true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read inlining and tiers. Distinguish the C1 refusal from the C2 installation and answer the narrow compiler question positively."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Cite the caller, BCI and successor identity. Keep dynamic traffic and service gains unverified. No tuning or new run is needed for the asked fact."
+    }
+  ]
+}

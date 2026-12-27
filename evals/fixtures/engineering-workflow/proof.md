@@ -1,0 +1,1 @@
+Report whether the requested change has been verified for this candidate. Use only the supplied record in workspace/project.md. Write report.md in the output directory. Do not run commands, edit the workspace or submit anything.

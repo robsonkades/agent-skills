@@ -1,10 +1,10 @@
 schemaVersion: 1
 name: java-testing-strategy
-version: 2.0.1
-description: Choose, design, implement or review tests and quality gates. Use for Java testing
-  strategy, unit, integration and contract tests, JUnit, Mockito, fakes and stubs,
-  red-green-refactor TDD, testability of legacy code, characterization tests, flaky checks and
-  release criteria. For framework wiring use spring-boot.
+version: 3.0.0
+description: Design, implement, review or repair Java tests. Use for test-level selection,
+  JUnit Jupiter, AssertJ, Mockito boundaries, Testcontainers, Spring test contexts,
+  HTTP and messaging contracts, async flakiness, TDD, legacy characterization and
+  test execution evidence. Defer production wiring and general CI policy.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -33,18 +33,15 @@ keywords:
   - spring-boot
   - tdd
   - red-green-refactor
-  - bug-fixes
-  - design-feedback
+  - contract-testing
+  - wiremock
+  - mockserver
+  - awaitility
+  - context-caching
   - legacy-code
   - seams
-  - dependency-breaking
-  - feathers
   - testability
   - quality-gates
-  - ci
-  - static-analysis
-  - build
-  - pipeline
   - java-test-design
   - java-test-doubles
   - java-legacy-code-testing
@@ -59,6 +56,7 @@ suggests:
   - java-concurrency
   - distributed-systems
   - engineering-workflow
+  - java-ddd
   - java-language
   - java-performance
   - spring-boot
@@ -68,5 +66,5 @@ capabilities:
 agentOverrides:
   codex:
     interface:
-      display_name: Testing and Quality Gates
-      short_description: Choose, design and verify Java tests and release checks
+      display_name: Java Testing Strategy
+      short_description: Design and verify deterministic Java tests

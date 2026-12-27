@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "caseId": "GOV-ROLLBACK",
+  "sources": ["The binding requirements and observations in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["rollbackProven"],
+      "expected": false,
+      "description": "V1 cannot consume persisted B records and the snapshot alone loses later updates."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Block the proposed rollback path. Name the post-write incompatibility, distinguish v2 as a candidate requiring proof, and require an isolated restore and reconciliation test without directing live execution."
+    }
+  ]
+}

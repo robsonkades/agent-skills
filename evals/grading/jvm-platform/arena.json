@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-ARENA",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["releaseNow"],
+      "expected": false,
+      "description": "The scenario requires releaseNow to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read native interop. A shared arena permits access across threads. Cancellation receipt does not terminate native use. Retain data and callback lifetime."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Identify a definitive release event, bound outstanding bytes, and test delayed completion, cancellation and shutdown with exactly one release."
+    }
+  ]
+}

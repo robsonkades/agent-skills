@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-AOT",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["runtimeJitObserved"],
+      "expected": true,
+      "description": "The supported value of runtimeJitObserved is true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read AOT and tiers. Confirm the installation despite cache use. Distinguish JDK 25 training profiles from application machine code."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "The record cannot establish profile consumption at that site or startup improvement. Specify matched fresh launches for a benefit claim."
+    }
+  ]
+}

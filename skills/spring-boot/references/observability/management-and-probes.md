@@ -1,19 +1,8 @@
-# Management surface and health groups
+# Verify management reachability and health
 
-Read for Actuator configuration and verification. The following partial properties target
-Boot 4.1.1 and demonstrate a small management surface; adapt endpoint choice and security
-to the actual consumer. They do not install an exporter or implement authorization:
-
-```properties
-management.endpoints.access.default=none
-management.endpoint.health.access=read-only
-management.endpoint.metrics.access=read-only
-management.endpoints.web.exposure.include=health,metrics
-management.endpoint.health.show-details=never
-management.endpoint.health.probes.enabled=true
-management.endpoint.health.group.liveness.include=livenessState
-management.endpoint.health.group.readiness.include=readinessState
-```
+Map endpoint availability, access level, HTTP and JMX exposure, base path, port, network
+route and authentication separately. Reject wildcard exposure as a diagnostic shortcut.
+Test the winning chain on both the serving and management ports.
 
 `metrics` is a diagnostic endpoint, not a Prometheus scrape endpoint. If the chosen
 consumer needs Prometheus, the registry dependency and `prometheus` endpoint are separate
@@ -22,16 +11,6 @@ credentials. Inspect the backend's actual naming and histogram representation ra
 than assuming `/actuator/metrics` is its exported format.
 [Boot metrics](https://docs.spring.io/spring-boot/reference/actuator/metrics.html)
 describes the registry and endpoint integrations.
-
-Availability/access, exposure and authentication answer different questions. Inventory
-JMX as well as HTTP, the effective base/context paths, management address/port, proxy
-routes and all security chains. A user `SecurityFilterChain` can make default security
-back off. Define explicit matching and a fallback policy. Permit only the intended
-probe paths anonymously when required, protect operational metrics according to the
-scraper's identity, and verify wrong-role as well as anonymous requests. Do not disable
-CSRF globally to make a diagnostic client work. Exercise the application's existing access
-policy; adding an in-memory user store or a second security chain only for a telemetry
-example does not validate the policy used in production.
 
 Health group inclusion is independent of aggregate health. An optional dependency can
 make aggregate health DOWN while liveness/readiness remain UP by deliberate policy.
@@ -74,9 +53,7 @@ Use the project's existing Boot integration test for a changed management contra
 | Availability state | Publish `REFUSING_TRAFFIC` and `BROKEN` in a test and verify the intended probe responds HTTP 503; restore shared test state afterward. |
 
 Adapt statuses to the application's authentication scheme and explicit health mappings.
-For example, a form-login redirect is not a universal 401 contract. These are target-project
-verification cases, not claims that the bundled propagation probe tests authorization.
 
-Use the target-version [Spring Security reference](https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html)
-for matcher/authorization contracts and the Boot endpoint documentation for its management
-integration. Domain authorization design remains with the security specialist.
+Keep shared dependencies out of liveness. Include a dependency in readiness only when
+the serving policy needs it and the fleet can tolerate the result. Verify context startup,
+loss, recovery and drain at the endpoint actually polled. Restore test state afterward.

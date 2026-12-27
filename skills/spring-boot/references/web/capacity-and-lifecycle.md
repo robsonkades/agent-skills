@@ -1,10 +1,4 @@
-# Capacity and lifecycle
-
-Read for latency/throughput, Tomcat, virtual threads, timeout, compression, quota, admission or
-pool questions. A configuration value is a hypothesis about a workload and resource budget.
-Do not copy a YAML block and call it tuning.
-
-## Establish the bottleneck
+# Bound work at the resource that saturates
 
 Record arrival rate and burst shape, in-flight requests, latency distribution, errors,
 CPU including container quota, allocation/GC, blocking durations and downstream saturation.
@@ -26,49 +20,15 @@ release it when the protected work actually ends, and decide rejection behavior.
 of cheap waiting threads still retain request objects, deadlines and downstream demand.
 Virtual threads do not increase CPU cores, connection capacity or lock throughput.
 
-## Quotas, rate and concurrency solve different problems
+## If exposure or quotas change
 
-Investigate limits when public/partner exposure, abuse, per-call cost, fairness or an agreed
-consumer quota justifies them. Inspect gateway policies, routing and enforcement evidence
-first, including internal paths that bypass the gateway. Reuse an adequate existing policy;
-do not create an application limiter or Redis dependency for a routine controller change.
-When the quota is undocumented, ask its owner about the contractual unit and scope, with a
-recommendation to enforce it at the existing trusted entry point when that meets the need.
-Continue independent endpoint work without inventing numerical limits or a fail-open policy.
-
-| Need established by evidence                             | Control to assess                                                       | What it does not establish                                                  |
-| -------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Limit arrivals/cost per caller over time                 | Rate/quota policy, often at the gateway                                 | A safe number of simultaneous slow downstream operations                    |
-| Protect finite connections/CPU or isolate expensive work | Bounded in-flight work and bounded permit wait at the resource boundary | A contractual per-tenant rate or daily usage allowance                      |
-| A demand-aware stream risks unbounded producer buffering | Backpressure through the supporting pipeline, with bounded buffers      | Automatic protection for ordinary Servlet handlers or a blocking dependency |
-
-A quota decision includes trusted identity/key (tenant, client, operation or weighted work),
-time window/refill, allowed burst, replica sharing, response/retry policy and owner. IP may
-group unrelated callers or change behind proxies; an unverified tenant header is not a trusted
-key. Decide whether rejected/failed attempts consume budget. Independent in-memory counters
-on each replica cannot promise a single shared quota unless that aggregate policy is explicit.
-If shared state is justified, account for atomic updates, key lifecycle/cardinality, provider
-latency and outage behavior; adding a distributed store does not choose these policies.
-
-For caller-rate rejection, document 429 and any meaningful Retry-After value at the enforcing
-boundary. Global overload may instead use the established 503 policy; do not classify every
-permit timeout as a caller quota violation. State which layer owns headers/body and whether
-gateway errors differ from MVC Problem Details. Reusing a gateway does not make its operation
-someone else's undocumented problem: retain its policy reference and relevant verification.
-
-When implemented or changed, exercise the limit and burst boundary, independent callers and
-tenants, concurrent requests across replicas, reset/refill and the chosen provider-failure
-behavior. Confirm rejected work produces no business side effects and no unbounded waiting.
-Use controlled time where supported instead of sleep-based timing guesses. For concurrency
-controls, verify permit ownership through success, failure, timeout and cancellation; observe
-saturation/recovery without tenant IDs or unbounded caller values as metric labels.
+Identify the consumer, trusted quota key, replica topology, burst, time window, enforcement
+point and outage policy. Confirm gateway coverage including bypass paths before adding a
+second limiter. Bound state cardinality. Distinguish caller-rate rejection from shared
+saturation. Verify allowed traffic, the first rejected operation, absence of effects,
+recovery, independent tenants and cross-replica behavior when promised.
 
 ## Choose the MVC execution boundary
-
-Preserve a working synchronous handler when its resource use meets the contract. Moving a
-blocking call into an async wrapper changes thread ownership; it does not make that call
-nonblocking or establish more downstream capacity. Preserve Customer's `WebAsyncTask` when
-reproducing its source; this example does not require an async wrapper on every new endpoint.
 
 | Where the result comes from                                                 | Appropriate MVC mechanism                                                   | Ownership to verify                                                                             |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -103,10 +63,6 @@ transaction and rollback with the persistence owner.
   pool wait timeout is not a query timeout or request deadline.
 - Compression trades bytes for CPU; test representative payload sizes and compressibility.
   HTTP/2 requires checking the full client/proxy/server path, not just setting a property.
-
-Do not adopt `maximum-pool-size: 20`, `minimum-idle: 0` or acquisition `250ms` as defaults
-for all deployments. Hikari's minimum accepted acquisition timeout does not define an SLO.
-Derive limits from load, service budgets and downstream capacity, with a measured baseline.
 
 ## Time budget and terminal paths
 
@@ -148,14 +104,9 @@ and environment before/after. Observe p95/p99, completions, errors, queueing and
 do not claim scalability from a faster single request. Keep a working setup if no evidence
 supports a bottleneck or contract violation.
 
-Sources: [Boot property contracts](https://docs.spring.io/spring-boot/appendix/application-properties/index.html),
-[Boot 4.1.1 task execution](https://github.com/spring-projects/spring-boot/blob/v4.1.1/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/features/task-execution-and-scheduling.adoc),
-[MVC async processing, Framework 7.0.9](https://github.com/spring-projects/spring-framework/blob/v7.0.9/framework-docs/modules/ROOT/pages/web/webmvc/mvc-ann-async.adoc),
-[DeferredResult lifecycle, Framework 7.0.9](https://docs.spring.io/spring-framework/docs/7.0.9/javadoc-api/org/springframework/web/context/request/async/DeferredResult.html),
-[thread-bound transactions, Framework 7.0.9](https://docs.spring.io/spring-framework/docs/7.0.9/javadoc-api/org/springframework/transaction/annotation/Transactional.html),
-[Future cancellation, Java 25](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html),
-[Tomcat HTTP connector](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html),
-[429 semantics, RFC 6585](https://www.rfc-editor.org/rfc/rfc6585.html#section-4),
-[Retry-After and 503 semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html),
-[JEP 444](https://openjdk.org/jeps/444),
-[Hikari configuration](https://github.com/brettwooldridge/HikariCP#configuration-knobs-baby).
+For uploads bound file, request, part count, headers and temporary storage. Check cleanup
+on disconnect. For streaming, verify backpressure or bounded buffering, slow readers and
+failure after headers. Never convert a committed response into a second error body.
+
+Check [Boot task execution](https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html)
+and [MVC async processing](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html).

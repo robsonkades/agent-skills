@@ -1,11 +1,11 @@
 schemaVersion: 1
 name: gof-design-patterns
-version: 1.0.3
-description: Choose, implement, compare, simplify or review Gang of Four (GoF) design patterns. Use
-  for the 23 creational, structural and behavioral patterns, lookalikes, antipatterns and modern
-  Java alternatives, including Factory Method, Builder, Adapter, Decorator, Proxy, Strategy, State,
-  Observer, Command and Visitor. For application layering and persistence use
-  enterprise-application-architecture.
+version: 2.0.0
+description: >-
+  Decide whether to introduce, keep, simplify or remove a Gang of Four (GoF) pattern in Java.
+  Use for object construction, wrappers, dispatch, listeners, state transitions and reviews
+  of unnecessary abstraction. Challenge named patterns against the caller and simpler Java.
+  Defer domain modeling, service architecture and Spring wiring to their owners.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -133,17 +133,13 @@ files:
   - assets/
 dependencies: []
 suggests:
-  - jvm-platform
-  - jvm-memory-gc
-  - architecture-governance
+  - java-ddd
+  - enterprise-application-architecture
+  - spring-boot
+  - java-language
   - distributed-systems
   - java-concurrency
-  - database-performance
   - java-performance
-  - enterprise-application-architecture
-  - java-language
-  - java-testing-strategy
-  - jvm-execution
 capabilities:
   - reads-source
   - runs-scripts
@@ -151,4 +147,4 @@ agentOverrides:
   codex:
     interface:
       display_name: GoF Design Patterns
-      short_description: Choose, compare and verify the 23 Gang of Four patterns
+      short_description: Decide when Java needs a pattern or simpler code

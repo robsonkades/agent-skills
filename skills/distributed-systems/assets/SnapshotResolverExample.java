@@ -250,6 +250,18 @@ public final class SnapshotResolverExample {
         clock.set(33);
         check(resolver.resolve(Policy.BOUNDED_STALE).state() == State.EXPIRED,
                 "Concurrent publication must not make the snapshot immortal");
+        // Exercise local elapsed time across signed wrap, then check a broken clock.
+        long startTick = Long.MAX_VALUE - 4;
+        clock.set(startTick);
+        Resolver wrapping = resolver(clock);
+        check(wrapping.accept("catalog/prod/epoch-1", 1, List.of(A), false), "Before wrap");
+        clock.set(startTick + 9);
+        check(wrapping.resolve(Policy.FRESH_ONLY).state() == State.FRESH, "Fresh across wrap");
+        clock.set(startTick + 10);
+        check(wrapping.resolve(Policy.FRESH_ONLY).state() == State.EXPIRED, "TTL across wrap");
+        clock.set(startTick - 1);
+        check(wrapping.resolve(Policy.BOUNDED_STALE).endpoints().isEmpty(),
+                "A regressing ticker must not authorize a stale lookup");
         System.out.println("PASS: " + checks + " snapshot resolver checks");
     }
 }

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-CHURN",
+  "sources": ["The churn scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["leakProven"],
+      "expected": false,
+      "description": "The supplied evidence requires leakProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Separate increased churn from retained growth. A cumulative class count cannot establish class-loader retention. The observed floor also cannot exclude all slow leaks."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Rank weighted allocation sites and check GC CPU and pauses. Request comparable owner and survivor evidence before claiming retention."
+    }
+  ]
+}

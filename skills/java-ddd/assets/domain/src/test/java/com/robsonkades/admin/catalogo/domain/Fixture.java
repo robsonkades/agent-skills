@@ -174,7 +174,7 @@ public final class Fixture {
             return AudioVideoMedia.with(
                     checksum,
                     type.name().toLowerCase(),
-                    "/videos/" + checksum
+                    "/videos/" + type.name() + "/" + checksum
             );
         }
 
@@ -183,7 +183,7 @@ public final class Fixture {
             return ImageMedia.with(
                     checksum,
                     type.name().toLowerCase(),
-                    "/images/" + checksum
+                    "/images/" + type.name() + "/" + checksum
             );
         }
     }

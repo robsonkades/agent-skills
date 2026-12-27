@@ -99,7 +99,7 @@ jobs:
           test -f "$CLAUDE_CONFIG_DIR/skills/java-performance/SKILL.md"
           test -f "$CODEX_HOME/skills/java-performance/agents/openai.yaml"
           test -f "$CLAUDE_CONFIG_DIR/skills/jvm-memory-gc/SKILL.md"
-          test -f "$CLAUDE_CONFIG_DIR/skills/jvm-memory-gc/references/jvm-gc-tuning/guide.md"
+          test -f "$CLAUDE_CONFIG_DIR/skills/jvm-memory-gc/references/collector-selection.md"
 
           cli uninstall java-performance --agent all --global
           test ! -d "$CLAUDE_CONFIG_DIR/skills/java-performance"

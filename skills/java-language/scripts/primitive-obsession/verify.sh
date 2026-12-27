@@ -1,14 +1,15 @@
 #!/bin/sh
-# Proves the confusion test in the Primitive Obsession budget: the untyped model executes
-# the transposition, the typed model refuses to compile it.
+# Compare the same amount and accounts with string IDs and checked ID types.
 # Requires a POSIX shell (Git Bash or WSL on Windows) and a JDK 21+ on PATH.
 set -eu
 cd "$(dirname "$0")"
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
+javac -version
+javac --release 21 -proc:none -Xlint:all -Werror -cp "$out" -d "$out" Before.java After.java
+
 run_example() {
-    javac --release 21 -proc:none -Xlint:all -cp "$out" -d "$out" "$1.java"
     java -cp "$out" "$1" >"$out/$1.log"
     cat "$out/$1.log"
     # A Windows JVM may print CRLF even when invoked from a POSIX shell.
@@ -19,7 +20,7 @@ run_example() {
 }
 
 echo "--- Before.java: compiles, runs, transposes silently"
-run_example Before "moved 5000 from CUST-7 to ACCT-92"
+run_example Before "moved 50.00 GBP from CUST-7 to ACCT-92"
 
 echo
 echo "--- After.java: compiles, runs, rejects the currency mismatch"
@@ -49,7 +50,7 @@ if ! awk '
         print "OK: " expected
     }
 ' "$out/err"; then
-    echo "FAIL: expected only the CustomerId to AccountId mismatch at transfer"
+    echo "FAIL: expected only the CustomerId to AccountId mismatch at transfer. Inspect the javac diagnostic below."
     cat "$out/err"
     exit 1
 fi

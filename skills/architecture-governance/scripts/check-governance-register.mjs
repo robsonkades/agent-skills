@@ -11,6 +11,7 @@
 
 import { isUtf8 } from 'node:buffer';
 import fs from 'node:fs';
+import { parseUniqueJson } from './parse-unique-json.mjs';
 
 const MODES = ['T', 'C', 'M', 'none'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -135,10 +136,10 @@ function main(args) {
   if (!isUtf8(bytes)) return inputError(`cannot read register ${path}: invalid UTF-8`);
   let register;
   try {
-    register = JSON.parse(bytes.toString('utf8'));
+    register = parseUniqueJson(bytes.toString('utf8'));
   } catch {
     // Parser messages can include file contents in CI logs.
-    return inputError(`cannot read register ${path}: invalid JSON`);
+    return inputError(`cannot read register ${path}: invalid JSON or duplicate key`);
   }
   if (!object(register) || !Array.isArray(register.entries)) {
     return inputError(`register ${path} has no "entries" array`);
@@ -149,7 +150,14 @@ function main(args) {
   const fail = (name, msg) => failures.push(`${name}: ${msg}`);
   if (!entries.length)
     fail('register', 'no entries — no control or uncovered-risk metadata to assess');
-  for (const [i, entry] of entries.entries()) checkEntry(entry, i, today, fail);
+  const ids = new Set();
+  for (const [i, entry] of entries.entries()) {
+    checkEntry(entry, i, today, fail);
+    if (!object(entry) || entry.id === undefined) continue;
+    if (!text(entry.id)) fail(`entry #${i + 1}`, 'invalid control ID');
+    else if (ids.has(entry.id)) fail(`entry #${i + 1}`, 'duplicate control ID');
+    else ids.add(entry.id);
+  }
   if (reviewed !== undefined) {
     if (!validDate(reviewed) || reviewed > today) {
       fail('register', 'reviewed must be a real date no later than today');

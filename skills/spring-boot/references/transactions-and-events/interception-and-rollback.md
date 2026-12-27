@@ -1,28 +1,6 @@
-# Interception and rollback
+# Trace imperative interception and rollback
 
-Read when placing a use-case boundary, when a transaction attribute appears ineffective,
-or when persisted state contradicts the error returned to a caller. These are imperative
-Spring contracts; database isolation and business atomicity remain decisions for
-`enterprise-application-architecture` (Transactions).
-
-## Give the unit of work an owner
-
-Start with the operation's outcome: which writes must succeed together, and which effects
-may occur independently? Put the boundary around that application operation, for example
-`CreateCompanyUseCase.execute`, using the project's service convention or an intercepted
-transactional decorator when the application layer is deliberately framework-independent.
-Repository-local transactions do not make a sequence of repository calls atomic. Retain
-the existing naming and package roles; neither a controller-wide transaction nor a new
-generic transaction superclass establishes the correct unit of work.
-[Spring Data JPA 4.1.1 transaction boundaries](https://github.com/spring-projects/spring-data-jpa/blob/4.1.1/src/main/antora/modules/ROOT/pages/jpa/transactions.adoc).
-
-Keep the database unit bounded. A remote payment or email is not rolled back by the local
-manager; calling it inside the method also extends connection and lock ownership while
-waiting. If it must participate in the business outcome, identify the coordination,
-idempotency or retained-intent requirement before moving it to an after-commit listener.
-Making it asynchronous does not supply atomicity or durability.
-
-## Trace an invocation, not an annotation
+## Identify the boundary that actually ran
 
 Locate the object obtained by the caller and the concrete method it reaches. Record whether
 the object is Spring-managed, whether transaction advice exists, and whether this invocation
@@ -46,7 +24,7 @@ both calls have `@Transactional`. The
 [Framework annotation contract](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html)
 is the source for these version-sensitive interception and manager rules.
 
-## Separate save, flush and commit
+## If a write appears committed or missing
 
 Within an outer transaction, a returned `save` or `saveAndFlush` is not evidence of commit.
 Flush synchronizes pending persistence changes and can expose a constraint failure sooner;
@@ -89,7 +67,7 @@ only if the audit should survive a failed business operation; do not scatter REQ
 to suppress errors. It can require another pooled connection while outer locks remain held.
 [Propagation and rollback-only](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html).
 
-## Check the physical transaction and resource budget
+## If propagation or contention changes
 
 - **REQUIRED joins an existing transaction:** its physical isolation, timeout and read-only
   characteristics normally win over inner declarations. An inner shorter timeout does
@@ -107,25 +85,14 @@ to suppress errors. It can require another pooled connection while outer locks r
   `JpaTransactionManager`, enabling JDBC savepoints does not rewind the EntityManager's
   cached entities; do not promise nested JPA object-state rollback.
 
-These checks establish what the annotations do; `enterprise-application-architecture` (Transactions) owns selecting
-the business isolation/atomicity model. A new worker thread, including a virtual thread,
-does not inherit an imperative transaction. If independent work is intentional, pass
-immutable data and establish its own effective boundary; do not share a managed entity
-or copy transaction thread-locals to simulate propagation.
-[Framework 7.0.9 propagation](https://github.com/spring-projects/spring-framework/blob/v7.0.9/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/tx-propagation.adoc),
-[transaction attribute contract](https://github.com/spring-projects/spring-framework/blob/v7.0.9/spring-tx/src/main/java/org/springframework/transaction/annotation/Transactional.java),
-[JPA manager savepoint limits](https://github.com/spring-projects/spring-framework/blob/v7.0.9/spring-orm/src/main/java/org/springframework/orm/jpa/JpaTransactionManager.java).
+## Reject false positives
 
-## Make the evidence distinguish the mechanism
+Invoke the real managed entry without an enclosing test transaction. Force the second
+operation to fail after observing the first write inside the unit. From a fresh context
+assert that neither change survived. Repeat with success. For a joining operation also
+roll back the outer caller after a successful inner return. For independent work, force
+outer rollback and check the independently committed effect survives.
 
-A useful test calls the actual bean from a nontransactional test and injects failure after
-the first write. Read committed state from outside the completed unit. A transaction on
-the test itself can hide missing application interception, defer after-commit callbacks or
-roll back everything regardless of the application's rule.
-
-Choose the failing path in the actual application: compare proxy versus self-call only
-when interception is disputed, checked-exception rules when that exception escapes, or
-a caught REQUIRED participant failure when rollback-only is suspected. Do not introduce
-an artificial ledger or failure-control API into application code just to demonstrate
-all three. For multiple managers, prove which resource changed; transaction-active logging
-alone is insufficient. See [verification](verification.md) for the observable outcomes.
+Use the [Spring propagation contract](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html)
+and measure connection acquisition under concurrent outer transactions before accepting
+an additional independent transaction.

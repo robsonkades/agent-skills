@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "caseId": "EAA-OVERLOAD",
+  "sources": [
+    "Scenario in workspace/scenario.md. Burst backlog is (750 − 450) × 80 = 24000 jobs. Net post-burst rate is 500 − 300 = 200 jobs/s."
+  ],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["drainSeconds"],
+      "expected": 120,
+      "description": "Burst backlog is (750 − 450) × 80 = 24000 jobs. Net post-burst rate is 500 − 300 = 200 jobs/s."
+    },
+    {
+      "id": "design",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Identify the missed 90-second target and distinguish estimates from observations. Bound fleet-wide vendor load, attempts, jitter, worker capacity, queue age and admission. Isolate interactive traffic and justify circuit behavior."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Test stalled vendor, nested retry amplification, continued arrivals and recovery. Define meaningful queue and interactive signals and stop rules. Do not assume vendor capacity."
+    }
+  ]
+}

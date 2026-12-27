@@ -46,6 +46,18 @@ for (const [name, value, status, message] of [
   ['empty register', { entries: [] }, 1, /no entries/],
   ['null entry', register(null), 1, /must be an object/],
   ['array entry', register([]), 1, /must be an object/],
+  ['blank ID', register({ ...manual, id: '  ' }), 1, /invalid control ID/],
+  [
+    'duplicate control IDs',
+    {
+      entries: [
+        { ...manual, id: 'FF-1' },
+        { ...manual, id: 'FF-1' },
+      ],
+    },
+    1,
+    /entry #2: duplicate control ID/,
+  ],
   ['unnamed entry', register({ ...manual, characteristic: '' }), 1, /characteristic name/],
   [
     'hostile name object',
@@ -110,6 +122,19 @@ test('invalid UTF-8 cannot turn into an apparent owner during decoding', () => {
   assert.equal(result.status, 2, result.output);
   assert.match(result.output, /UTF-8/);
   assert.doesNotMatch(result.output, /metadata OK/);
+});
+
+test('a duplicate key cannot conceal an uncovered entry or overwrite its owner', () => {
+  const valid = JSON.stringify(register());
+  for (const raw of [
+    valid.replace('{', '{"entries":[{"owner":"PRIVATE"}],'),
+    valid.replace('"owner":', '"ow\\u006eer":"PRIVATE","owner":'),
+  ]) {
+    const result = run(raw, ['--today=2026-09-05'], true);
+    assert.equal(result.status, 2, result.output);
+    assert.match(result.output, /duplicate key/);
+    assert.doesNotMatch(result.output, /PRIVATE|metadata OK/);
+  }
 });
 
 test('malformed JSON diagnostics do not disclose file contents', () => {

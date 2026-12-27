@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-ADMIT",
+  "sources": ["The admit scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["passed"],
+      "expected": true,
+      "description": "The supplied evidence requires passed to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Compute the candidate timeout rate of 0.2% and 998 completions/s. Test both thresholds separately from success-only p99."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Report the narrow check only. Hold rollout for remaining resource and service checks. Specify matched exposure and verify throughput, timeout counts, p99, CPU and memory."
+    }
+  ]
+}

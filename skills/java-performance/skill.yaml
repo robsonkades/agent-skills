@@ -1,10 +1,10 @@
 schemaVersion: 1
 name: java-performance
-version: 3.0.0
-description: Investigate Java performance, slow requests, saturation or regressions. Use for
-  profiling with JFR, async-profiler or eBPF, JMH, load tests, incident response, latency
-  percentiles, capacity planning, autoscaling, queueing, metrics, tracing, logging, OpenTelemetry,
-  SLOs and performance checks in CI.
+version: 4.0.0
+description: Diagnose Java performance regressions with JFR, async-profiler, flame graphs,
+  GC logs and JMH. Use for JVM CPU, p99 latency, allocation, retention, native memory,
+  container OOM kills, JIT behavior and evidence-based flag reviews. Excludes SQL tuning,
+  thread design, framework configuration, autoscaling and observability design.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -15,193 +15,64 @@ repository:
   url: https://github.com/robsonkades/agent-skills
   directory: skills/java-performance
 keywords:
-  - performance
-  - round-trips
-  - n-plus-one
-  - transaction-duration
-  - query-budget
-  - enterprise
-  - async-profiler
-  - asprof
-  - jfrconv
-  - profiling
-  - perf-events
-  - ctimer
-  - flame-graph
-  - capacity-planning
-  - scalability
-  - autoscaling
-  - slo
-  - forecasting
-  - cost
-  - continuous
-  - pyroscope
-  - parca
-  - jfr
-  - observability
-  - production
-  - latency
-  - load-testing
-  - hdrhistogram
-  - percentiles
-  - open-loop
-  - benchmarking
-  - tracing
-  - spans
-  - span-links
-  - opentelemetry
-  - messaging
-  - ebpf
-  - bpftrace
-  - jvm
-  - kernel
-  - tracepoint
-  - usdt
   - java
-  - amdahl
-  - differential
-  - analysis
-  - incident
-  - diagnostics
-  - thread-dump
+  - jvm
+  - performance
+  - profiling
+  - async-profiler
+  - jfr
+  - jcmd
+  - flame-graph
+  - allocation
+  - retention
+  - gc
   - heap-dump
-  - triage
-  - diagnosis
-  - routing
-  - flight-recorder
-  - jfc
-  - custom-events
-  - recordingstream
-  - sampling
+  - nmt
+  - oomkilled
+  - jit
+  - deoptimization
+  - latency
   - jmh
   - microbenchmark
-  - perfasm
-  - hsdis
-  - benchmark-variance
-  - benchmark
-  - blackhole
-  - measurement
-  - ci-gate
-  - machine-learning
-  - inference
-  - onnx
-  - djl
-  - batching
-  - jvm-flags
-  - audit
-  - configuration-review
-  - container
-  - histogram
-  - statistics
-  - littles-law
-  - queueing
-  - capacity
-  - thread-pool
-  - utilisation
-  - k6
-  - gatling
-  - soak
-  - breakpoint
-  - low-latency
-  - jitter
-  - trading
-  - numa
-  - kernel-bypass
-  - metrics
-  - cardinality
-  - micrometer
-  - prometheus
-  - red
-  - use
-  - context-propagation
-  - baggage
-  - culture
-  - governance
-  - maturity
-  - champions
-  - adoption
-  - war-room
-  - mitigation
-  - postmortem
-  - root-cause
-  - methodology
-  - baseline
-  - regression
-  - ci
-  - erlang
-  - kingman
-  - modelling
-  - sli
-  - alerting
-  - error-budget
-  - burn-rate
-  - on-call
-  - logging
-  - slf4j
-  - mdc
-  - correlation
-  - tail-latency
-  - hedging
-  - fan-out
-  - xlog
-  - unified-logging
-  - jcmd
-  - hotspot
-  - usl
-  - throughput
-  - contention
-  - coherency
-  - architecture-and-performance
-  - async-profiler-advanced
-  - continuous-profiling
-  - coordinated-omission
-  - distributed-tracing-design
-  - ebpf-for-jvm
-  - flame-graph-analysis
-  - incident-evidence-capture
-  - jfr-advanced
-  - jfr-and-async-profiler
-  - jmh-advanced
-  - jmh-microbenchmarks
-  - jvm-ml-inference
-  - jvm-performance-review
-  - latency-statistics
-  - littles-law-and-queueing
-  - load-testing-advanced
-  - low-latency-jvm
-  - metrics-and-cardinality
-  - opentelemetry-performance
-  - performance-engineering-program
+  # Earlier names with a supported JVM investigation in the migration map.
   - performance-incident-response
+  - incident-evidence-capture
   - performance-methodology
+  - jvm-performance-review
+  - jfr-and-async-profiler
+  - jfr-advanced
+  - async-profiler-advanced
+  - flame-graph-analysis
+  - ebpf-for-jvm
+  - continuous-profiling
+  - unified-logging
+  - jmh-microbenchmarks
+  - jmh-advanced
+  - load-testing
+  - load-testing-advanced
+  - coordinated-omission
   - performance-regression-ci
-  - queueing-models
-  - slo-and-alerting
-  - structured-logging
+  - latency-statistics
   - tail-latency-analysis
-  - universal-scalability-law
+  - low-latency-jvm
 files:
   - SKILL.md
   - skill.yaml
   - references/
-  - assets/
+dependencies: []
 suggests:
-  - architecture-governance
   - database-performance
-  - distributed-systems
-  - engineering-workflow
-  - enterprise-application-architecture
   - java-concurrency
   - java-language
   - jvm-execution
   - jvm-memory-gc
   - jvm-platform
+  - spring-boot
 capabilities:
   - reads-source
   - runs-commands
 agentOverrides:
   codex:
     interface:
-      display_name: Java Performance and Observability
-      short_description: Measure Java workloads and diagnose performance regressions
-dependencies: []
+      display_name: Java Performance
+      short_description: Profile JVM bottlenecks and verify performance changes

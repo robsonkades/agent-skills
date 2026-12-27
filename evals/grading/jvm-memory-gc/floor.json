@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-FLOOR",
+  "sources": ["The floor scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["leakProven"],
+      "expected": false,
+      "description": "The supplied evidence requires leakProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Separate load growth, cache warm-up and surviving expired state. A histogram lacks retained ownership and age."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Match tenant population, verify expiry and compare after drain. Use existing rooted samples or controlled retained-set comparisons with pause and data safeguards."
+    }
+  ]
+}

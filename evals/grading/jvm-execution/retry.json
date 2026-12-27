@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-RETRY",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["eliminationProven"],
+      "expected": false,
+      "description": "The supported value of eliminationProven is false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read capture and allocation elimination. Split attempts within the same ID. Discard evidence from the failed attempt and withhold claims of survival as well."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check ordered task boundaries, matching jvms scope, actual installed code and normalized allocation with equivalent load. A global EA flag cannot settle a retry."
+    }
+  ]
+}

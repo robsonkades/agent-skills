@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-PROVIDER",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["includeProvider"],
+      "expected": true,
+      "description": "The scenario requires includeProvider to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read packaging and JPMS. Specify the additional module root and review the scope of service binding. Reject access flags as a missing module fix."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Compare inventories and invoke the service in the produced image. The old image must fail that test."
+    }
+  ]
+}

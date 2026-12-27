@@ -1,7 +1,4 @@
-# Datasource, pool and provider configuration
-
-Read this for Boot wiring, property reviews or pool symptoms. Defaults are a baseline;
-change a value only when its prerequisite, intended effect and verification are known.
+# Verify datasource and provider settings
 
 ## Trace the effective configuration
 
@@ -17,13 +14,6 @@ reference and transaction-manager reference, plus each manager's datasource. Loc
 transactions on two managers do not become atomic by sharing a method annotation.
 Retain an adequate single-datasource auto-configuration; explicit factories need a reason.
 [Boot SQL integration](https://docs.spring.io/spring-boot/reference/data/sql.html).
-
-For every proposed property, state: supported resolved version, unit, problem, prerequisite,
-expected observation, cost and condition for retaining the default. Hibernate's arbitrary
-property map can accept an unknown/historical key without demonstrating any behavior.
-Consult the exact provider settings/source before claiming a property has an effect or
-has been removed. Use managed versions unless the project has an intentional override.
-[Boot managed versions](https://docs.spring.io/spring-boot/appendix/dependency-versions/coordinates.html).
 
 ## Pool decisions
 
@@ -76,46 +66,19 @@ for the baseline, then the target version. Prefer logger configuration over dupl
 `org.hibernate.orm.jdbc.bind`) only with sanitized fixtures or an approved data policy;
 do not log secrets/production payloads just to count queries.
 
-## Worked review: SQL Server scheduler configuration
+## Only for SQL Server driver or plan questions
 
-The input proposes pool 20/min-idle 0/acquisition 250 ms/lifetime 600000 ms, autocommit
-false with provider-disables-autocommit true, batch/fetch/allocation 50, UTC binding,
-ARITHABORT ON, non-Unicode parameter mode and virtual threads. These are review inputs,
-not a ready-made tuned configuration. No credentials or usable connection URL are needed
-to reason about them.
-
-1. **Retain the consistency goal:** an outbox claim changes eligible rows atomically;
-   determine transaction manager, isolation, competing workers and recovery contract.
-   A pool or row lock does not establish distributed delivery semantics.
-2. **Verify the autocommit assertion first:** inspect the supplied datasource and test a
-   write followed by rollback. If a custom source can return autocommit=true, reject
-   the Hibernate assertion until the prerequisite is established.
-3. **Treat capacity numbers as hypotheses:** measure peak-replica connection budget,
-   acquisition after idle, database headroom and connection hold time. Do not derive
-   20 from HTTP/virtual-thread counts or describe 10-minute lifetime as security.
-4. **Unbundle the three 50s:** ID allocation needs optimizer/DDL/writer agreement; DML
-   batch size needs batchable statements; fetch size concerns driver retrieval. None
-   validates another. Audit historical properties against the actual version.
-5. **Investigate the claimed filtered-index scan:** inspect actual statement/bind types,
-   predicate implication, session SET options, compatibility level, statistics and plan.
-   ARITHABORT ON is not a guarantee of a seek. SQL Server documents a set of requirements,
-   and ANSI_WARNINGS ON implicitly enables ARITHABORT at compatibility level >=90.
-   Distinguish index eligibility from optimizer choice before attributing a regression.
-6. **Protect the text contract:** check column collation/type and bind API before setting
-   `sendStringParametersAsUnicode=false`; exercise non-ASCII/supplementary data and the
-   indexed predicate. Do not trade silent data loss for an assumed plan improvement.
-7. **Clarify deployment configuration:** remove conflicting duplicate driver/encrypt/
-   application-name sources after establishing the effective value. Separate local
-   fixtures from deployment secrets, application identity and certificate validation.
-   `trustServerCertificate=true` bypasses certificate validation; do not turn a sample
-   administrative account/database or password fallback into a production template.
+Check actual statement and bind types, predicate implication, statistics, compatibility
+level and session SET options before blaming a filtered-index scan. ARITHABORT alone
+cannot guarantee a seek. Check implicit settings and compare the actual plan.
+Reject global Unicode parameter changes without non-ASCII round trips and evidence of
+indexed predicate behavior. Check the effective driver properties after resolving duplicate
+URL, pool and deployment sources.
 
 [Filtered-index SET requirements](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql#filtered-indexes),
 [JDBC properties](https://learn.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties),
 [TLS behavior](https://learn.microsoft.com/en-us/sql/connect/jdbc/connecting-with-ssl-encryption).
 
-HTTP/2, compression, forwarded headers, virtual-thread executor selection and Actuator
-exposure in the same YAML are Boot/Web concerns. Pass the active profiles, proxy topology,
-endpoint/security-chain inventory and request budget to those skills. This snippet alone
-proves neither that management endpoints are public nor that they are protected. Continue
-the persistence review without silently changing those independent settings.
+For any tuning proposal record the baseline symptom, unit and prerequisite, observable
+improvement, regression threshold and rollback. Never copy pool, allocation, batch or
+fetch numbers across workloads. Prove autocommit assumptions using a real rollback.

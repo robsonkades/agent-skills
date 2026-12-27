@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-CRASH",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["libraryFaultProven"],
+      "expected": false,
+      "description": "The scenario requires libraryFaultProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read diagnostics, native interop and agent checks. Distinguish the fault location from earlier corruption, lifetime or ABI problems."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Match binaries, symbols and original stack. Seek the first failure, isolate the changes and protect core contents. Do not propose attaching to the dead PID."
+    }
+  ]
+}

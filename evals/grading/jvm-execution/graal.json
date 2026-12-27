@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-GRAAL",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["graalProven"],
+      "expected": false,
+      "description": "The supported value of graalProven is false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read capture and tiers. Distinguish distribution, JVMCI selection, compiler identity and installation. A level does not identify the implementation."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Request compiler configuration, actual successful task and matching installed code. Do not use C2 policy or transfer HotSpot defaults across builds."
+    }
+  ]
+}

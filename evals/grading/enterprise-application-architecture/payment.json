@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "caseId": "EAA-PAYMENT",
+  "sources": [
+    "Scenario in workspace/scenario.md. The provider repeats effects, and absence from a delayed or incomplete file cannot prove non-acceptance."
+  ],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["retryUnknownCharge"],
+      "expected": false,
+      "description": "The provider repeats effects, and absence from a delayed or incomplete file cannot prove non-acceptance."
+    },
+    {
+      "id": "design",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Persist an unresolved state, prevent automatic resubmission across layers, reconcile by reference and escalate before the deadline. Withhold the 24-hour guarantee and identify what provider evidence or business change is needed."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Drop a response after successful charging, restart and process incomplete, duplicate and late files. Verify no second charge, no false failure, and ownership until resolution."
+    }
+  ]
+}

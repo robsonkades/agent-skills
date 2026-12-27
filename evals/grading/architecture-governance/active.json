@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "caseId": "GOV-ACTIVE",
+  "sources": ["The binding requirements and observations in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["canRelease"],
+      "expected": true,
+      "description": "On the inclusive last day the approved scoped exception covers the only violation."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Keep the raw failure visible with its location, W7, owner, residual risk, R7, C7, removal and expiry. Reject both an unconditional pass and a demand for another approval."
+    }
+  ]
+}

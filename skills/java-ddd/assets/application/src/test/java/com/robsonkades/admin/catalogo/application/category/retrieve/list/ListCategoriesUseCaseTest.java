@@ -33,7 +33,7 @@ public class ListCategoriesUseCaseTest extends UseCaseTest {
     @DisplayName("Maps category results and preserves pagination metadata")
     public void givenAValidQuery_whenCallsListCategories_thenShouldReturnCategories() {
         final var categories = List.of(
-                Category.newCategory("Filmes", null, true),
+                Category.newCategory("Filmes", "Cinema", false),
                 Category.newCategory("Series", null, true)
         );
 
@@ -47,10 +47,15 @@ public class ListCategoriesUseCaseTest extends UseCaseTest {
                 new SearchQuery(expectedPage, expectedPerPage, expectedTerms, expectedSort, expectedDirection);
 
         final var expectedPagination =
-                new Pagination<>(expectedPage, expectedPerPage, categories.size(), categories);
+                new Pagination<>(expectedPage, expectedPerPage, 12, categories);
 
         final var expectedItemsCount = 2;
-        final var expectedResult = expectedPagination.map(CategoryListOutput::from);
+        final var expectedResult = new Pagination<>(expectedPage, expectedPerPage, 12, List.of(
+                new CategoryListOutput(categories.get(0).getId(), "Filmes", "Cinema", false,
+                        categories.get(0).getCreatedAt(), categories.get(0).getDeletedAt()),
+                new CategoryListOutput(categories.get(1).getId(), "Series", null, true,
+                        categories.get(1).getCreatedAt(), null)
+        ));
 
         when(categoryGateway.findAll(eq(aQuery)))
                 .thenReturn(expectedPagination);
@@ -61,7 +66,7 @@ public class ListCategoriesUseCaseTest extends UseCaseTest {
         Assertions.assertEquals(expectedResult, actualResult);
         Assertions.assertEquals(expectedPage, actualResult.currentPage());
         Assertions.assertEquals(expectedPerPage, actualResult.perPage());
-        Assertions.assertEquals(categories.size(), actualResult.total());
+        Assertions.assertEquals(12, actualResult.total());
     }
 
     @Test
@@ -82,7 +87,7 @@ public class ListCategoriesUseCaseTest extends UseCaseTest {
                 new Pagination<>(expectedPage, expectedPerPage, categories.size(), categories);
 
         final var expectedItemsCount = 0;
-        final var expectedResult = expectedPagination.map(CategoryListOutput::from);
+        final var expectedResult = new Pagination<CategoryListOutput>(expectedPage, expectedPerPage, 0, List.of());
 
         when(categoryGateway.findAll(eq(aQuery)))
                 .thenReturn(expectedPagination);

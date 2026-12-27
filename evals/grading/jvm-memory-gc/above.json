@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-ABOVE",
+  "sources": ["The above scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["humongous"],
+      "expected": true,
+      "description": "The supplied evidence requires humongous to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Compute half of 4 MiB as 2,097,152 bytes. Apply the strict OpenJDK 25 comparison to the aligned individual size, independent of retained graph."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Verify effective region size, target predicate and measured layout. Separate classification from harmful pressure. No blind region change."
+    }
+  ]
+}

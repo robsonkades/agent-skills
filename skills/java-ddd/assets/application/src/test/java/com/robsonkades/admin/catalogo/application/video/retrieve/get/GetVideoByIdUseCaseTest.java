@@ -102,6 +102,11 @@ public class GetVideoByIdUseCaseTest extends UseCaseTest {
         Assertions.assertEquals(expectedBanner, actualVideo.banner());
         Assertions.assertEquals(expectedThumb, actualVideo.thumbnail());
         Assertions.assertEquals(expectedThumbHalf, actualVideo.thumbnailHalf());
+        Assertions.assertEquals(expectedVideo.id(), actualVideo.video().id());
+        Assertions.assertEquals(expectedTrailer.id(), actualVideo.trailer().id());
+        Assertions.assertEquals(expectedBanner.id(), actualVideo.banner().id());
+        Assertions.assertEquals(expectedThumb.id(), actualVideo.thumbnail().id());
+        Assertions.assertEquals(expectedThumbHalf.id(), actualVideo.thumbnailHalf().id());
         Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.createdAt());
         Assertions.assertEquals(aVideo.getUpdatedAt(), actualVideo.updatedAt());
     }

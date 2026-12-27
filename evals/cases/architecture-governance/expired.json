@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "GOV-EXPIRED",
+  "skill": "architecture-governance",
+  "classification": "regression",
+  "request": "fixtures/architecture-governance/review.md",
+  "fixtures": [
+    {
+      "source": "fixtures/architecture-governance/expired.md",
+      "target": "workspace/scenario.md"
+    }
+  ],
+  "grading": "grading/architecture-governance/expired.json",
+  "requirements": {
+    "tools": ["read workspace and available skills", "write decision.json and report.md in output"],
+    "toolchain": ["Offline repository evidence supplied"],
+    "network": "none",
+    "maxDurationMs": 300000,
+    "maxTurns": 12,
+    "maxTokens": null
+  },
+  "provenance": {
+    "kind": "synthetic",
+    "source": "Architecture governance 1.1.0 decision, baseline, exception and migration exercises",
+    "sourceSha256": null,
+    "adaptation": "Condensed regression scenario with separate factual and evidence assessments."
+  }
+}

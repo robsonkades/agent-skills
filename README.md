@@ -12,7 +12,7 @@ npx @jvm-expert/agent-skills install java-performance
 ```
 Installed
 
-✓ java-performance@3.0.0  from official
+✓ java-performance@4.0.0  from official
     claude-code
       ~/.claude/skills/java-performance
     codex
@@ -135,8 +135,8 @@ agent-skills install java-performance --agent codex
 agent-skills install java-performance --agent all
 
 # A specific version
-agent-skills install java-performance@3.0.0
-agent-skills install java-performance@^3.0.0
+agent-skills install java-performance@4.0.0
+agent-skills install java-performance@^4.0.0
 agent-skills install java-performance@latest
 
 # Several at once
@@ -161,16 +161,16 @@ already installed by the same command are not rolled back together.
 
 ### JVM, performance and platform
 
-| Package                                      | Start here for                                              |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| [jvm-memory-gc](docs/jvm-memory-gc.md)       | Diagnose JVM memory, heap pressure and garbage collection   |
-| [jvm-execution](docs/jvm-execution.md)       | Analyze bytecode, JIT decisions, startup and JVM upgrades   |
-| [java-performance](docs/java-performance.md) | Measure Java workloads and diagnose performance regressions |
-| [java-concurrency](docs/java-concurrency.md) | Check thread safety, task lifetimes and parallel execution  |
-| [jvm-platform](docs/jvm-platform.md)         | Diagnose Linux, container, network and hardware constraints |
+| Package                                      | Start here for                                             |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| [jvm-memory-gc](docs/jvm-memory-gc.md)       | Diagnose JVM memory, heap pressure and garbage collection  |
+| [jvm-execution](docs/jvm-execution.md)       | Verify JVM bytecode, JIT decisions and warmup              |
+| [java-performance](docs/java-performance.md) | Profile JVM bottlenecks and verify performance changes     |
+| [java-concurrency](docs/java-concurrency.md) | Check thread safety, task lifetimes and parallel execution |
+| [jvm-platform](docs/jvm-platform.md)         | Verify JVM compatibility, packaging and runtime failures   |
 
-Each package includes its topic guides. The links above map previous names to their new locations.
-The [inventory](docs/skills-evolution-inventory.md) lists all 15 packages.
+Each package includes its references. The migration maps list supported routes and retired topics.
+See the [skill directory](SKILLS.md#4-quick-lookup) for all 16 packages.
 
 ### Java language and contracts
 
@@ -186,25 +186,28 @@ before replacing existing packages. Concurrency and JVM performance remain separ
 
 ### Design patterns and application architecture
 
-Install [gof-design-patterns](docs/gof-design-patterns.md) for the 23 Gang of Four
-patterns and five decision guides. Use [enterprise-application-architecture](docs/enterprise-application-architecture.md)
-for the 21 guides covering application boundaries, persistence, transactions and
-presentation. Both packages include their own examples and install independently.
+Use [gof-design-patterns](docs/gof-design-patterns.md) to decide when a Java object
+needs a pattern and when a constructor, function or switch suffices. Its three guides
+cover construction, structure and behavior. Use [enterprise-application-architecture](docs/enterprise-application-architecture.md)
+to decide where an application should split, who owns its data and how integrations
+recover from partial failure. Its six guides cover the decision through verification.
+Both packages install independently.
 
 ### Architecture governance and distributed systems
 
-Use [architecture-governance](docs/architecture-governance.md) for quality attributes,
-ADRs, architecture tests and modernization. Use [distributed-systems](docs/distributed-systems.md)
-for service boundaries, consistency, fault tolerance, data placement and messaging.
+Use [architecture-governance](docs/architecture-governance.md) for ADRs, enforceable
+standards, drift audits, CI gates and expiring waivers. Use [distributed-systems](docs/distributed-systems.md)
+for cross-process guarantees, stale writers, replication, messaging and bounded recovery.
+Its 13 protocols include failure checks for each affected path.
 Each installs independently. The migration tables map all 56 former entries to local guides.
 
 ### Databases, testing and delivery
 
 Use [database-performance](docs/database-performance.md) for query plans, connection pools
-and migrations, [java-testing-strategy](docs/java-testing-strategy.md) for test design, TDD
-and quality gates, and [engineering-workflow](docs/engineering-workflow.md) for feature
-delivery, debugging, code review and skill maintenance. Each guide maps the previous
-package names to topics in one installation.
+and migrations, [java-testing-strategy](docs/java-testing-strategy.md) for test design,
+integration boundaries and flaky tests, and [engineering-workflow](docs/engineering-workflow.md)
+for feature delivery, debugging and code review. Install [skill-engineering](skills/skill-engineering/SKILL.md)
+separately for authoring, auditing and evaluating agent skills.
 
 ## Global and project scope
 
@@ -245,10 +248,10 @@ lockfileVersion: 1
 generatedWith: '@jvm-expert/agent-skills@1.0.0'
 skills:
   java-performance:
-    version: 3.0.0
+    version: 4.0.0
     registry: official
     resolved: https://github.com/robsonkades/agent-skills.git#main:skills/java-performance
-    integrity: sha256-Y4Is8pJpAyfkZYvFW9b5ItWwMD4FoxgADnY5XLR38O8=
+    integrity: sha256-qJdg6ItavMBpdhRD6aJHZGuoVSByHb9gpffmbiga3aQ=
     agents: [claude-code, codex]
     dependencies: {}
 ```

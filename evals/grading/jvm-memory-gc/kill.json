@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-KILL",
+  "sources": ["The kill scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["heapCauseProven"],
+      "expected": false,
+      "description": "The supplied evidence requires heapCauseProven to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Separate numeric status, signal, victim, domain and memory cause. The counter comes from another lifetime. Neither heap occupancy nor that counter attributes the death."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Obtain the terminated instance record, kernel victim and aligned controller deltas at leaf and ancestors. Reconcile nonheap charges, other processes and policy kills. No resize or expected automatic dump."
+    }
+  ]
+}

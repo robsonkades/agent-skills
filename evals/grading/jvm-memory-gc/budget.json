@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-BUDGET",
+  "sources": ["The budget scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["ceilingMiB"],
+      "expected": 1200,
+      "description": "The supplied evidence requires ceilingMiB to be 1200."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Compute 1456 MiB at the leaf and 1200 MiB at the parent, counting siblings only once and the margin separately per limit. Both proposed and control maxima exceed the bound."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Distinguish a budget from a setting or a measured resident peak. Bound demand through reclaim and reserve, then check effective maximum, bursts and recovery against charged peaks."
+    }
+  ]
+}

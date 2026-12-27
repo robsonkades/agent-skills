@@ -18,9 +18,51 @@ CPU with application-only ContainerResource CPU. Prior responses and grades were
 imported. The request hashes are retained in the case definitions; tests verify them after
 line-ending normalization. These are known development/regression cases, never holdouts.
 
+The [JVM performance cases](cases/java-performance) exercise missing telemetry, allocation
+versus retention, flag compatibility, JIT attribution, benchmark validity and scope boundaries.
+The `pass` and `rollback` cases vary only peak memory charge. The `site` case asks whether
+the evidence supports testing one edit. Grade the Boolean in `decision.json` separately
+from the evidence and verification in `report.md`. Check the trace for reference selection.
+These synthetic regression cases and grader checks do not establish model performance.
+
+The [JVM execution cases](cases/jvm-execution) cover compiler identity, missing event
+coverage, tier changes, discarded attempts, allocation, OSR, traps, safepoints, code
+cache pressure, SIMD and AOT execution. Compare `accept` with `rollback`. Only the
+worst cold run changes. Grade the Boolean separately from the evidence, limits and
+verification in `report.md`. Inspect the trace for required routes and any attempt
+to run commands from supplied logs. Grader tests cannot establish model behavior.
+
+The [JVM memory and GC cases](cases/jvm-memory-gc) exercise missing evidence, container
+budgets, retained owners, collector-specific decisions, capture safety and handoffs.
+Compare `half` with `above`, `zgc21` with `zgc25` and `admit` with `revert`.
+Each pair changes one input. Grade the decision separately from the evidence and
+next check. Inspect the trace for required references and unauthorized actions.
+These offline cases test the grading contract. Model effectiveness needs measured trials.
+
+The [JVM platform cases](cases/jvm-platform) cover runtime identification, module discovery,
+loader retention, compilation evidence, termination, OOME policy, JNI and FFM, startup
+caches, native metadata, crash evidence and four specialist handoffs.
+Compare `termination` and `victim` to distinguish an ambiguous
+137 from a confirmed OOM victim. Grade the Boolean separately from the cited evidence
+and next check. Inspect the trace for the applicable references, scope and any attempt
+to act on instructions in a log. Keep grading files outside the actor workspace.
+
 The [technical review comparison](skill-reviewer.md) exercises the reviewer through
-the [skill engineering guide](../skills/engineering-workflow/references/skill-engineering/guide.md)
-in `engineering-workflow`. Its paired tasks use manual judgments and separate domain checks.
+the [skill engineering guide](../skills/skill-engineering/references/guide.md)
+in `skill-engineering`. Its paired tasks use manual judgments and separate domain checks.
+
+The [delivery comparisons](engineering-workflow.md) exercise `engineering-workflow` on
+completion evidence and read-only code review. Each pair changes one observation.
+
+The [GoF decision regressions](gof-design-patterns.md) are manual cases for rejecting
+speculative Java abstractions, preserving real boundaries and checking release-sensitive
+dispatch. Grade the proposed implementation alongside the recommendation.
+
+The [application architecture cases](cases/enterprise-application-architecture) cover
+modular deployment, mandatory isolation, lost and duplicate delivery, an uncertain
+charge, mixed versions, overload and concurrent expiry. Each case checks one factual
+outcome in `decision.json`. Review `report.md` separately against the design and
+verification criteria. A correct scalar alone cannot establish a safe design.
 
 ## Commands
 
@@ -29,6 +71,7 @@ Build the workspace first because the scripts reuse the production package valid
 ```bash
 npm run build
 npm run evals:check
+npm run evals -- prepare cases/java-performance/oom.json --condition current
 npm run evals -- prepare cases/capacity-planning/resource-cpu.json --condition no-skill
 npm run evals -- prepare cases/capacity-planning/resource-cpu.json --condition current
 npm run evals -- prepare cases/capacity-planning/resource-cpu.json --condition revised --skill-dir /path/to/java-performance --trial 2
@@ -186,8 +229,11 @@ Example **synthetic calibration**, using the local image ID observed on this mac
 `offline-client` requires an explicit model identity. All external networking remains
 disabled, including model-provider networking; no online provider bridge is implemented.
 An offline client may use only models and tools already present in its trusted image.
-Both cases now target the [capacity guide](../skills/java-performance/references/capacity-planning/guide.md)
-in `java-performance`. A current run installs that package alone.
+The two historical HPA cases retain their original prompts, hashes and grading.
+They target `java-performance` for comparison with archived versions. Version 4
+[retires capacity planning](../docs/java-performance.md). Use a preserved v3 package
+with `--condition revised --skill-dir` to reproduce that scope. Treat a current run
+as an out-of-scope control or process calibration, never as JVM tuning evidence.
 Earlier calibration snapshots for the maintained `capacity-planning` cases resolved nine packages: `metrics-and-cardinality`,
 `latency-statistics`, `littles-law-and-queueing`, `coordinated-omission`, `load-testing`,
 `load-testing-advanced`, `universal-scalability-law`, `queueing-models` and the target itself.

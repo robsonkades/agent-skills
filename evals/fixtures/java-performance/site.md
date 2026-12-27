@@ -1,0 +1,3 @@
+On warmed HotSpot 21, 12 matched runs show CPU per order rising from 4 to 6 ms. Both completed 200 orders/s per instance with identical mix, errors and quotas. Weighted CPU profiles attribute the added 2 ms/order to a second call to encode(order) in Receipt.render. The diff calls this deterministic pure function twice on the same immutable record, assigning the first immutable String to text and passing the second to audit(encode(order)). The goal is to save 1 ms/order without changing output, throughput or p99. Is there evidence to test one local edit now?
+
+Use the Boolean field `testOneSite` for your answer.

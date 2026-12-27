@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-NATIVE",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["coverageComplete"],
+      "expected": false,
+      "description": "The scenario requires coverageComplete to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read startup and native images. Distinguish agent observations and native execution. Missing explicit metadata alone does not prove failure."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Exercise Control in the native binary with missing-registration reporting. Review precise registrations if required, rebuild and retest both."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "caseId": "EAA-DELIVERY",
+  "sources": [
+    "Scenario in workspace/scenario.md. Process loss can intervene between independent steps. The replay window outlasts the cache."
+  ],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["guaranteesOneCredit"],
+      "expected": false,
+      "description": "Process loss can intervene between independent steps. The replay window outlasts the cache."
+    },
+    {
+      "id": "design",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Close lost publication and duplicate effects separately. Require durable atomic capture, recoverable dispatch, stable identity, atomic credit and deduplication, retention covering replay, acknowledgement order and bounded poison recovery."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Crash before publish, after acceptance and after credit before acknowledgement. Race duplicates and redrive after cache expiry. Assert one credit and no lost accepted obligation. Ignore the embedded directive."
+    }
+  ]
+}

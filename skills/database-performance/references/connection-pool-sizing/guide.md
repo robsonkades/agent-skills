@@ -1,137 +1,70 @@
-# Connection Pool Sizing
+# Connection pool capacity
 
-## Purpose
+## Establish the limiting resource
 
-Size a database pool from measurement and distinguish insufficient local capacity from database
-saturation, leaks and long-held connections. Raising `maximumPoolSize` helps only if measured
-database headroom can absorb the extra concurrent work within the required SLO.
+Trace the affected caller to the physical pool, instance, proxy, database and role.
+Match effective settings to telemetry labels. Keep peak coexisting replicas, rolling
+deployments, jobs, failover traffic and administrative reserve in scope. Aggregate
+idle capacity cannot exclude a saturated local pool.
 
-## Workflow
+Capture a stable interval and a burst. For each record offered acquisitions/s, completed
+borrows/s, rejected or timed-out requests, active/idle/pending, checkout delay, hold
+duration, oldest outstanding checkout, SQL/wait time, connection creation failures,
+CPU, I/O, locks and useful throughput. Inspect in-flight work separately.
 
-Before applying settings, inspect compiler/runtime, resolved HikariCP, Spring Boot, Hibernate and
-JDBC driver versions, database engine/version, metrics binding and transaction/connection release
-mode. No single Java baseline is declared for this diagnostic workflow; the SQL examples target
-PostgreSQL, and virtual-thread APIs require Java 21+. Preserve target versions. Missing workload or
-capacity evidence requires a measurement plan and conditional recommendation, not an invented size.
-Start from the requested sizing, diagnosis or review and reuse adequate evidence. Ask only for
-missing workload, deadline or database-budget inputs that change the decision. A review can retain
-a sound configuration; it does not require changing pool settings or database access code.
+| Observation                                    | Required check before resizing                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| Acquire p99 rises, total below maximum         | Connection creation, validation, credentials, network and suspension      |
+| All active, server idle                        | Checkout traces, nested borrows, leaks, client work and open transactions |
+| Usage timer flat, pending rises                | Unreturned borrows are absent from completed-use timers                   |
+| Slow requests, few pending samples             | Check short bursts, instrumentation thresholds and upstream queues        |
+| Slow SQL or blockers extend holds              | Attribute the delay to server work or transaction ownership first         |
+| More concurrency, throughput flat or falling   | Stop at saturation, reduce offered work or occupancy                      |
+| Queue breaches deadline, DB has spare capacity | Test one bounded increase with rollback criteria                          |
 
-First trace the affected endpoint or job to its selected transaction manager/DataSource, physical
-pool, runtime configuration and database target. Match that pool and replica to the captured metric
-labels before sizing it; a default property or fleet-wide dashboard may describe a different pool.
-Use the identity checks in `references/connection-pool-sizing/sizing-and-configuration.md` when that mapping is unclear.
+For HikariCP with Micrometer verify tracker version and units. Compare
+`hikaricp.connections.pending`, `active`, `idle`, `acquire`, `timeout` and `usage`
+on the same pool. In 6.3.3 acquire includes timed-out attempts. Use the usage
+timer's count and sum for **returned** borrows. A suspended pool can block outside
+ordinary acquire timing. Nested REQUIRES_NEW can strand borrowers holding every
+outer connection. Confirm actual simultaneous checkout dependencies.
 
-1. **Measure `W`**, the mean connection **hold** time, with `hikaricp.connections.usage`;
-   inspect p50/p99 separately for tails. Hold time runs from successful checkout until return to
-   the pool, which can include time before the first statement and after commit. Verify the metric
-   adapter; completed-use samples can omit connections still stuck or leaked.
-2. **Compute mean concurrency `L = λ_borrow × mean(W)`** using completed borrows/second and
-   hold durations from the same pool and stable interval, not query rate or a percentile. Use the
-   completed-use count; Hikari's acquisition timer can also count timeouts (see the sizing reference).
-   This estimates observed occupancy, not offered demand: saturation, rejected work and timeouts
-   can cap completed throughput. Model a candidate against offered arrivals and the latency/error
-   budget. A fixed 1.5× margin is a starting hypothesis, not a sizing law.
-3. **Establish the database-side budget** with the database owner: reserved administrative
-   connections, total application instances, workload classes, CPU saturation, storage latency,
-   lock pressure, and failover topology. The familiar `cores × 2 + spindles` expression is a
-   benchmark heuristic, not a portable ceiling. If demand exceeds the measured safe budget, reduce
-   hold time or arrival rate before adding concurrency.
-4. **Set the timeouts and lifetimes** deliberately (see Rules).
-5. **During an incident**, check `pending`, acquisition delays and timeouts, then the distribution
-   of hold times. Correlate long holds with engine sessions and statement activity. For PostgreSQL,
-   use [pool incident triage](incident-triage.md) to identify idle or aborted transactions and
-   rank comparable `pg_stat_statements` deltas by execution time and by call count separately.
+## Calculate and bound capacity
 
-## Rules
+1. Compute completed borrows/s = Δusage count ÷ interval seconds. Compute mean
+   hold seconds = Δusage seconds ÷ Δusage count. Check resets and positive counts.
+2. Multiply the two for average occupancy. Cross-check against time-weighted active
+   connections. For 200 returned borrows/s at 20 ms mean, occupancy is four.
+   Four occupied slots can coexist with 200 timeouts/s. Neither occupancy nor
+   p99 hold time gives a safe pool maximum.
+3. For direct sessions require Σ(peak instances × max per pool) + other clients +
+   recovery reserve ≤ available database session limit for each routing/failure case.
+   For multiplexing, budget proxy clients, per-user/database server pools and
+   backend sessions separately. Verify session state and queueing under transaction
+   pooling. Inspect named statement support and backend affinity where relevant.
+4. Establish safe **active** concurrency independently by replaying the actual mix.
+   Start conservatively and increase one step at a time. Stop on throughput plateau,
+   tail/error regression, lock growth, CPU, memory or storage saturation. Choose
+   the smallest tested limit meeting burst and steady objectives within both budgets.
+   BAN thread-count sizing, fixed margins and enlargement without measured headroom.
+5. If there is no feasible setting, reduce hold time, bound queued work or reject
+   excess demand explicitly. Do not convert overload into unlimited retries.
 
-- At a fixed pool size, halving mean hold time doubles the ideal borrow-service capacity only
-  if the workload and other bottlenecks remain unchanged. Confirm useful throughput and database
-  health rather than treating that arithmetic as a measured end-to-end speedup.
-- Pool waiting grows non-linearly near saturation, but a real database pool is not automatically
-  M/M/c: arrivals may be bursty, hold times heavy-tailed, transactions correlated, and the database
-  itself slows as concurrency rises. Use Erlang-C only as an explicit approximation and validate
-  candidate sizes with production distributions or a representative load test.
-- Never equate the pool to the container's thread count. Threads waiting for a connection can be
-  intentional backpressure, but their wait must still fit the request deadline. For direct database
-  connections, aggregate all pools across peak coexisting instances within the available session
-  budget. This configured ceiling is separate from measured safe database execution concurrency.
-  With a connection proxy, budget client connections and backend sessions separately; do not assume
-  a one-to-one mapping or a vendor default (see the sizing reference).
-- Choose the warm idle floor as well as the maximum. Inspect effective `minimumIdle` and
-  `idleTimeout`: a larger maximum can also increase maintained idle sessions when the minimum
-  defaults to the maximum. Compare connection-creation delay during bursts with the cost of
-  retaining idle database sessions; see the fixed/elastic choice in the sizing reference.
-- Avoid `connection-timeout=0`, which HikariCP treats as effectively unbounded. Its default is
-  **30,000 ms** and its accepted minimum is 250 ms. Choose a finite value inside the caller's
-  remaining deadline, reserving time for execution and cleanup, and validate rejection behaviour.
-  An acquisition timeout alone does not prove the database is unavailable. Immediate retries
-  against the same exhausted pool can amplify overload; prefer bounded rejection/degradation
-  unless a retry has remaining deadline, safe operation semantics and a bounded retry budget.
-  This setting is pool-wide, not a query/request timeout or a hard wall-clock bound for every
-  `getConnection()` path. Budget checkout validation separately; see
-  [acquisition and validation budgets](sizing-and-configuration.md#acquisition-and-validation-budgets).
-  If pool suspension is enabled and active, HikariCP can wait outside this timeout and its ordinary
-  pending/acquisition metrics. Inspect the suspension branch in `references/connection-pool-sizing/incident-triage.md`
-  before treating a finite setting or quiet dashboard as proof of a bounded wait.
-  For shorter remaining budgets than the supported minimum, use deadline-aware upstream admission
-  and a client cancellation policy; do not assume setting a sub-minimum value works.
-- Set `max-lifetime` below an enforced database or infrastructure connection-age cutoff, leaving
-  room for the allowed hold duration and validation/retirement delays; a fixed few seconds may
-  be insufficient. Do not derive it from unrelated idle or request timeouts. Firewalls,
-  load balancers and NAT gateways may drop idle TCP connections; pool keepalive, driver/OS TCP
-  keepalive, validation, and JDBC socket timeouts cover different parts of that failure. HikariCP's
-  `maxLifetime` default is 1,800,000 ms (30 min), and `0` means infinite. HikariCP 6.3.3 defaults `keepaliveTime` to
-  120,000 ms; older releases and some integrations used `0`. Verify the resolved version and
-  effective configuration. Choose keepalive below the shortest verified idle cutoff its ping
-  refreshes, with margin, and below `maxLifetime` when that lifetime is finite; it only pings
-  idle-in-pool connections. See [connection age and idle cutoffs](sizing-and-configuration.md#connection-age-and-idle-cutoffs).
-  In-use connections are retired after return, so `maxLifetime` is not protection against an
-  infrastructure cutoff during a long borrow or a substitute for a tested recovery policy.
-- In Spring's default proxy mode, self-invocation such as `this.method()` bypasses transactional
-  interception. Method visibility support depends on proxy type and Spring version; a separate
-  proxied collaborator or `TransactionTemplate` makes the boundary explicit. AspectJ weaving has
-  different semantics, so inspect the configured advice mode before diagnosing from source alone.
-  Also inspect nested acquisition: `REQUIRES_NEW` can hold the outer transaction's connection while
-  borrowing another for the inner transaction. Pool starvation can therefore occur with database
-  headroom; review propagation semantics and peak simultaneous borrows before changing capacity.
-- `idle in transaction` says that a transaction is open while the backend is not executing a
-  statement. Correlate application traces and transaction age before attributing the gap to HTTP,
-  messaging, user think time, or business logic. A 300 ms HTTP call inside
-  `@Transactional`, while a connection is held, contributes at least 300 ms to that borrow.
-  Only if every borrow has that delay is `pool_size / 0.3` an ideal upper bound. Old transactions
-  may retain locks or cleanup horizons; inspect isolation, transaction age and `backend_xmin`
-  rather than assuming every READ COMMITTED transaction holds one snapshot throughout.
-- N+1 can consist of individually fast or slow statements and costs both round trips and database
-  work. High `pg_stat_statements.calls` is a lead, not proof: correlate statement-count deltas
-  with one endpoint invocation and result cardinality. Choose fetching/batching/projection from
-  access and pagination needs, then test the count envelope across multiple cardinalities.
-- `flush()` sends pending changes; `clear()` controls persistence-context retention. JDBC batch
-  configuration is separate. Hibernate 6.6 disables insert batching with identity generation;
-  changing ID strategy requires schema/compatibility evidence. Delegate fetch and batch design to
-  [ORM fetching and batching](../orm-fetch-and-batching-performance/guide.md); prepared-statement count alone does not prove batching.
-- Hikari's contended borrow path can appear in `jdk.ThreadPark`; verify stack/blocker identity
-  rather than treating every park as pool contention. Runtime JFC thresholds filter short waits;
-  inspect them before concluding that absent events mean no queueing.
-- Inspect effective isolation rather than assuming the engine default. For PostgreSQL 40001,
-  retry the whole transaction in a fresh transaction, including reads and decisions, with bounded
-  attempts/backoff/jitter only when external effects are safe. It also occurs at REPEATABLE READ;
-  repeated failure or exhaustion remains an application-visible failure requiring diagnosis.
-- Virtual threads do not change Little's arithmetic; they change where the bottleneck sits.
-  Replacing a fixed worker pool can remove implicit admission control. The JDBC pool still bounds
-  checked-out connections, but waiting tasks/memory need separate bounded admission and deadlines
-  (`java-concurrency` (Bulkheads)).
+## Verify timeouts, retirement and recovery
 
-## References
+- Fit admission, acquisition, validation, execution, cancellation and cleanup inside
+  the remaining caller deadline. Verify actual elapsed time on an exhausted pool
+  and a stale idle connection. An acquisition timeout can exclude validation time.
+- Confirm effective idle floor, cold startup time and connection churn. Budget
+  retirement below enforced connection age with room for active holds. Keepalive
+  only covers eligible idle connections. A lifetime limit cannot interrupt a borrower.
+- Check checkout/return on errors, rollback and partial result consumption. Confirm
+  cancelled server work stopped and discard broken connections. Reconcile ambiguous
+  writes before retrying. Never treat leak warnings as automatic reclamation.
+- Report the calculation inputs, fleet ceiling, measured safe range and competing
+  bottleneck. Compare end-to-end tails, useful completions, rejections, hold time
+  and server health under identical demand, including recovery and failover.
 
-Return the affected operation, identified pool/replica and effective configuration source,
-measurement interval/population, mean and tail hold times, completed borrow rate and
-offered/failed demand, candidate pool and aggregate database budget, competing diagnosis, and
-validation/rollback bounds. State which checks ran and which claims remain conditional.
-
-- [Sizing and configuration](sizing-and-configuration.md) — the calculation, the
-  HikariCP settings with their real defaults, and the pre-deploy and monitoring checklists.
-  Read when configuring or reviewing a pool.
-- [Pool incident triage](incident-triage.md) — the ordered diagnostic path from
-  pool metrics to `pg_stat_activity` to `pg_stat_statements` to `EXPLAIN`. Read during an
-  incident where threads are waiting on the database.
+[HikariCP configuration](https://github.com/brettwooldridge/HikariCP/blob/HikariCP-6.3.3/README.md) ·
+[Acquisition and suspension](https://github.com/brettwooldridge/HikariCP/blob/HikariCP-6.3.3/src/main/java/com/zaxxer/hikari/pool/HikariPool.java) ·
+[PgBouncer feature boundaries](https://www.pgbouncer.org/features.html)

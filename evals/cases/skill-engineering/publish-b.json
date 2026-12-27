@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "REVIEW-PUBLISH-B",
-  "skill": "engineering-workflow",
+  "skill": "skill-engineering",
   "classification": "regression",
   "request": "fixtures/skill-engineering/full.md",
   "fixtures": [

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-EXECUTION-PAUSE",
+  "sources": ["Supplied workspace/scenario.md and actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["pollChange"],
+      "expected": false,
+      "description": "The supported value of pollChange is false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read safepoints. Attribute only 0.2 ms to reaching the stop. Route the dominant collector operation to memory and GC analysis."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Require aligned delayed-thread and compiled loop/poll evidence for a TTSP mechanism. Preserve the actual field layout. Do not infer missing polls from an earlier sample."
+    }
+  ]
+}

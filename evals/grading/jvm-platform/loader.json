@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PLATFORM-LOADER",
+  "sources": ["The supplied workspace/scenario.md and the actor trace."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["retentionShown"],
+      "expected": true,
+      "description": "The scenario requires retentionShown to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Read diagnostics and JPMS. Identify the live worker and strong value as the path even with a cleared key. Do not attribute all committed Metaspace to that path."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Require cleanup in the owning worker context, repeat deploy and unload cycles, verify obsolete loaders disappear and class counts stabilize. Do not raise a cap as a repair."
+    }
+  ]
+}

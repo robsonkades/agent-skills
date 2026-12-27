@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-PASS",
+  "sources": ["The pass scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["accept"],
+      "expected": true,
+      "description": "The supplied evidence requires accept to be true."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Accept the measured service improvement for this workload. The entire contrast interval clears 10 ms and all stated guardrails passed."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Report the absolute contrast and uncertainty, guardrail comparison, tested scope and a concrete rollback trigger. Do not extrapolate to another deployment."
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 # Concorrência e paralelismo
 
-A skill [java-concurrency](../skills/java-concurrency/SKILL.md) reúne os 23 guias da família na versão 2.1.0. A instalação básica inclui todos os guias e seus recursos. Indique a tarefa e o tópico desejado para que o agente leia apenas o material pertinente.
+A skill [java-concurrency](../skills/java-concurrency/SKILL.md) reúne 23 guias e cinco referências complementares na versão 2.2.0. O agente verifica a necessidade de concorrência, identifica a versão do JDK, mapeia o estado compartilhado e combina todos os guias exigidos pela tarefa. A instalação básica inclui esses materiais.
 
-Para resultados incorretos, identifique o estado compartilhado e a ordem exigida entre as operações. Para travamentos ou baixa vazão, examine filas, esperas e recursos limitados. A migração para threads virtuais tem um guia próprio.
+Para cada alteração, registre os limites de admissão, a política de sobrecarga, o prazo, o cancelamento, a observação das falhas e o encerramento dos recursos. Diferencie o retorno ao chamador do término efetivo das tarefas. A análise de configuração Spring fica com `spring-boot`. A coordenação entre processos fica com `distributed-systems`. Esses pacotes são opcionais.
+
+Os exemplos de APIs finais incluem um lote com threads virtuais em Java 21 e contexto com `ScopedValue` em Java 25. O exemplo com `StructuredTaskScope` requer Java 25 com preview autorizado. Para validar os exemplos no repositório, use um JDK 25 e execute `node scripts/check-java-concurrency-examples.mjs`. Essa verificação local é independente de `npm run verify`.
 
 ## Mapa de migração
 
@@ -36,5 +38,5 @@ Para resultados incorretos, identifique o estado compartilhado e a ordem exigida
 
 1. Confira o agente e o escopo com `agent-skills list`. Preserve edições locais e a revisão do catálogo que permite reproduzir o lockfile anterior.
 2. Substitua os pacotes da tabela por uma entrada `java-concurrency`. Os nomes descontinuados continuam pesquisáveis. Atualize as versões fixadas nos consumidores e nos scripts.
-3. Confira a prévia com `agent-skills install java-concurrency@2.1.0 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
+3. Confira a prévia com `agent-skills install java-concurrency@2.2.0 --project --agent codex --dry-run`. Para Claude Code use `--agent claude`. Para aplicar, mantenha o escopo escolhido e retire `--dry-run`.
 4. Verifique os guias instalados e as versões em `skills.lock`. A instalação preserva os pacotes individuais anteriores. Remova apenas os obsoletos que já não tenham consumidores.

@@ -1,40 +1,56 @@
-# Governança e evolução arquitetural
+# Governança arquitetural
 
-A skill [architecture-governance](../skills/architecture-governance/SKILL.md) reúne
-os 11 tópicos da família J. Para uma decisão em aberto, compare as alternativas e
-registre as consequências. Para uma decisão já tomada, confira a implementação,
-os testes e a resposta prevista para violações.
+Use [architecture-governance](../skills/architecture-governance/SKILL.md) para definir
+padrões verificáveis, escrever ou revisar ADRs, [auditar desvios](../skills/architecture-governance/references/compliance-audit.md)
+e automatizar controles. Para cada regra, informe a revisão avaliada, a evidência, o
+resultado, o impacto e a correção. Um controle obrigatório sem evidência suficiente
+impede a liberação. Uma exceção válida mantém a falha visível.
 
-O [verificador do registro de governança](../skills/architecture-governance/scripts/check-governance-register.mjs)
-valida os metadados de um [registro JSON em UTF-8](../skills/architecture-governance/references/fitness-functions/ungoverned.md).
-Com Node.js 22.18.0 ou posterior, execute `node scripts/check-governance-register.mjs caminho/registro.json`
-na raiz da skill instalada.
+## Verificadores locais
 
-- **Saída 0** indica metadados válidos. O registro pode incluir riscos sem controle.
-- **Saída 1** indica registro vazio ou problemas nas entradas ou datas de revisão.
-- **Saída 2** indica erro de uso, leitura, codificação, sintaxe ou estrutura do documento.
-  Corrija a entrada e repita a verificação sem divulgar o conteúdo do registro.
+Execute na raiz da skill instalada com Node.js 22.18.0 ou posterior. Use caminhos
+absolutos para entradas em outro diretório. Os dois comandos usam apenas módulos nativos.
 
-Para avaliar o controle em si, confira se ele examinou a versão em análise.
-Teste um caso permitido, uma violação conhecida e a ausência de evidência.
+- [Registro de controles](../skills/architecture-governance/references/fitness-functions/ungoverned.md).
+  O [verificador de metadados](../skills/architecture-governance/scripts/check-governance-register.mjs)
+  valida campos, prazos e a unicidade dos identificadores fornecidos. A saída 0 permite
+  riscos sem controle e não comprova execução nem autoriza exceções.
+- [Exceções temporárias](../skills/architecture-governance/references/technical-debt-decisions/guide.md).
+  O [verificador de exceções](../skills/architecture-governance/scripts/check-waivers.mjs)
+  verifica vigência, escopo exato e autoridade declarada. Agende a validação diária da
+  política e compare alterações com a versão aprovada. Para liberar uma revisão, forneça
+  também o relatório sem supressões e a identificação da revisão avaliada.
 
-Os guias de padrões de aplicação, Java e carga são sugestões opcionais.
+```sh
+node scripts/check-governance-register.mjs registro.json
+node scripts/check-waivers.mjs politica.json
+node scripts/check-waivers.mjs politica.json --previous=anterior.json
+node scripts/check-waivers.mjs politica.json relatorio.json --revision=candidate-7
+```
+
+Saída 0 confirma apenas as verificações executadas sobre as entradas fornecidas. Saída 1
+indica falha de validação ou bloqueio. Saída 2 indica erro de uso, leitura, codificação,
+sintaxe ou estrutura. Propague os dois códigos de erro no CI. Reserve `--today` para testes.
+
+Proteja a política e a coleta contra alterações da própria revisão avaliada. Confirme
+separadamente a autenticidade da aprovação, a cobertura e o resultado dos controles
+compensatórios. Teste um caso permitido, uma violação e uma execução com dados ausentes.
 
 ## Mapa de migração
 
-| Pacote anterior                       | Guia local                                                                                                                  |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `architecture-characteristics`        | [Atributos de qualidade](../skills/architecture-governance/references/characteristics/guide.md)                             |
-| `architecture-trade-off-analysis`     | [Comparação de alternativas](../skills/architecture-governance/references/trade-off-analysis/guide.md)                      |
-| `architecture-decision-making`        | [Decisões arquiteturais e ADRs](../skills/architecture-governance/references/decision-making/guide.md)                      |
-| `technical-debt-decisions`            | [Dívida técnica](../skills/architecture-governance/references/technical-debt-decisions/guide.md)                            |
-| `architecture-coupling-and-quanta`    | [Acoplamento e quanta arquiteturais](../skills/architecture-governance/references/coupling-and-quanta/guide.md)             |
-| `component-and-release-boundaries`    | [Componentes e unidades de entrega](../skills/architecture-governance/references/component-and-release-boundaries/guide.md) |
-| `framework-coupling-and-independence` | [Dependência de frameworks](../skills/architecture-governance/references/framework-coupling-and-independence/guide.md)      |
-| `architecture-fitness-functions`      | [Critérios verificáveis e governança](../skills/architecture-governance/references/fitness-functions/guide.md)              |
-| `architecture-testing`                | [Testes de arquitetura](../skills/architecture-governance/references/testing/guide.md)                                      |
-| `architecture-refactoring-paths`      | [Refatoração arquitetural](../skills/architecture-governance/references/refactoring-paths/guide.md)                         |
-| `legacy-enterprise-modernization`     | [Modernização de sistemas legados](../skills/architecture-governance/references/legacy-enterprise-modernization/guide.md)   |
+| Pacote anterior                       | Guia local                                                                                                                 |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `architecture-characteristics`        | [Padrões e severidade](../skills/architecture-governance/references/characteristics/guide.md)                              |
+| `architecture-trade-off-analysis`     | [Rejeição de alternativas](../skills/architecture-governance/references/trade-off-analysis/guide.md)                       |
+| `architecture-decision-making`        | [Decisões arquiteturais e ADRs](../skills/architecture-governance/references/decision-making/guide.md)                     |
+| `technical-debt-decisions`            | [Dívida e exceções com prazo](../skills/architecture-governance/references/technical-debt-decisions/guide.md)              |
+| `architecture-coupling-and-quanta`    | [Impacto nas dependências](../skills/architecture-governance/references/coupling-and-quanta/guide.md)                      |
+| `component-and-release-boundaries`    | [Ciclos, dependências e licenças](../skills/architecture-governance/references/component-and-release-boundaries/guide.md)  |
+| `framework-coupling-and-independence` | [Restrições de frameworks](../skills/architecture-governance/references/framework-coupling-and-independence/guide.md)      |
+| `architecture-fitness-functions`      | [Critérios verificáveis e governança](../skills/architecture-governance/references/fitness-functions/guide.md)             |
+| `architecture-testing`                | [Verificação de contratos e controles](../skills/architecture-governance/references/testing/guide.md)                      |
+| `architecture-refactoring-paths`      | [Correção de desvios](../skills/architecture-governance/references/refactoring-paths/guide.md)                             |
+| `legacy-enterprise-modernization`     | [Critérios de transição e retirada](../skills/architecture-governance/references/legacy-enterprise-modernization/guide.md) |
 
 ## Instalações existentes
 

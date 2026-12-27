@@ -1,10 +1,10 @@
 schemaVersion: 1
 name: database-performance
-version: 2.1.0
-description: Diagnose database performance and plan data changes. Use for SQL execution plans, index
-  design, JDBC pool sizing, ORM fetching and batching, bulk imports, change data capture (CDC),
-  online schema migration and engine selection. Includes PostgreSQL, MySQL/InnoDB and SQL Server
-  behavior.
+version: 3.0.0
+description: Diagnose slow SQL, execution plans, indexes, locks, MVCC, ORM query counts and
+  pool saturation on PostgreSQL, MySQL/InnoDB and SQL Server. Design and verify queries,
+  physical schemas, bounded writes and online DDL. Require runtime evidence for tuning.
+  Excludes framework wiring, domain modeling and distributed architecture.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -26,6 +26,14 @@ keywords:
   - execution-plan
   - index
   - query-tuning
+  - sargability
+  - cardinality
+  - keyset-pagination
+  - lock-waits
+  - deadlocks
+  - skip-locked
+  - parameter-sniffing
+  - statistics
   - b-tree
   - java
   - hikaricp
@@ -55,9 +63,8 @@ keywords:
   - load-data
   - sql-server-bulk-copy
   - cdc
-  - debezium
-  - snapshots
-  - replication
+  - wal-retention
+  - binlog
   - recovery
   - schema-migration
   - online-ddl
@@ -66,7 +73,6 @@ keywords:
   - expand-contract
   - migration
   - greenfield
-  - adr
   - sql-query-performance
   - database-index-design
   - connection-pool-sizing
@@ -86,10 +92,8 @@ dependencies: []
 suggests:
   - java-performance
   - architecture-governance
-  - java-concurrency
   - distributed-systems
-  - enterprise-application-architecture
-  - jvm-memory-gc
+  - java-ddd
   - spring-boot
 capabilities:
   - reads-source
@@ -97,4 +101,4 @@ agentOverrides:
   codex:
     interface:
       display_name: Database Performance
-      short_description: Diagnose SQL, data access and database migrations
+      short_description: Diagnose SQL plans, indexes, locks and pool waits

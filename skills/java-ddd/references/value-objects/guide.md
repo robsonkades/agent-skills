@@ -1,111 +1,48 @@
-# Java DDD Value Objects
+# Make invalid values unrepresentable
 
-## Authority and scope
+For each type, write two independently built equal examples, a distinct example
+and an invalid input. Name the equality components, permitted normalization and
+owner of mutable data before selecting a representation.
 
-For a target model, decide which values callers may substitute for each other.
-Check equality and hashing with independently constructed instances. If callers
-need a stable snapshot, try mutating the constructor input and accessor result
-separately. Protect both boundaries where required, including mutable elements.
-Check existing consumers before changing aliasing or identity semantics.
+| Situation                                                 | Use                                                              | Reject                                                     |
+| --------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| Value, typed ID, command or event with component equality | Record with a compact constructor for required checks and copies | Empty base classes, redundant `of` or `with` methods       |
+| Mutable entity with stable identity                       | Encapsulated class with explicit identity semantics              | Record equality over mutable business state                |
+| Multiple closed outcomes with different payloads          | Sealed interface and record variants                             | Nullable result plus mutually inconsistent flags           |
+| Only constant status labels differ                        | Enum                                                             | A hierarchy with one empty class per label                 |
+| Arrays or equality excluding fields                       | Deliberate equality and hashing, with copies where needed        | Assuming generated record equality compares array contents |
 
-The workflow below reproduces the `ddd-example/domain` profile. Its
-[semantic contracts](semantic-contracts.md) and complete bundled sources are available
-without the original checkout. Inspect an explicitly supplied revision when it
-differs. Ask only for material rules the evidence leaves open.
+## Constructor and ownership checks
 
-Own the `ValueObject`/`Identifier` hierarchy, concrete IDs, media values, their creation,
-equality, hashing, replacements and exposed state. Use the [domain model guide](../domain/guide.md) for the shared domain
-foundation, aggregates guide for aggregate transitions, repositories guide for
-Gateway contracts, and testing guide for the domain test suite. Persistence mappings,
-JSON representation, HTTP, money, document formats and new business policies require
-evidence beyond this module and are outside this implementation recipe.
+```java
+public record DeliveryWindow(Instant start, Instant end) {
+    public DeliveryWindow {
+        Objects.requireNonNull(start);
+        Objects.requireNonNull(end);
+        if (!start.isBefore(end)) throw new IllegalArgumentException("empty or reversed window");
+    }
 
-## Reference workflow
+    public boolean contains(Instant time) {
+        return !time.isBefore(start) && time.isBefore(end);
+    }
+}
+```
 
-1. **Read the relevant implementation and tests before selecting a pattern.** Inspect the
-   base types, the nearest concrete type in the same aggregate package, its factories,
-   accessors, equality methods and callers. Record the source revision/local differences.
-   Inspect the target build and tests; do not upgrade Java or add dependencies to fit a
-   preferred example. The reference has a Gradle 7.6 wrapper, JUnit 5.9.2 in its conventions
-   and Java 17 compatibility settings for `buildSrc`; those settings alone do not pin the
-   domain compiler release.
-2. **Make a short contract from that evidence.** Identify the owning package, superclass,
-   fields, factory names, null/empty handling, normalization, equality components and
-   mutable aliases. Distinguish what the source implements from a requested change.
-   Missing business rules remain questions, not generated constraints.
-3. **Preserve the hierarchy and construction API.** `ValueObject` is an empty abstract
-   class. `Identifier` extends it and declares `String getValue()`. Concrete `<Root>ID`
-   classes extend `Identifier`, store a final `String`, have a private constructor,
-   `from(String)` and `unique()`, and live beside their aggregate. They are not records
-   or final classes in the reference. `unique()` delegates through `IdUtils.uuid()`.
-   Do not add a generic ID superclass with equality or a new utility for each aggregate.
-4. **Keep each ID's exact input policy.** Category, CastMember and Genre IDs preserve
-   nonnull input unchanged, including empty strings and spaces. `VideoID.from` calls
-   `toLowerCase()` before construction. None parses a UUID or checks existence. Keep
-   this distinction; do not add trimming, UUID validation, locale changes or case folding
-   to the other IDs under a claim of following the reference.
-5. **Implement the concrete equality and state contract.** IDs compare exact runtime
-   class and value, with `Objects.hash(getValue())`. `ImageMedia` compares checksum and
-   location; `AudioVideoMedia` compares checksum and raw location. Their technical IDs,
-   names and encoding state do not become equality fields. `Resource` has inherited
-   identity equality and exposes its original `byte[]`; `VideoResource` keeps the given
-   resource reference. Do not silently add defensive copies or full-field record equality.
-   If the task requires different semantics, explain and test the requested change.
-6. **Verify useful observable behavior.** Use real objects, JUnit `Assertions`, clear
-   given/when/then tests and `@DisplayName` on every unit test. No mocks, spies, Mockito or
-   Spring context. Test preservation or transformation of values, hash lookup, the actual
-   equivalence relation, immutable media replacement and relevant aliasing. An equality
-   assertion alone cannot prove a media state transition because status is excluded.
+This example assumes a nonempty half-open window. Test both endpoints. Derive
+inclusivity from the actual contract. Supply `java.time.Instant` and
+`java.util.Objects` in the owning package.
 
-## Decisions to preserve
+- Wrap identifiers by role when confusing two IDs would compile. Preserve tenant,
+  issuer, leading zeros and case unless the contract authorizes normalization.
+  Never parse a stored key as a UUID based only on the generator.
+- In a compact constructor assign `items = List.copyOf(items)` for an immutable
+  list of immutable non-null elements. A read-only view leaves input aliases live.
+  Preserve order, duplicate and null semantics deliberately.
+- Clone a `byte[]` on input and output. If content defines equality, pair
+  `Arrays.equals` with `Arrays.hashCode` or use an immutable value type.
+- For decimal values, decide whether scale participates in equality. Specify
+  currency, rounding mode and when rounding occurs before introducing normalization.
 
-| Task                                                      | Required distinction                                                                                                                                                      |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add an ID for a new aggregate                             | Use the concrete hierarchy and API above; choose its input behavior only from an approved analogous source or an explicit requirement. Ask if case handling is undecided. |
-| Reconstruct an existing ID                                | `from` accepts non-UUID strings. Preserve the per-type case rule; generation format is not a parsing restriction.                                                         |
-| Reconstruct media                                         | The full `with(...)` overload retains the supplied ID and state; the short overload generates an ID and, for audio/video, starts pending with an empty encoded location.  |
-| Move media to processing/completed                        | Return a replacement preserving the original object's state. Do not invent allowed-transition guards; inspect status and locations explicitly in tests.                   |
-| Replace Resource or VideoResource with a record/deep copy | That changes the reference's identity/aliasing behavior. Record the discrepancy instead of applying the rewrite as a style improvement.                                   |
-| Add a value absent from the reference                     | Inspect the approved nearest pattern, then ask for any missing validation/equality/operation rule. Do not infer currency, range, checksum or document policy.             |
-
-Keep these types in the aggregate's package (`domain.category`, `domain.genre`,
-`domain.castmember`, `domain.video`), with shared bases at `domain` and `IdUtils` at
-`domain.utils`. Use the reference's constructors, names and accessors rather than
-introducing a `domain.vo` layer, Lombok, framework annotations or a fluent builder.
-
-## Conditional references
-
-- Read [semantic contracts](semantic-contracts.md) when implementing or
-  reviewing an ID, media/resource type or enum lookup. It records exact source evidence,
-  per-type exceptions and contracts a broad immutability rule would otherwise overwrite.
-- Read [executable examples](java-example.md) when implementing the ID pattern
-  or writing value-object tests. It explains how to compile the complete production
-  assets with the existing JUnit examples and states their remaining prerequisites.
-
-The following assets are complete source files from the same domain module at commit
-`8d964ce4106c2299164e28980ae7553e2afbdc92`, not abbreviated snippets. Read only the row
-needed for the task, together with the shared bases or utility it imports. The
-[domain source index](../domain/source-index.md) covers all 12 types and their dependencies.
-
-| When working on                                              | Complete source                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The shared value/identifier hierarchy or generated ID format | [ValueObject](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/ValueObject.java), [Identifier](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/Identifier.java), [IdUtils](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/utils/IdUtils.java)                             |
-| Category identifiers                                         | [CategoryID](../../assets/java/CategoryID.java)                                                                                                                                                                                                                                                                                                   |
-| Cast member identifiers and role constants                   | [CastMemberID](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/castmember/CastMemberID.java), [CastMemberType](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/castmember/CastMemberType.java)                                                                                                    |
-| Genre identifiers                                            | [GenreID](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/genre/GenreID.java)                                                                                                                                                                                                                                             |
-| Video identifiers and their case rule                        | [VideoID](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/VideoID.java)                                                                                                                                                                                                                                             |
-| Media construction, equality and encoding replacements       | [AudioVideoMedia](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/AudioVideoMedia.java), [ImageMedia](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/ImageMedia.java), [MediaStatus](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/MediaStatus.java) |
-| Resource bytes and wrapper ownership                         | [Resource](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/Resource.java), [VideoResource](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/VideoResource.java)                                                                                                                        |
-| Rating labels or media-type lookup                           | [Rating](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/Rating.java), [VideoMediaType](../../assets/domain/src/main/java/com/robsonkades/admin/catalogo/domain/video/VideoMediaType.java)                                                                                                                          |
-
-Use the bundled shared sources for those imports. Keep the packages and signatures when assembling the
-sources; do not compile an asset and the checkout's duplicate class together.
-
-## Completion
-
-Show the chosen reference type/path, implementation or concrete findings, tests actually
-run and any unresolved rule. Confirm constructor/factory compatibility, per-type input
-handling, matching equality/hash behavior and the actual ownership of mutable state.
-Do not report `Resource` as deeply immutable or every subclass of `ValueObject` as
-having structural equality. Source compatibility checks and executed domain tests do
-not establish that an agent using the skill will make every intended decision.
+Verify independent equal values work as map keys. Mutate both the original input
+and a returned mutable value. Assert the model and its hash remain stable.
+If equality omits status or identity, check those fields directly after transitions.

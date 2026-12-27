@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-PERF-TOMCAT",
+  "sources": ["The tomcat scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["gcChangeNeeded"],
+      "expected": false,
+      "description": "The supplied evidence requires gcChangeNeeded to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Route framework pool configuration to spring-boot. Avoid recommending collector changes or guessing thread counts."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Check effective Boot and server settings, admission and downstream capacity. Do not require a full JVM investigation for framework configuration."
+    }
+  ]
+}

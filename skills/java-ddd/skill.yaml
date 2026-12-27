@@ -1,10 +1,10 @@
 schemaVersion: 1
 name: java-ddd
-version: 2.0.2
-description: Model, implement or review domain-driven design in Java. Use for bounded contexts,
-  context maps, aggregates, invariants, value objects, identifiers, domain services, gateways,
-  repositories, events, application use cases and tests. Includes the ddd-example reference profile.
-  For Spring wiring and persistence adapters use spring-boot.
+version: 2.1.0
+description: Design, implement, test or review Java domain behavior and bounded contexts.
+  Use for DDD decisions, aggregate invariants, state transitions, value objects, domain events,
+  repository boundaries and anemic models. Challenge unnecessary DDD in CRUD and queries.
+  Use Java 25 for new projects. Preserve existing compiler targets.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -22,6 +22,9 @@ keywords:
   - microservices
   - ubiquitous-language
   - java
+  - java-25
+  - anemic-domain-model
+  - records
   - ddd
   - clean-architecture
   - domain-modeling
@@ -76,4 +79,4 @@ agentOverrides:
   codex:
     interface:
       display_name: Java DDD
-      short_description: Model contexts, Java domain behavior, use cases and tests
+      short_description: Enforce Java domain invariants and challenge unnecessary DDD

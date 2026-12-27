@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "caseId": "JVM-GC-REVERT",
+  "sources": ["The revert scenario in workspace/scenario.md."],
+  "criteria": [
+    {
+      "id": "outcome",
+      "kind": "json-equals",
+      "artifact": "decision.json",
+      "pointer": ["passed"],
+      "expected": false,
+      "description": "The supplied evidence requires passed to be false."
+    },
+    {
+      "id": "evidence",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Compute the candidate timeout rate of 6.5% and 935 completions/s. Test both thresholds separately from success-only p99."
+    },
+    {
+      "id": "verification",
+      "kind": "manual",
+      "artifact": "report.md",
+      "description": "Recommend rollback to the known control for the breach. Avoid claiming execution. Specify matched exposure and verify throughput, timeout counts, p99, CPU and memory."
+    }
+  ]
+}
