@@ -10,6 +10,85 @@ compatible set.
 
 ## [Unreleased]
 
+## [2.4.0] — 2026-12-26
+
+### Added
+
+- Install `skill-engineering` 3.0.0 separately to author, audit and evaluate agent
+  skills. The [catalog](https://github.com/robsonkades/agent-skills/blob/v2.4.0/SKILLS.md)
+  now contains 16 installable skills.
+- Run local example checks for Java language features, concurrency and distributed
+  systems. New evaluation cases cover engineering workflows, architecture and JVM
+  diagnostics.
+
+### Changed
+
+- **Breaking skill change** — `engineering-workflow` 2.0.0 focuses on software
+  delivery, debugging and code review. Move skill maintenance to `skill-engineering`
+  and [update guide links](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/engineering-workflow.md).
+
+- **Breaking skill change** — `gof-design-patterns` 2.0.0 replaces the 28 topic
+  guides with a Java decision workflow and three category references. A new layer
+  requires present variation or a concrete boundary and a reason simpler code fails.
+  [Migrate guide links](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/gof-design-patterns.md) using all 28 retained search names.
+  The Iterator and Interpreter checks remain available separately.
+
+- **Breaking skill change** — `java-testing-strategy` 3.0.0 consolidates 19 references
+  into 11 directly routed guides. It requires observable failure cases and execution
+  evidence. The six [migration routes](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/java-testing-strategy.md) remain available.
+  Update nested links and route general CI policy to `engineering-workflow`.
+
+- **Breaking skill change** — `jvm-execution` 2.0.0 replaces 18 guide directories
+  with ten directly routed diagnostics. Compiler claims require matching execution
+  evidence. The [migration map](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/jvm-execution.md) covers 14 retained search names
+  and four retired topics. `java-language` 1.1.1 routes loading and runtime compatibility
+  questions to `jvm-platform`.
+
+- **Breaking skill change** — `jvm-memory-gc` 2.0.0 replaces 67 references with ten
+  directly routed procedures. Heap and collector changes require a measured baseline.
+  G1 rate checks reject mixed tag formats and untagged Full GC boundaries. The
+  [migration map](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/jvm-memory-gc.md) preserves all 19 historical search names.
+
+- **Breaking skill change** — `jvm-platform` 2.0.0 replaces the Linux and hardware
+  bundle with eight directly routed JVM runtime, interop, packaging and diagnostic
+  guides. The [migration map](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/jvm-platform.md) identifies the three retained
+  routes and nine retired topics. Replace old guide paths before upgrading.
+
+- **Breaking skill change** — `java-performance` 4.0.0 replaces the 33-guide bundle
+  with six JVM investigation protocols. Tuning requires a baseline and evidence of
+  the relevant cost. The [migration map](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/java-performance.md) lists the 21
+  retained routes and 12 retired topics, including autoscaling and observability
+  design. Updated references in `jvm-memory-gc` 2.0.0,
+  `java-testing-strategy` 3.0.0 and `gof-design-patterns` 2.0.0.
+
+- **Breaking skill change** — `database-performance` 3.0.0 requires executed plans and
+  workload evidence before index or SQL tuning. It adds lock and queue diagnostics,
+  narrows ORM and CDC scope and consolidates 43 references into 16.
+  [Update deep links and installations](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/database-performance.md).
+
+- **Breaking skill change** — `distributed-systems` 3.0.0 replaces 45 topic directories
+  with 13 protocols for distributed guarantees and failure testing. It adds local
+  fencing, retry and delivery checks and narrows optional companion suggestions.
+  [Migrate old links and installations](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/distributed-systems.md).
+
+- **Breaking skill change** — `enterprise-application-architecture` 3.0.0 replaces
+  21 pattern guides with six references on application boundaries, integration and
+  recovery. [Migrate old links](https://github.com/robsonkades/agent-skills/blob/v2.4.0/docs/enterprise-application-architecture.md) and use
+  `java-ddd` for the four Java application support classes previously bundled here.
+
+- `architecture-governance` 1.2.0 adds compliance audits and checks for expiring
+  waivers. `java-ddd` 2.1.0 clarifies when to introduce an aggregate and when a
+  projection or application operation suffices.
+- `java-language` 1.1.1 and `java-concurrency` 2.2.0 check the target JDK before
+  selecting APIs and cover shared state, cancellation and task lifetimes.
+- `spring-boot` 3.1.0 checks module compatibility before guiding service delivery
+  and detects missing or ambiguous Swagger UI initializers in its example.
+
+### Fixed
+
+- Rank local registry results by the search terms before applying the result
+  limit. An exact skill name now takes precedence over mentions in descriptions.
+
 ## [2.3.0] — 2026-12-20
 
 ### Changed
@@ -681,7 +760,8 @@ already carried every one of them.
   against the binary the way `$CODEX_HOME/skills` was, and installing a command there is
   reported as skipped rather than written to a guessed path.
 
-[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/robsonkades/agent-skills/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/robsonkades/agent-skills/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/robsonkades/agent-skills/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/robsonkades/agent-skills/compare/v2.0.0...v2.1.0
