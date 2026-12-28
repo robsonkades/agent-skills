@@ -5,6 +5,17 @@ Procure a seção do pacote que você usava. O nome indicado na linha **Instale*
 `Retirado` indica um assunto que saiu daquela versão do catálogo.
 Confira os [passos de migração](../SKILLS.md#migração) antes de mudar o lockfile.
 
+Se você conhece apenas o nome antigo, use a busca para localizar o pacote atual.
+Por exemplo, os dois comandos abaixo devem mostrar `java` no catálogo oficial.
+
+```bash
+npx @jvm-expert/agent-skills search java-performance --limit 1
+npx @jvm-expert/agent-skills search jvm-memory-gc --limit 1
+```
+
+Instale `java` uma única vez para os dois assuntos. Para conferir todas as
+substituições, consulte a [tabela dos 16 nomes anteriores](../SKILLS.md#migrating-from-an-older-catalog).
+
 ## jvm-memory-gc
 
 **Instale** [`java`](../skills/java/SKILL.md) e consulte o [guia do tópico](../skills/java/references/memory-gc.md).

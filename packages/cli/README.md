@@ -39,6 +39,24 @@ Global options include `--json`, `--verbose`, `--quiet`, `--no-color`,
 `--no-update-check`, `--help` and `--version`. The HTTP client also accepts
 `--allow-insecure` for development. Prefer HTTPS.
 
+## Find a package
+
+Search accepts a topic or a former skill name. Quote multiword queries. In the
+[official catalog](https://github.com/robsonkades/agent-skills/blob/main/SKILLS.md),
+these searches return `development`, `java` and `database` first, respectively.
+
+```bash
+agent-skills search PR --limit 1
+agent-skills search java-performance --limit 1
+agent-skills search "query plans" --limit 1
+agent-skills info java
+```
+
+Use the returned name for installation. For example, `java-performance` is a
+search keyword for `java`. An existing installation under the old name needs
+an [explicit migration](https://github.com/robsonkades/agent-skills/blob/main/SKILLS.md#migrating-from-an-older-catalog).
+If you configured multiple sources, add `--registry <name>` to check one of them.
+
 ## Targets and scope
 
 `install`, `update`, `uninstall` and `list` accept `--agent`, `--global`,
@@ -67,9 +85,13 @@ The Codex adapter skips these kinds with a warning.
 
 ## Versions and lockfiles
 
+The npm package and the installed skills have independent versions. Check the
+CLI with `agent-skills --version`, published skill versions with `info java`
+and installed versions with `list --project`.
+
 ```bash
 agent-skills install java spring-boot --project --agent claude
-agent-skills install "java@^5.0.0" --project --agent claude --dry-run
+agent-skills install "java@^5.1.0" --project --agent claude --dry-run
 agent-skills update java --project --agent claude --dry-run
 agent-skills update --major --project --agent claude --dry-run
 ```

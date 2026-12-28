@@ -1,13 +1,23 @@
 # Skill catalog
 
-Choose the package that owns the decision. Each has one `SKILL.md` and links to
-specialized guides. Install only the packages you need. See the [registry](registry/skills.yaml)
-for versions and integrity hashes and the [migration map](registry/MIGRATIONS.md)
-for previous names.
+Each package includes its entrypoint, local guides and any examples or checks it
+needs. Start with [one skill](README.md#install-your-first-skill) or preview the
+entire catalog below. Remove names you do not need. The official packages have
+no dependencies on each other.
 
 ```bash
 npx @jvm-expert/agent-skills install architecture database development java spring-boot --project --agent codex --dry-run
 ```
+
+## Choose by decision
+
+| If the request mentions…   | Choose based on what needs proof                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| A slow Spring endpoint     | `spring-boot` for wiring and interceptors, `database` for the emitted SQL and pool waits, `java` for JVM profiles and GC pauses.            |
+| Locks or timeouts          | `java` for a local executor, `database` for a blocked transaction, `architecture` for a lease or retry across processes.                    |
+| A failing integration test | `java` for test isolation and fixture lifetime, `spring-boot` for a test slice, bean override or cached application context.                |
+| A migration                | `architecture` for service ownership, `database` for schema changes and recovery, `development` for the release plan and rollback criteria. |
+| A review                   | `development` for the review process or a skill audit. Choose the technical package for a specific design or runtime question.              |
 
 ## Packages
 
@@ -60,8 +70,10 @@ and [OpenAPI documentation](skills/spring-boot/references/web/complete-api-docum
 
 ## Migrating from an older catalog
 
-Former names remain searchable. Use `install` to change package names and `update`
-to change versions of the same package. Install each replacement once.
+The [v2.5.0 release](https://github.com/robsonkades/agent-skills/releases/tag/v2.5.0)
+consolidated 16 skills into five. Former names remain search keywords. A search
+result gives you the replacement name to install. `update` changes a version
+under the same name. It cannot rename an installation.
 
 | Current package | Replaces                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -71,12 +83,36 @@ to change versions of the same package. Install each replacement once.
 | `java`          | [java-language](registry/MIGRATIONS.md#java-language), [java-concurrency](registry/MIGRATIONS.md#java-concurrency), [java-testing-strategy](registry/MIGRATIONS.md#java-testing-strategy), [java-performance](registry/MIGRATIONS.md#java-performance), [jvm-memory-gc](registry/MIGRATIONS.md#jvm-memory-gc), [jvm-execution](registry/MIGRATIONS.md#jvm-execution), [jvm-platform](registry/MIGRATIONS.md#jvm-platform) |
 | `spring-boot`   | Same name. See [earlier Spring packages](registry/MIGRATIONS.md#spring-boot).                                                                                                                                                                                                                                                                                                                                             |
 
-```bash
-npx @jvm-expert/agent-skills search java-performance
-npx @jvm-expert/agent-skills install java --project --agent codex --dry-run
-```
+### Upgrade a project
+
+1. List the current installations. Save local edits, `skills.lock` and a registry
+   revision that still serves the original versions. Keep the original scope and agents.
+2. Find each replacement and preview it once. For example, a Codex project using
+   both `java-performance` and `jvm-memory-gc` needs one installation of `java`.
+
+   ```bash
+   npx @jvm-expert/agent-skills list --project --agent codex
+   npx @jvm-expert/agent-skills search java-performance
+   npx @jvm-expert/agent-skills install java --project --agent codex --dry-run
+   ```
+
+3. Check the source, version and destination. Repeat the install without
+   `--dry-run`. Verify `.agents/skills/java/SKILL.md`, the installed version and
+   the lockfile. Update scripts and old guide links using the [topic map](registry/MIGRATIONS.md).
+4. Preview removal only for old packages still listed. For example, run
+   `npx @jvm-expert/agent-skills uninstall java-performance --project --agent codex --dry-run`.
+   Remove the flag after checking the paths. Recheck the lockfile, especially
+   when another agent still has a copy of that package.
+
+If an old pin is unavailable, [select an explicit version](packages/cli/README.md#versions-and-lockfiles).
+To roll back, restore the saved lockfile and reinstall the original names from
+the saved registry revision. A lockfile alone cannot restore missing packages.
 
 ### Migração
+
+Use `npx @jvm-expert/agent-skills` no lugar de `agent-skills` se a CLI não estiver
+instalada globalmente. Os nomes antigos servem para busca. Instale o nome atual
+da tabela uma única vez, mesmo quando ele substitui vários pacotes.
 
 1. Confira os nomes, agentes e escopos com `agent-skills list`. Consulte o mapa da
    família e procure os nomes antigos em scripts, dependências e no `skills.lock`.
@@ -94,8 +130,8 @@ npx @jvm-expert/agent-skills install java --project --agent codex --dry-run
 
 3. Confira origem, versão e caminhos. Use `agent-skills info spring-boot` para
    consultar versões e `--registry` para restringir a origem. Veja as
-   [regras de versão](packages/cli/README.md#versions-and-lockfiles) e as
-   [sugestões opcionais](packages/cli/README.md#direct-suggestions).
+   [regras de versão](packages/cli/README.md#versions-and-lockfiles).
+   Os cinco pacotes são independentes. Informe todos os nomes desejados no comando.
 4. Execute o comando escolhido sem `--dry-run`. Confira os arquivos instalados e o
    lockfile. Atualize os scripts e caminhos de referência antes de remover pacotes antigos.
 5. Remova apenas os pacotes antigos que ainda aparecem em `agent-skills list`.

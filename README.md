@@ -1,17 +1,26 @@
 # agent-skills
 
-Install and manage versioned skills for **Claude Code** and **Codex**. Each package
-contains instructions and supporting files. The CLI resolves dependencies, checks
-package integrity and writes the layout each agent expects.
+Install and update versioned skills for **Claude Code** and **Codex**. The CLI
+checks package integrity, writes each agent's layout and records project versions
+in `skills.lock`.
 
-[Choose a skill](SKILLS.md) · [CLI reference](packages/cli/README.md) · [Author a package](packages/core/FORMAT.md) · [Contribute](CONTRIBUTING.md)
+[Skill catalog](SKILLS.md) · [CLI reference](packages/cli/README.md) · [Releases](https://github.com/robsonkades/agent-skills/releases) · [Migração em português](SKILLS.md#migração)
 
-The catalog has five packages. Choose [`architecture`](skills/architecture/SKILL.md)
-for design decisions, [`database`](skills/database/SKILL.md) for SQL,
-[`development`](skills/development/SKILL.md) for delivery and skill authoring,
-[`java`](skills/java/SKILL.md) for Java and the JVM, and
-[`spring-boot`](skills/spring-boot/SKILL.md) for Boot 4 services.
-[Upgrading from a previous catalog?](SKILLS.md#migrating-from-an-older-catalog)
+## Choose a skill
+
+Each of the five skills works on its own. Choose by the decision you need to make.
+
+| Package                                        | Example request                                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [`architecture`](skills/architecture/SKILL.md) | Should we split this service? Check ownership, event delivery and recovery after a failed write.       |
+| [`database`](skills/database/SKILL.md)         | Explain a slow PostgreSQL query and decide whether the read benefit justifies a new index.             |
+| [`development`](skills/development/SKILL.md)   | Review a pull request, plan a rollback or evaluate whether an agent skill selects the right procedure. |
+| [`java`](skills/java/SKILL.md)                 | Diagnose a JVM memory spike, a virtual thread bottleneck or a flaky Testcontainers test.               |
+| [`spring-boot`](skills/spring-boot/SKILL.md)   | Trace a Spring Boot 4 transaction through a proxy or verify an MVC endpoint and its OpenAPI contract.  |
+
+**Upgrading from the 16-skill catalog?** Search for the former name and install
+its replacement once. For example, `java-performance` and `jvm-memory-gc` both
+map to `java`. [Check the migration table before removing old installs](SKILLS.md#migrating-from-an-older-catalog).
 
 ## Install your first skill
 
@@ -30,12 +39,16 @@ It leaves the agent directory and `skills.lock` unchanged.
 
 ```bash
 npx @jvm-expert/agent-skills install java --project --agent codex
-npx @jvm-expert/agent-skills list --project
+npx @jvm-expert/agent-skills list --project --agent codex
 ```
 
-Look for `java` under Codex in the list. The project now has
-`.agents/skills/java/SKILL.md`, a generated `agents/openai.yaml`
-inside that directory and a `skills.lock` at the project root.
+Look for `java` under Codex. Check these files in the project root.
+
+```text
+.agents/skills/java/SKILL.md
+.agents/skills/java/agents/openai.yaml
+skills.lock
+```
 
 ## Choose where to install
 
@@ -53,16 +66,27 @@ See the [adapter capabilities](packages/core/FORMAT.md#projection-contract) for 
 
 ## Find and maintain skills
 
+Search accepts topics and former names. Use the package name from the result
+with `info`, `install` and `update`. To install several skills, list them before
+`--agent`. For example, preview Java and Spring Boot for both agents together.
+
 ```bash
-npx @jvm-expert/agent-skills search profiling
+npx @jvm-expert/agent-skills search java-performance
 npx @jvm-expert/agent-skills info java
-npx @jvm-expert/agent-skills install java spring-boot --project --agent codex --dry-run
+npx @jvm-expert/agent-skills install java spring-boot --project --agent claude codex --dry-run
+```
+
+To change the original Codex installation, preview the update or removal
+and review the paths before dropping `--dry-run`.
+
+```bash
 npx @jvm-expert/agent-skills update java --project --agent codex --dry-run
 npx @jvm-expert/agent-skills uninstall java --project --agent codex --dry-run
 ```
 
-Review each plan before dropping `--dry-run`. Each catalog skill works independently.
-Name every package you want to install.
+The npm version identifies the **CLI**. Each **skill** has its own version in
+the [catalog](SKILLS.md#packages). Use `npx @jvm-expert/agent-skills --version`
+to check the CLI and `list --project` to check installed skills.
 
 For a team project, commit `skills.lock` and document the install command with the
 package names and target agents. Teammates can repeat that command while the pinned
@@ -71,14 +95,14 @@ explains how to change a pin.
 
 ## Documentation
 
-| I want to…                                                  | Read                                                                                          |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Choose a package or replace an old name                     | [Skill catalog](SKILLS.md) and [migration checklist in Portuguese](SKILLS.md#migração)        |
-| Configure agents or automate the CLI                        | [Commands, options and configuration](packages/cli/README.md)                                 |
-| Diagnose a failure                                          | [Error and exit codes](packages/cli/ERRORS.md)                                                |
-| Share a package                                             | [Package format](packages/core/FORMAT.md) and [registry protocol](registry/README.md)         |
-| Check what the installer protects or report a vulnerability | [Security policy](SECURITY.md)                                                                |
-| Work on the repository                                      | [Contributor guide](CONTRIBUTING.md), [architecture](ARCHITECTURE.md) and [design](DESIGN.md) |
-| Evaluate a skill                                            | [Evaluation workflow](scripts/evaluation/README.md)                                           |
+| I want to…                                                  | Read                                                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Replace an old name                                         | [Upgrade checklist](SKILLS.md#migrating-from-an-older-catalog) and [topic map](registry/MIGRATIONS.md) |
+| Configure agents or automate the CLI                        | [Commands, options and configuration](packages/cli/README.md)                                          |
+| Diagnose a failure                                          | [Error and exit codes](packages/cli/ERRORS.md)                                                         |
+| Share a package                                             | [Package format](packages/core/FORMAT.md) and [registry protocol](registry/README.md)                  |
+| Check what the installer protects or report a vulnerability | [Security policy](SECURITY.md)                                                                         |
+| Work on the repository                                      | [Contributor guide](CONTRIBUTING.md), [architecture](ARCHITECTURE.md) and [design](DESIGN.md)          |
+| Evaluate a skill                                            | [Evaluation workflow](scripts/evaluation/README.md)                                                    |
 
 [Release history](CHANGELOG.md) · [Apache-2.0](LICENSE)

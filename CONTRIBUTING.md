@@ -71,6 +71,19 @@ and `docs(cli): explain registry precedence`. Mark breaking changes with `!` or 
 
 ## Contributing a skill
 
+Start with the [catalog](SKILLS.md#choose-by-decision). Extend the existing owner
+when a request changes a decision it already covers. Keep each official domain
+usable as the only installed skill.
+
+- Keep `SKILL.md` at 150 lines or fewer. Match the folder name and manifest
+  description. Include concrete triggers and a `Do NOT use for` boundary.
+- Give each required file a trigger and a read deadline. Follow local selectors
+  down to the relevant guide, script or fixture. Resolve package paths locally.
+  Exclude parent paths, sibling handoffs, dependencies and suggestions.
+- Preserve fixture contracts and historical search terms. Give every keyword
+  one owner. When moving a root rule, record its new local path or explain why
+  it duplicates a retained rule or adds no decision.
+
 Packages live under `skills/<name>/`. Start a new package from the repository root
 after building the workspace.
 
@@ -116,6 +129,13 @@ validation (3). Invalid invocation exits with 2. Warnings can still pass validat
 Both `registry:build` and `registry:check` also check description agreement, required
 packages, published ranges, cycles, suggestions and declared Markdown references.
 A successful catalog check alone cannot establish agent behavior.
+
+After building the workspace and regenerating the index, run
+`node --test scripts/domain-isolation.test.mjs` for the official catalog.
+It checks both adapter layouts, local routes, keyword ownership and migration
+names. Use the [paired prompts](scripts/evaluation/domain-isolation.md) to test
+how an agent responds to missing evidence or pressure to agree. Keep these
+observations separate from the automated checks.
 
 ### Evaluation cases
 

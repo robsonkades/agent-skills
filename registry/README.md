@@ -96,6 +96,21 @@ The HTTP driver can fall back to a cached index when fetching it fails. Getting 
 manifest for `info` or installation still requires the archive. Use HTTPS for
 remote sources. See [transport and archive limits](../SECURITY.md#controls).
 
+## Search ranking
+
+Within each registry, every query term must occur in the combined package name,
+keywords and description. Matching ignores case. For the full query, results
+rank by exact name, name prefix, exact keyword, name substring, keyword substring,
+then description substring. Ties sort by package name.
+
+For example, `PR` matches an explicit keyword on `development` and two letters
+inside `spring-boot`. The keyword wins. Historical names work the same way.
+They help users find the current name, while installation still resolves a
+package by name and version. See the [ranking implementation](../packages/registry/src/search.ts).
+
+Across registries, results follow registry order. Use `--registry <name>` to
+inspect a single source.
+
 ## Precedence and conflict resolution
 
 - `registry list` shows lookup order. `registry add` appends unless given `--first`.
