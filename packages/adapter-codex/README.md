@@ -1,18 +1,12 @@
 # @jvm-expert/adapter-codex
 
-OpenAI Codex adapter for agent-skills.
+`CodexAdapter` detects Codex and plans skill directories for
+[agent-skills](https://github.com/robsonkades/agent-skills). The global root is
+`$CODEX_HOME/skills` or `~/.codex/skills`. The project root is `.agents/skills`.
+The adapter returns no location for commands or workflows.
 
-Part of [agent-skills](https://github.com/robsonkades/agent-skills), a package manager for AI
-coding-agent skills. Most people want the CLI:
+It preserves supported `metadata`, supplies a missing `metadata.short-description`
+and generates `agents/openai.yaml`. Configure presentation with
+`agentOverrides.codex.interface` in `skill.yaml`.
 
-```bash
-npx @jvm-expert/agent-skills install java-performance
-```
-
-Installs to `\/skills` globally (default `~/.codex/skills`) and `.agents/skills` per
-project, synthesising `metadata.short-description` and `agents/openai.yaml` from neutral
-manifest fields.
-
-## Licence
-
-Apache-2.0
+[Supported fields](https://github.com/robsonkades/agent-skills/blob/main/packages/core/FORMAT.md#projection-contract) · [CLI options](https://github.com/robsonkades/agent-skills/blob/main/packages/cli/README.md)

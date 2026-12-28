@@ -1,12 +1,13 @@
 schemaVersion: 1
 name: spring-boot
-version: 3.1.0
-description: Implement, review, test or diagnose Spring Boot 4 services and their Spring wiring.
-  Use for configuration, MVC, JPA, transactions, events, API security, HTTP clients, observability
-  and Boot integration tests, including Clean Architecture and hexagonal adapters. Cover
-  springdoc and OpenAPI requests such as "documente a API",
-  "gere o Swagger" and "documente este controller". Excludes Boot 3 migration, standalone domain
-  modeling and framework-independent architecture or tuning.
+version: 3.2.0
+description: >-
+  Build, review, test or diagnose Spring Boot 4 services and framework wiring. Cover
+  beans, profiles, MVC, JPA, transaction proxies, event listeners, API security,
+  OAuth2/JWT, HTTP clients, Actuator, Micrometer, test slices, hexagonal adapters and
+  springdoc/OpenAPI ("documente a API", "gere o Swagger", "documente este
+  controller"). Do NOT use for Boot 3 migration, framework-independent design, domain
+  modeling, SQL optimization or VM analysis.
 license: Apache-2.0
 authors:
   - name: agent-skills contributors
@@ -17,24 +18,17 @@ repository:
   url: https://github.com/robsonkades/agent-skills
   directory: skills/spring-boot
 keywords:
-  - java
   - spring-boot
   - dependency-injection
   - configuration
-  - clean-architecture
-  - use-cases
   - dependency-rule
   - hexagonal-architecture
   - ports-and-adapters
-  - architecture
   - jpa
   - hibernate
-  - sql-server
   - observability
   - micrometer
   - actuator
-  - testing
-  - testcontainers
   - spring-mvc
   - openapi
   - springdoc
@@ -52,7 +46,6 @@ keywords:
   - cors
   - spring
   - transactions
-  - events
   - spring-modulith
   - spring-boot-clean-architecture
   - spring-boot-hexagonal-architecture
@@ -63,6 +56,11 @@ keywords:
   - spring-http-clients
   - spring-security-for-apis
   - spring-transactions-and-events
+  - framework wiring
+  - test slices
+  - spring context
+  - test service connections
+  - SQL Server driver
 files:
   - SKILL.md
   - skill.yaml
@@ -90,19 +88,6 @@ files:
   - assets/springdocs-reference/pom.xml
   - assets/springdocs-reference/src/
 dependencies: []
-suggests:
-  - architecture-governance
-  - distributed-systems
-  - java-concurrency
-  - database-performance
-  - java-performance
-  - enterprise-application-architecture
-  - gof-design-patterns
-  - java-ddd
-  - java-language
-  - java-testing-strategy
-  - jvm-platform
-  - engineering-workflow
 capabilities:
   - reads-source
   - runs-commands

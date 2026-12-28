@@ -7,12 +7,12 @@ identity, state ownership and the point at which success becomes final.
 ## Mandatory routes
 
 - For extraction, wiring or transaction ownership read
-  [composition and migration](../architecture/composition-and-migration.md).
+  composition and migration `references/architecture/composition-and-migration.md`.
 - For implementation or review of a dependency rule read
-  [boundary verification](../architecture/boundary-verification.md).
+  boundary verification `references/architecture/boundary-verification.md`.
 - Only for explicit alignment with the catalog DDD example read
-  [reference alignment](../architecture/ddd-reference-alignment.md).
-- When substituting adapters also apply [port contracts](../hexagonal-architecture/guide.md).
+  reference alignment `references/architecture/ddd-reference-alignment.md`.
+- When substituting adapters also apply port contracts `references/hexagonal-architecture/guide.md`.
 
 ## Decide what must cross
 
@@ -28,4 +28,4 @@ identity, state ownership and the point at which success becomes final.
   multiply DTOs, rename packages or split builds to imitate a diagram.
 
 Demonstrate both dependency direction and preserved observable behavior. State permitted
-coupling explicitly. For standalone domain decisions use `java-ddd` when available.
+coupling explicitly. Exclude standalone domain decisions.

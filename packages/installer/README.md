@@ -1,23 +1,10 @@
 # @jvm-expert/installer
 
-The atomic, rollback-safe skill installation engine.
+`AtomicInstaller` turns an adapter's layout into an installed directory or single file.
+It stages files beside the destination, swaps the package into place and records
+file hashes for drift detection and removal. Each target commits independently.
 
-Part of [agent-skills](https://github.com/robsonkades/agent-skills), a package manager for AI
-coding-agent skills. Most people want the CLI:
+`SafeExtractor` checks archive entries and size limits using the shared path rules
+from `@jvm-expert/core`.
 
-```bash
-npx @jvm-expert/agent-skills install java-performance
-```
-
-The single write path into an agent's skill directory. Everything security-critical about
-turning an untrusted package into files on disk lives here: path safety, archive extraction
-limits, integrity verification, and the staged-then-renamed commit.
-
-Concentrating it in one place is what lets every present and future agent adapter inherit the
-same guarantees without re-implementing them.
-
-See [SECURITY.md](https://github.com/robsonkades/agent-skills/blob/main/SECURITY.md).
-
-## Licence
-
-Apache-2.0
+[Installation lifecycle](https://github.com/robsonkades/agent-skills/blob/main/ARCHITECTURE.md#5-installation-lifecycle) · [Security policy](https://github.com/robsonkades/agent-skills/blob/main/SECURITY.md)

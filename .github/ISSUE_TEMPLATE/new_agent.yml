@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Adding an agent is one adapter package and no change to the core — see
-        [docs/adding-an-agent.md](https://github.com/robsonkades/agent-skills/blob/main/docs/adding-an-agent.md).
+        [the adapter guide](https://github.com/robsonkades/agent-skills/blob/main/CONTRIBUTING.md#adding-an-adapter).
 
         The research below is the hard part, and the part we cannot do without access to the
         agent. Please verify against the real thing rather than its documentation.

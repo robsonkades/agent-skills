@@ -32,7 +32,7 @@ if (
         json({
           schemaVersion: 1,
           id: 'RUNTIME-CALIBRATION',
-          skill: 'java-performance',
+          skill: 'java',
           classification: 'development',
           request: 'fixtures/request.md',
           fixtures: [],
@@ -141,9 +141,7 @@ if (
   for (const scenario of scenarios) {
     const prepared = await prepare(root, 'cases/runtime.json', {
       condition: scenario.condition,
-      ...(scenario.condition === 'current'
-        ? { skillDirectory: join(repo, 'skills/java-performance') }
-        : {}),
+      ...(scenario.condition === 'current' ? { skillDirectory: join(repo, 'skills/java') } : {}),
     });
     const runtime = {
       schemaVersion: 1,

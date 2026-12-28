@@ -47,13 +47,15 @@ Keep both targets disposable.
 - `UseCaseTest` (5) runs direct policy checks and a fake. Run the same
   [insert/find contract](src/test/java/example/hexagonal/application/OrderStoreContract.java)
   against JDBC. Assert absence, full round trip, both duplicate shapes and original value.
-- `IntegrationTest` (10) must cover both drivers, missing principal, invalid stored data,
+- `IntegrationTest` (11) must exclude direct injection of the raw use case and cover both drivers, missing principal, invalid stored data,
   audit failure, rollback and a caller rolling back after the inner result. Observe
   final rows outside any test-managed transaction.
 - `ArchitectureTest` (3) must select expected production classes and reject forbidden
   Spring and JDBC dependencies. Broad `java..` allowances can leak `java.sql` into core.
 
-For a sensitivity check in a disposable copy, bypass the transaction wrapper and expect
+In a disposable copy, register a separate `CreateOrder` bean and mark the wrapped port
+primary. Require `onlyDecoratedOrdersCanBeInjected` to fail. Restore the original.
+For another sensitivity check, bypass the transaction wrapper and expect
 the rollback test to expose the first write. Change to `REQUIRES_NEW` and expect the
 caller rollback check to fail. Restore between trials and use `mvn -B clean test`.
 

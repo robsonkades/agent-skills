@@ -19,7 +19,7 @@ service.changeNote("A", clientVersion, null); // conditional edit; null clears t
 entity; Hibernate's `@Version` checks the version when an update is written. A same-value
 edit may emit no UPDATE: this example accepts its initial comparison and does not request
 an additional optimistic read check. If that stronger validation is required, use the
-[lock-mode decision](../../references/jpa/writes-and-concurrency.md).
+lock-mode decision `references/jpa/writes-and-concurrency.md`.
 Neither operation reconstructs a detached entity or overwrites omitted description/stock fields.
 
 [InventoryException](src/main/java/example/persistence/InventoryException.java) gives

@@ -33,7 +33,7 @@ export function validateSkillName(name: string): readonly string[] {
   }
   if (!SKILL_NAME_PATTERN.test(name)) {
     problems.push(
-      'must be lowercase alphanumerics separated by single hyphens (e.g. "java-performance")',
+      'must be lowercase alphanumerics separated by single hyphens (e.g. "spring-boot")',
     );
   }
   if (name.includes('--')) {
@@ -50,7 +50,7 @@ export function assertValidSkillName(name: string): void {
   if (problems.length === 0) return;
   throw new AgentSkillsError(ErrorCode.INVALID_SKILL_NAME, `Invalid skill name "${name}"`, {
     details: problems.map((problem) => `- ${problem}`),
-    hints: ['Skill names look like: java-performance, jvm-gc-tuning, react-testing'],
+    hints: ['Skill names look like: spring-boot, java, architecture'],
     data: { name, problems },
   });
 }
@@ -72,17 +72,17 @@ export interface SkillRef {
  * Parses `[registry:]name[@range]`.
  *
  * Examples:
- *   java-performance
- *   java-performance@1.2.0
- *   java-performance@^1.2.0
- *   java-performance@latest
- *   company:java-performance@~1.0
+ *   spring-boot
+ *   spring-boot@3.2.0
+ *   spring-boot@^3.2.0
+ *   spring-boot@latest
+ *   company:spring-boot@~3.2
  */
 export function parseSkillRef(raw: string): SkillRef {
   const text = raw.trim();
   if (text === '') {
     throw new AgentSkillsError(ErrorCode.USAGE, 'Empty skill reference', {
-      hints: ['Expected something like: java-performance or java-performance@1.2.0'],
+      hints: ['Expected something like: spring-boot or spring-boot@3.2.0'],
     });
   }
 
@@ -98,7 +98,7 @@ export function parseSkillRef(raw: string): SkillRef {
         ErrorCode.USAGE,
         `Invalid registry qualifier "${registry}" in "${raw}"`,
         {
-          hints: ['Registry names are lowercase, e.g. official:java-performance'],
+          hints: ['Registry names are lowercase, e.g. official:spring-boot'],
           data: { raw },
         },
       );

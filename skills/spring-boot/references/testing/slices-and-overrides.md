@@ -14,7 +14,10 @@ This security-aware slice also needs Boot's `spring-boot-starter-security-test`:
 `spring-security-test` alone supplies request helpers but does not supply Boot's
 security slice auto-configuration. Missing `HttpSecurity` during context setup can
 be a test-classpath defect; removing the real chain would hide it.
-`@MockitoBean` belongs to Spring Framework; it can replace **or create** by default.
+Check the resolved Framework API before changing an override. Use `@MockitoBean`
+on Framework 6.2+ where supported. When inspecting older tests, verify legacy
+`@MockBean` availability separately. Never import that legacy recipe into Boot 4.
+`@MockitoBean` can replace **or create** by default.
 For a slice where the service is intentionally excluded, creation is appropriate. For
 a full wiring test, `enforceOverride = true` can protect the claim that a real bean
 existed. Confirm target support before using it. Names/qualifiers matter when multiple

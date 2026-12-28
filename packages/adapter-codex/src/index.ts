@@ -110,9 +110,7 @@ export class CodexAdapter implements AgentAdapter {
     scope: InstallScope,
     ctx: LocationContext,
   ): AgentLocation | undefined {
-    // Codex's custom-prompt directory has not been verified against the binary the way the
-    // skills path was, so this adapter declares no home for commands rather than guessing one
-    // and writing where Codex may never look (docs/adding-an-agent.md).
+    // Only skill locations have been verified against the Codex binary.
     if (kind !== 'skill') return undefined;
 
     const shape = { shape: 'directory', extension: '' } as const;

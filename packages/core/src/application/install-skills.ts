@@ -73,7 +73,7 @@ export class InstallSkills {
     }
     if (options.refs.length === 0) {
       throw new AgentSkillsError(ErrorCode.USAGE, 'No skills given', {
-        hints: ['agent-skills install java-performance'],
+        hints: ['agent-skills install java'],
       });
     }
 

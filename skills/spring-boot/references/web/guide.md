@@ -11,7 +11,7 @@ message converters. Reproduce failures with sanitized input and the same dispatc
 - For body limits, untrusted JSON or input memory pressure read [request bounds](request-bounds.md).
 - For async work, uploads, streaming, quotas, Tomcat tuning or timeout changes read
   [capacity and lifecycle](capacity-and-lifecycle.md).
-- For new routes or caller-dependent behavior read [security](../security-for-apis/guide.md).
+- For new routes or caller-dependent behavior read security `references/security-for-apis/guide.md`.
   For a changed published contract or documentation request read
   [complete documentation](complete-api-documentation.md) for the affected scope.
 

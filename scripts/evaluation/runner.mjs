@@ -22,7 +22,7 @@ import {
   writeFiles,
 } from './files.mjs';
 
-export const defaultRoot = fileURLToPath(new URL('../../evals/', import.meta.url));
+export const defaultRoot = fileURLToPath(new URL('./corpus/', import.meta.url));
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const json = (value) => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
 
@@ -44,7 +44,7 @@ export async function toolIdentity() {
     'scripts/evaluation/vendor/moby-seccomp.json',
     'packages/adapter-codex/dist/evaluation-trace.js',
     'packages/adapter-codex/dist/evaluation-session.js',
-    ...contractNames.map((name) => `evals/schemas/${name}.schema.json`),
+    ...contractNames.map((name) => `scripts/evaluation/schemas/${name}.schema.json`),
     'package-lock.json',
   ])
     sources.set(path, await readRegular(repoRoot, path));

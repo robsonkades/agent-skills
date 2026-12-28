@@ -1,6 +1,7 @@
 package example.hexagonal;
 
 import com.zaxxer.hikari.HikariDataSource;
+import example.hexagonal.application.CreateOrder;
 import example.hexagonal.application.OrderStore;
 import example.hexagonal.application.OrderStoreContract;
 import example.hexagonal.application.Orders;
@@ -12,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
@@ -68,6 +71,13 @@ class IntegrationTest {
         jdbc.execute("drop table if exists orders");
         jdbc.execute("create table orders (id varchar(36) primary key, customer_id varchar(64) not null, quantity integer not null)");
         jdbc.execute("create table order_audit (order_id varchar(36) primary key, action varchar(10) not null)");
+    }
+
+    @Test
+    void onlyDecoratedOrdersCanBeInjected(@Autowired ApplicationContext context) {
+        assertTrue(context.getBeansOfType(CreateOrder.class).isEmpty(),
+                "Undecorated CreateOrder must not be injectable");
+        assertEquals(1, context.getBeansOfType(Orders.class).size());
     }
 
     @Test

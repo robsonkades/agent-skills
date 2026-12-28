@@ -3,12 +3,13 @@
 schemaVersion: 1
 name: official
 skills:
-  - name: architecture-governance
-    description: Define enforceable architecture standards, write or review ADRs, audit repositories for compliance and
-      architectural drift, implement fitness functions and CI gates, or review time-limited waivers. Excludes general
-      system design, domain modeling and routine PR workflow.
+  - name: architecture
+    description: Design or review module boundaries, service extraction, capacity, domain modeling (DDD aggregates and
+      events), GoF patterns, distributed systems (distributed locks, fencing, quorum, outbox, retries, replay, failover)
+      and architecture governance (ADRs, waivers, ArchUnit). Do NOT use for SQL optimization, framework setup, local
+      threading or release execution.
     keywords:
-      - architecture
+      - architecture-governance
       - governance
       - architecture-standards
       - adr
@@ -34,101 +35,182 @@ skills:
       - architecture-testing
       - architecture-refactoring-paths
       - legacy-enterprise-modernization
-    latest: 1.2.0
-    versions:
-      - version: 1.2.0
-        path: skills/architecture-governance
-        integrity: sha256-DEehH2GV7+A2oyuIlrzWOt+mLsY3c3unVVI1MH3IsT0=
-  - name: database-performance
-    description: Diagnose slow SQL, execution plans, indexes, locks, MVCC, ORM query counts and pool saturation on
-      PostgreSQL, MySQL/InnoDB and SQL Server. Design and verify queries, physical schemas, bounded writes and online
-      DDL. Require runtime evidence for tuning. Excludes framework wiring, domain modeling and distributed architecture.
-    keywords:
-      - database
-      - performance
-      - sql-server
-      - mysql
-      - postgresql
-      - jdbc
-      - triage
-      - sql
-      - execution-plan
-      - index
-      - query-tuning
-      - sargability
-      - cardinality
-      - keyset-pagination
-      - lock-waits
-      - deadlocks
-      - skip-locked
-      - parameter-sniffing
-      - statistics
-      - b-tree
-      - java
-      - hikaricp
-      - connection-pool
-      - transaction
-      - n-plus-one
-      - sizing
-      - jpa
-      - hibernate
-      - orm
-      - batching
-      - vacuum
-      - mvcc
-      - pgjdbc
-      - pgbouncer
-      - innodb
-      - connector-j
-      - redo
-      - gap-lock
-      - query-store
-      - wait-stats
-      - tempdb
-      - mssql-jdbc
-      - bulk-load
-      - jdbc-batch
-      - copy
-      - load-data
-      - sql-server-bulk-copy
-      - cdc
-      - wal-retention
-      - binlog
-      - recovery
-      - schema-migration
-      - online-ddl
-      - backfill
-      - rollback
-      - expand-contract
-      - migration
-      - greenfield
-      - sql-query-performance
-      - database-index-design
-      - connection-pool-sizing
-      - orm-fetch-and-batching-performance
-      - postgresql-performance
-      - mysql-innodb-performance
-      - sql-server-performance
-      - database-bulk-loading
-      - change-data-capture-operations
-      - online-database-schema-migrations
-      - database-engine-selection-and-migration
-    latest: 3.0.0
-    versions:
-      - version: 3.0.0
-        path: skills/database-performance
-        integrity: sha256-52Bz7Okh9AOT87TSsrijsE3//VCU8eF1YAZ7yu+zUOU=
-  - name: distributed-systems
-    description: Design, implement, review or diagnose cross-process guarantees under partial failure. Use for distributed
-      locks, fencing, partitions, replication, sharding, messaging, ordering, remote effects, deadlines, overload and
-      recovery tests. Excludes application decomposition, single-JVM threading and framework wiring.
-    keywords:
+      - enterprise-application-architecture
+      - enterprise
+      - system-design
+      - modular-monolith
+      - microservices
+      - data-ownership
+      - integration
+      - messaging
+      - outbox
+      - idempotency
+      - resilience
+      - consistency
+      - schema-evolution
+      - scalability
+      - metadata-mapping
+      - layering-and-boundaries
+      - domain-logic-organization
+      - service-layer-design
+      - humble-objects-and-functional-core
+      - enterprise-base-patterns
+      - data-source-patterns
+      - repository-pattern
+      - query-objects-and-specifications
+      - orm-structural-mapping
+      - orm-behavioral-patterns
+      - inheritance-mapping-strategies
+      - enterprise-transactions
+      - offline-concurrency-control
+      - mvc-and-request-handling
+      - view-and-representation-patterns
+      - remote-facade-and-dto
+      - pattern-selection-and-composition
+      - patterns-and-modern-frameworks
+      - enterprise-architecture-smells
+      - java-ddd
+      - bounded-context
+      - context-map
+      - domain-driven-design
+      - ubiquitous-language
+      - anemic-domain-model
+      - ddd
+      - clean-architecture
+      - domain-modeling
+      - aggregates
+      - entities
+      - invariants
+      - validation
+      - rehydration
+      - domain-events
+      - event-lifecycle
+      - domain-services
+      - notification
+      - factory
+      - aggregate
+      - gateway
+      - repository
+      - reconstitution
+      - pagination
+      - domain-port
+      - value-object
+      - use-cases
+      - application-layer
+      - commands
+      - value-objects
+      - equality
+      - immutability
+      - bounded-context-design
+      - java-ddd-aggregates
+      - java-ddd-domain-events
+      - java-ddd-domain-services
+      - java-ddd-repositories
+      - java-ddd-testing
+      - java-ddd-use-cases
+      - java-ddd-value-objects
+      - gof-design-patterns
+      - design-patterns
+      - gof
+      - design
+      - trade-offs
+      - abstraction
+      - selection
+      - decision-tree
+      - confusion
+      - classification
+      - review
+      - anti-patterns
+      - over-engineering
+      - creational
+      - builder
+      - factory-method
+      - supplier
+      - clone
+      - copying
+      - singleton
+      - global-state
+      - structural
+      - adapter
+      - boundaries
+      - bridge
+      - composition
+      - backends
+      - composite
+      - trees
+      - recursion
+      - decorator
+      - ordering
+      - facade
+      - application-service
+      - flyweight
+      - interning
+      - proxy
+      - lazy-loading
+      - aop
+      - behavioral
+      - chain
+      - pipeline
+      - filters
+      - command
+      - undo
+      - interpreter
+      - dsl
+      - ast
+      - iterator
+      - stream
+      - spliterator
+      - mediator
+      - orchestration
+      - coordination
+      - memento
+      - snapshot
+      - observer
+      - events
+      - listeners
+      - state
+      - state-machine
+      - transitions
+      - strategy
+      - lambda
+      - template-method
+      - inheritance
+      - visitor
+      - sealed
+      - gof-pattern-thinking
+      - gof-pattern-selection
+      - gof-pattern-confusion
+      - gof-pattern-antipatterns
+      - gof-patterns-in-modern-java
+      - gof-abstract-factory
+      - gof-builder
+      - gof-factory-method
+      - gof-prototype
+      - gof-singleton
+      - gof-adapter
+      - gof-bridge
+      - gof-composite
+      - gof-decorator
+      - gof-facade
+      - gof-flyweight
+      - gof-proxy
+      - gof-chain-of-responsibility
+      - gof-command
+      - gof-interpreter
+      - gof-iterator
+      - gof-mediator
+      - gof-memento
+      - gof-observer
+      - gof-state
+      - gof-strategy
+      - gof-template-method
+      - gof-visitor
+      - distributed-systems
       - distributed-failure-catalogue
       - distribution-boundaries
       - failure-models
       - gof-patterns-and-distribution
       - microservices-architecture
-      - distributed-systems
       - distributed-locks-and-leases
       - leader-election
       - cache-sharding-and-replication
@@ -140,7 +222,6 @@ skills:
       - stateless-service-design
       - delivery-semantics
       - event-driven-architecture
-      - idempotency
       - poison-messages-and-dlq
       - service-data-ownership
       - distributed-transactions-and-sagas
@@ -179,7 +260,6 @@ skills:
       - replication
       - failover
       - read-your-writes
-      - consistency
       - partitions
       - partitioning
       - sharding
@@ -199,17 +279,13 @@ skills:
       - recovery
       - fault-injection
       - partial-failure
-      - outbox
-      - cdc
       - deduplication
       - saga
       - compensation
       - dual-write
-      - messaging
       - acknowledgement
       - at-least-once
       - exactly-once
-      - ordering
       - replay
       - dead-letter-queue
       - redrive
@@ -217,22 +293,118 @@ skills:
       - offsets
       - rebalance
       - checkpoints
-      - streams
       - watermark
-      - schema-evolution
       - avro
       - protobuf
-      - java
-    latest: 3.0.0
+      - domain modeling
+      - distributed locks
+      - event delivery
+      - service boundaries
+      - distributed coordination
+      - CDC delivery
+    latest: 4.1.0
     versions:
-      - version: 3.0.0
-        path: skills/distributed-systems
-        integrity: sha256-DSl294jtAQTq1w3Ap7l95/Mu4kpkgHsgayQyVDsxnT0=
-  - name: engineering-workflow
-    description: Scope, plan, implement, debug, verify or review software changes. Use for ambiguous requirements, delivery
-      risk, feasibility, estimates, incidents, commits, pull requests and evidence-based status or handoff. Skip pure
-      technology questions and agent skill authoring.
+      - version: 4.1.0
+        path: skills/architecture
+        integrity: sha256-Tq4udch16ez+kQQWJAL5L8swvRNbzQcgU0PAC1DIrMA=
+  - name: database
+    description: Diagnose slow SQL, EXPLAIN query plans, indexes, MVCC, deadlocks, ORM N+1 and pool saturation on
+      PostgreSQL, MySQL/InnoDB and SQL Server. Verify pagination, schemas, bulk writes, online DDL, backfills, CDC, WAL
+      or binlog retention and cross-engine trials. Do NOT use for framework setup, business models, messaging guarantees
+      or adoption policy.
     keywords:
+      - database-performance
+      - sql-server
+      - mysql
+      - postgresql
+      - jdbc
+      - triage
+      - sql
+      - execution-plan
+      - index
+      - query-tuning
+      - sargability
+      - cardinality
+      - keyset-pagination
+      - lock-waits
+      - deadlocks
+      - skip-locked
+      - parameter-sniffing
+      - statistics
+      - b-tree
+      - hikaricp
+      - connection-pool
+      - transaction
+      - n-plus-one
+      - sizing
+      - orm
+      - batching
+      - vacuum
+      - mvcc
+      - pgjdbc
+      - pgbouncer
+      - innodb
+      - connector-j
+      - redo
+      - gap-lock
+      - query-store
+      - wait-stats
+      - tempdb
+      - mssql-jdbc
+      - bulk-load
+      - jdbc-batch
+      - copy
+      - load-data
+      - sql-server-bulk-copy
+      - cdc
+      - wal-retention
+      - binlog
+      - schema-migration
+      - online-ddl
+      - backfill
+      - expand-contract
+      - migration
+      - greenfield
+      - sql-query-performance
+      - database-index-design
+      - connection-pool-sizing
+      - orm-fetch-and-batching-performance
+      - postgresql-performance
+      - mysql-innodb-performance
+      - sql-server-performance
+      - database-bulk-loading
+      - change-data-capture-operations
+      - online-database-schema-migrations
+      - database-engine-selection-and-migration
+      - sql tuning
+      - pool sizing
+      - explain
+      - query plans
+      - schema rollback
+      - ORM query counts
+    latest: 4.1.0
+    versions:
+      - version: 4.1.0
+        path: skills/database
+        integrity: sha256-WNRwbXNuNjlsooYYtIDEPNidcmazuJ+IA3YOG1Sr50s=
+  - name: development
+    description: Plan and verify software delivery. Scope requirements, estimate changes, implement a slice, debug
+      regressions and incidents, assess rollback, conduct code review and prepare commits, pull requests or handoffs.
+      Create, audit, refactor or evaluate coding-agent skills and routing. Do NOT use for standalone technology
+      questions, generic prompt edits or doing the task a skill describes.
+    keywords:
+      - engineering-workflow
+      - skill-engineering
+      - skills
+      - agent-design
+      - skill engineering
+      - skill authoring
+      - skill review
+      - skill-review
+      - authoring
+      - evaluation
+      - modernization
+      - progressive-disclosure
       - delivery
       - workflow
       - scope
@@ -269,359 +441,23 @@ skills:
       - feature-execution
       - feature-progress-tracking
       - engineering-communication
-    latest: 2.0.0
+      - software delivery
+      - code review
+      - release rollback
+      - pull requests
+      - pr
+    latest: 3.1.0
     versions:
-      - version: 2.0.0
-        path: skills/engineering-workflow
-        integrity: sha256-3kYqYS61agdaIyD70u9a4re4503dgbki8VhxQsADDL0=
-  - name: enterprise-application-architecture
-    description: Design or review application boundaries, service extraction, data ownership and integration contracts. Use
-      for system design, consistency, messaging, dependency failures, capacity trade-offs and architecture decision
-      records. Excludes tactical Java modeling, framework wiring, thread primitives and delivery workflow.
+      - version: 3.1.0
+        path: skills/development
+        integrity: sha256-z17xAmlGcu8X63SzUur3h274qi9YAuQZDt+ZJYjrR8g=
+  - name: java
+    description: Write, refactor, review and test Java code, JDK APIs, builds, serialization, concurrency and virtual
+      threads. Diagnose flaky tests with JUnit, Mockito or Testcontainers. Use JFR, JMH and JVM diagnostics for JVM
+      performance, GC, OOM, JIT, JPMS, JNI, startup and container failures. Do NOT use for framework setup, SQL
+      optimization, business models, distributed protocols or delivery policy.
     keywords:
-      - enterprise
-      - architecture
-      - system-design
-      - modular-monolith
-      - microservices
-      - data-ownership
-      - integration
-      - transactions
-      - messaging
-      - outbox
-      - idempotency
-      - resilience
-      - consistency
-      - schema-evolution
-      - scalability
-      - adr
-      - metadata-mapping
-      - layering-and-boundaries
-      - domain-logic-organization
-      - service-layer-design
-      - humble-objects-and-functional-core
-      - enterprise-base-patterns
-      - data-source-patterns
-      - repository-pattern
-      - query-objects-and-specifications
-      - orm-structural-mapping
-      - orm-behavioral-patterns
-      - inheritance-mapping-strategies
-      - enterprise-transactions
-      - offline-concurrency-control
-      - mvc-and-request-handling
-      - view-and-representation-patterns
-      - remote-facade-and-dto
-      - pattern-selection-and-composition
-      - patterns-and-modern-frameworks
-      - enterprise-architecture-smells
-    latest: 3.0.0
-    versions:
-      - version: 3.0.0
-        path: skills/enterprise-application-architecture
-        integrity: sha256-2MdOmAsOXvpiM6/N/V2JmtchAsy+Xt3pXrZU58KUHo0=
-  - name: gof-design-patterns
-    description: Decide whether to introduce, keep, simplify or remove a Gang of Four (GoF) pattern in Java. Use for object
-      construction, wrappers, dispatch, listeners, state transitions and reviews of unnecessary abstraction. Challenge
-      named patterns against the caller and simpler Java. Defer domain modeling, service architecture and Spring wiring
-      to their owners.
-    keywords:
-      - design-patterns
-      - gof
-      - design
-      - trade-offs
-      - java
-      - abstraction
-      - selection
-      - decision-tree
-      - confusion
-      - classification
-      - review
-      - anti-patterns
-      - refactoring
-      - over-engineering
-      - records
-      - sealed-types
-      - spring
-      - creational
-      - factory
-      - dependency-injection
-      - builder
-      - immutability
-      - factory-method
-      - supplier
-      - clone
-      - copying
-      - singleton
-      - global-state
-      - concurrency
-      - structural
-      - adapter
-      - integration
-      - boundaries
-      - bridge
-      - composition
-      - backends
-      - composite
-      - trees
-      - recursion
-      - decorator
-      - resilience
-      - ordering
-      - facade
-      - application-service
-      - flyweight
-      - memory
-      - interning
-      - proxy
-      - lazy-loading
-      - aop
-      - behavioral
-      - chain
-      - pipeline
-      - filters
-      - command
-      - undo
-      - messaging
-      - interpreter
-      - dsl
-      - ast
-      - iterator
-      - stream
-      - spliterator
-      - mediator
-      - orchestration
-      - coordination
-      - memento
-      - snapshot
-      - observer
-      - events
-      - listeners
-      - state
-      - state-machine
-      - transitions
-      - strategy
-      - lambda
-      - template-method
-      - inheritance
-      - visitor
-      - pattern-matching
-      - sealed
-      - gof-pattern-thinking
-      - gof-pattern-selection
-      - gof-pattern-confusion
-      - gof-pattern-antipatterns
-      - gof-patterns-in-modern-java
-      - gof-abstract-factory
-      - gof-builder
-      - gof-factory-method
-      - gof-prototype
-      - gof-singleton
-      - gof-adapter
-      - gof-bridge
-      - gof-composite
-      - gof-decorator
-      - gof-facade
-      - gof-flyweight
-      - gof-proxy
-      - gof-chain-of-responsibility
-      - gof-command
-      - gof-interpreter
-      - gof-iterator
-      - gof-mediator
-      - gof-memento
-      - gof-observer
-      - gof-state
-      - gof-strategy
-      - gof-template-method
-      - gof-visitor
-    latest: 2.0.0
-    versions:
-      - version: 2.0.0
-        path: skills/gof-design-patterns
-        integrity: sha256-EfuLAPCNd2KzIqBY9pTNG5RWHFvIrk+pTRoZfg7ji9I=
-  - name: java-concurrency
-    description: Design, review, test or diagnose concurrent Java code within one JVM. Use for JMM publication, races,
-      locks, thread safety, executors, virtual threads, CompletableFuture, structured concurrency, cancellation,
-      backpressure, deadlocks and starvation. Defer Spring configuration and Reactor operator wiring.
-    keywords:
-      - java
-      - io
-      - virtual-threads
-      - nio
-      - event-loop
-      - pinning
-      - concurrency
-      - interrupt
-      - cancellation
-      - interruptedexception
-      - future
-      - starvation
-      - task-ownership
-      - admission-control
-      - timeout
-      - completablefuture
-      - async
-      - composition
-      - forkjoinpool
-      - error-handling
-      - thread-dump
-      - jcmd
-      - jfr
-      - deadlock
-      - diagnostics
-      - semaphore
-      - bulkhead
-      - backpressure
-      - testing
-      - jcstress
-      - stress-test
-      - soak
-      - fault-injection
-      - blockingqueue
-      - concurrenthashmap
-      - locks
-      - synchronizers
-      - executorservice
-      - threadpoolexecutor
-      - scheduled
-      - shutdown
-      - rejection
-      - false-sharing
-      - contended
-      - cache-line
-      - longadder
-      - jol
-      - performance
-      - work-stealing
-      - parallel-streams
-      - managedblocker
-      - parallelism
-      - jmm
-      - happens-before
-      - volatile
-      - memory-model
-      - publication
-      - thread-safety
-      - locking
-      - guardedby
-      - lazy-initialisation
-      - lock-free
-      - cas
-      - aba
-      - synchronized
-      - objectmonitor
-      - contention
-      - reactive
-      - reactive-streams
-      - flow-control
-      - scopedvalue
-      - threadlocal
-      - context-propagation
-      - structured-concurrency
-      - structuredtaskscope
-      - preview
-      - threads
-      - loom
-      - thread-pool
-      - sizing
-      - varhandle
-      - memory-ordering
-      - acquire-release
-      - aarch64
-      - migration
-      - capacity
-      - rollout
-      - continuation
-      - scheduler
-      - blocking-and-nonblocking-io
-      - cancellation-and-interruption
-      - completablefuture-composition
-      - concurrency-diagnostics
-      - concurrency-limiting-and-bulkheads
-      - concurrency-testing
-      - concurrent-collections-and-synchronizers
-      - executors-and-task-lifecycle
-      - false-sharing-and-contended
-      - forkjoinpool-and-work-stealing
-      - java-memory-model
-      - java-thread-safety-contracts
-      - lock-free-patterns
-      - lock-inflation
-      - reactive-and-virtual-thread-selection
-      - reactive-backpressure
-      - scoped-values
-      - thread-sizing-and-virtual-threads
-      - varhandles-and-memory-ordering
-      - virtual-thread-migration
-      - virtual-threads-internals
-    latest: 2.2.0
-    versions:
-      - version: 2.2.0
-        path: skills/java-concurrency
-        integrity: sha256-odIrZLtifFq/vU4+7ZSj24KnY5gfrzglO9QGmKFkrcU=
-  - name: java-ddd
-    description: Design, implement, test or review Java domain behavior and bounded contexts. Use for DDD decisions,
-      aggregate invariants, state transitions, value objects, domain events, repository boundaries and anemic models.
-      Challenge unnecessary DDD in CRUD and queries. Use Java 25 for new projects. Preserve existing compiler targets.
-    keywords:
-      - architecture
-      - bounded-context
-      - context-map
-      - domain-driven-design
-      - microservices
-      - ubiquitous-language
-      - java
-      - java-25
-      - anemic-domain-model
-      - records
-      - ddd
-      - clean-architecture
-      - domain-modeling
-      - aggregates
-      - entities
-      - invariants
-      - validation
-      - rehydration
-      - domain-events
-      - event-lifecycle
-      - domain-services
-      - notification
-      - factory
-      - aggregate
-      - gateway
-      - repository
-      - reconstitution
-      - pagination
-      - domain-port
-      - value-object
-      - junit
-      - testing
-      - use-cases
-      - application-layer
-      - commands
-      - value-objects
-      - equality
-      - immutability
-      - bounded-context-design
-      - java-ddd-aggregates
-      - java-ddd-domain-events
-      - java-ddd-domain-services
-      - java-ddd-repositories
-      - java-ddd-testing
-      - java-ddd-use-cases
-      - java-ddd-value-objects
-    latest: 2.1.0
-    versions:
-      - version: 2.1.0
-        path: skills/java-ddd
-        integrity: sha256-7FWD2Eh4vdbxb5uuI0+fCTqQboxa64aaH9wmnF3ZmQw=
-  - name: java-language
-    description: Write, debug, review or refactor Java source and JDK APIs. Use for release-compatible syntax, value types,
-      collections, null and failure contracts, resource ownership and Java-level performance pitfalls. Route framework
-      wiring, domain modeling, concurrency architecture and JVM profiling to their specialists.
-    keywords:
-      - java
+      - java-language
       - jdk
       - java-25
       - records
@@ -670,23 +506,141 @@ skills:
       - java-strings-and-text
       - java-tell-dont-ask
       - refactoring-automation
-    latest: 1.1.1
-    versions:
-      - version: 1.1.1
-        path: skills/java-language
-        integrity: sha256-sPPUiFu78Qbfo2qxpGDWFGby5lPFQMsp64lq/LfOx/k=
-  - name: java-performance
-    description: Diagnose Java performance regressions with JFR, async-profiler, flame graphs, GC logs and JMH. Use for JVM
-      CPU, p99 latency, allocation, retention, native memory, container OOM kills, JIT behavior and evidence-based flag
-      reviews. Excludes SQL tuning, thread design, framework configuration, autoscaling and observability design.
-    keywords:
-      - java
-      - jvm
+      - java-concurrency
+      - io
+      - nio
+      - event-loop
+      - pinning
+      - concurrency
+      - interrupt
+      - cancellation
+      - interruptedexception
+      - future
+      - starvation
+      - task-ownership
+      - admission-control
+      - completablefuture
+      - async
+      - forkjoinpool
+      - error-handling
+      - thread-dump
+      - jcmd
+      - jfr
+      - deadlock
+      - diagnostics
+      - semaphore
+      - bulkhead
+      - testing
+      - jcstress
+      - stress-test
+      - soak
+      - blockingqueue
+      - concurrenthashmap
+      - locks
+      - synchronizers
+      - executorservice
+      - threadpoolexecutor
+      - scheduled
+      - shutdown
+      - rejection
+      - false-sharing
+      - contended
+      - cache-line
+      - longadder
+      - jol
       - performance
+      - work-stealing
+      - parallel-streams
+      - managedblocker
+      - parallelism
+      - jmm
+      - happens-before
+      - volatile
+      - memory-model
+      - publication
+      - thread-safety
+      - locking
+      - guardedby
+      - lazy-initialisation
+      - lock-free
+      - cas
+      - aba
+      - synchronized
+      - objectmonitor
+      - contention
+      - reactive
+      - reactive-streams
+      - flow-control
+      - scopedvalue
+      - threadlocal
+      - context-propagation
+      - structured-concurrency
+      - structuredtaskscope
+      - preview
+      - threads
+      - loom
+      - thread-pool
+      - varhandle
+      - memory-ordering
+      - acquire-release
+      - aarch64
+      - capacity
+      - rollout
+      - continuation
+      - scheduler
+      - blocking-and-nonblocking-io
+      - cancellation-and-interruption
+      - completablefuture-composition
+      - concurrency-diagnostics
+      - concurrency-limiting-and-bulkheads
+      - concurrency-testing
+      - concurrent-collections-and-synchronizers
+      - executors-and-task-lifecycle
+      - false-sharing-and-contended
+      - forkjoinpool-and-work-stealing
+      - java-memory-model
+      - java-thread-safety-contracts
+      - lock-free-patterns
+      - lock-inflation
+      - reactive-and-virtual-thread-selection
+      - reactive-backpressure
+      - scoped-values
+      - thread-sizing-and-virtual-threads
+      - varhandles-and-memory-ordering
+      - virtual-thread-migration
+      - virtual-threads-internals
+      - java-testing-strategy
+      - test-strategy
+      - integration-testing
+      - testcontainers
+      - coverage
+      - junit
+      - test-design
+      - assertj
+      - flaky-tests
+      - determinism
+      - mockito
+      - test-doubles
+      - fakes
+      - mocking
+      - tdd
+      - red-green-refactor
+      - contract-testing
+      - wiremock
+      - mockserver
+      - awaitility
+      - context-caching
+      - legacy-code
+      - seams
+      - testability
+      - quality-gates
+      - java-test-design
+      - java-test-doubles
+      - java-legacy-code-testing
+      - java-performance
+      - jvm
       - profiling
       - async-profiler
-      - jfr
-      - jcmd
       - flame-graph
       - allocation
       - retention
@@ -719,129 +673,13 @@ skills:
       - latency-statistics
       - tail-latency-analysis
       - low-latency-jvm
-    latest: 4.0.0
-    versions:
-      - version: 4.0.0
-        path: skills/java-performance
-        integrity: sha256-qJdg6ItavMBpdhRD6aJHZGuoVSByHb9gpffmbiga3aQ=
-  - name: java-testing-strategy
-    description: Design, implement, review or repair Java tests. Use for test-level selection, JUnit Jupiter, AssertJ,
-      Mockito boundaries, Testcontainers, Spring test contexts, HTTP and messaging contracts, async flakiness, TDD,
-      legacy characterization and test execution evidence. Defer production wiring and general CI policy.
-    keywords:
-      - java
-      - testing
-      - test-strategy
-      - integration-testing
-      - testcontainers
-      - coverage
-      - junit
-      - test-design
-      - assertj
-      - flaky-tests
-      - determinism
-      - mockito
-      - test-doubles
-      - fakes
-      - mocking
-      - spring-boot
-      - tdd
-      - red-green-refactor
-      - contract-testing
-      - wiremock
-      - mockserver
-      - awaitility
-      - context-caching
-      - legacy-code
-      - seams
-      - testability
-      - quality-gates
-      - java-test-design
-      - java-test-doubles
-      - java-legacy-code-testing
-    latest: 3.0.0
-    versions:
-      - version: 3.0.0
-        path: skills/java-testing-strategy
-        integrity: sha256-Ipec4qfWLt1LidWtHIUpwtWPcYV1VefTuscK8C26SsU=
-  - name: jvm-execution
-    description: Diagnose JVM bytecode, HotSpot or Graal JIT decisions, inlining, scalar replacement, deoptimization, OSR,
-      safepoint delays, code cache pressure, generated code and AOT warmup. Use for compiler and execution evidence.
-      Defer GC tuning, general profiling, JMH design, class loading, JVM migration, containers and lock contention.
-    keywords:
-      - java
-      - jvm
-      - hotspot
-      - bytecode
-      - javap
-      - invokedynamic
-      - jit
-      - c1
-      - c2
-      - graalvm
-      - jvmci
-      - jcmd
-      - jfr
-      - printcompilation
-      - printinlining
-      - logcompilation
-      - jitwatch
-      - inlining
-      - polymorphism
-      - escape-analysis
-      - scalar-replacement
-      - deoptimization
-      - uncommon-trap
-      - osr
-      - safepoint
-      - ttsp
-      - code-cache
-      - codeheap
-      - assembly
-      - hsdis
-      - intrinsics
-      - simd
-      - vectorization
-      - warmup
-      - cold-start
-      - cds
-      - leyden
-      - aot
-      - native-image
-      - c2-sea-of-nodes
-      - code-cache-segments
-      - compilation-and-inlining-logs
-      - escape-analysis-internals
-      - graalvm-jit
-      - graalvm-native-image
-      - java-reflection-and-method-handles
-      - jit-compilation
-      - jit-inlining-and-escape-analysis
-      - jvm-bytecode
-      - reading-jit-assembly
-      - simd-and-vector-api
-      - startup-cds-crac-leyden
-    latest: 2.0.0
-    versions:
-      - version: 2.0.0
-        path: skills/jvm-execution
-        integrity: sha256-4ezWmYexLU3LCV13H8NAtnu1Vg8IqSq1afmw0xoWK8o=
-  - name: jvm-memory-gc
-    description: Diagnose JVM heap and native memory growth, OOMKilled, Java OOMs, allocation stalls, leaks and GC pauses.
-      Use GC logs, JFR, heap dumps, NMT and container limits to size heaps or compare G1, ZGC, Shenandoah, Parallel and
-      Serial. Defer general CPU, JIT and lock analysis.
-    keywords:
-      - java
-      - jvm
-      - allocation
+      - jvm-memory-gc
       - tlab
-      - jfr
       - shenandoah
       - garbage-collection
       - g1gc
       - parallelgc
       - serialgc
-      - oomkilled
       - rss
       - cgroup
       - oom
@@ -851,14 +689,11 @@ skills:
       - remembered-set
       - tuning
       - slo
-      - latency
-      - gc
       - safepoint
       - generational
       - gc-log
       - xlog
       - diagnosis
-      - heap-dump
       - hprof
       - memory-leak
       - eclipse-mat
@@ -866,7 +701,6 @@ skills:
       - weakreference
       - softreference
       - cleaner
-      - threadlocal
       - classloader-leak
       - jhsdb
       - core-dump
@@ -878,14 +712,11 @@ skills:
       - metaspace
       - code-cache
       - container
-      - nmt
       - native-memory
       - compressed-class-space
-      - jcmd
       - classloader
       - object-layout
       - footprint
-      - jol
       - compact-object-headers
       - off-heap
       - memorysegment
@@ -917,92 +748,91 @@ skills:
       - safepoints
       - zgc-and-shenandoah
       - zgc-generational-internals
-    latest: 2.0.0
-    versions:
-      - version: 2.0.0
-        path: skills/jvm-memory-gc
-        integrity: sha256-E5jQOFa0ZmPoK8HnOcqQsE71UGX3KyqORvrAfTNi0sU=
-  - name: jvm-platform
-    description: Check deployed JVM compatibility, launch flags and runtime failures. Use for JPMS, class loading, bytecode
-      and agent issues, JNI/FFM, jlink, AppCDS, AOT caches, GraalVM Native Image, cgroup limits, signal delivery, OOM
-      kills and hs_err logs. Defer profiling, GC tuning, concurrency design, Java idioms and framework configuration.
-    keywords:
-      - java
-      - jvm
-      - jdk
-      - hotspot
+      - jvm-execution
+      - bytecode
+      - javap
+      - invokedynamic
+      - c1
+      - c2
+      - graalvm
+      - jvmci
+      - printcompilation
+      - printinlining
+      - logcompilation
+      - jitwatch
+      - inlining
+      - polymorphism
+      - escape-analysis
+      - scalar-replacement
+      - uncommon-trap
+      - osr
+      - codeheap
+      - assembly
+      - hsdis
+      - intrinsics
+      - simd
+      - vectorization
+      - warmup
+      - cold-start
+      - cds
+      - leyden
+      - aot
+      - native-image
+      - c2-sea-of-nodes
+      - code-cache-segments
+      - compilation-and-inlining-logs
+      - escape-analysis-internals
+      - graalvm-jit
+      - graalvm-native-image
+      - java-reflection-and-method-handles
+      - jit-compilation
+      - jit-inlining-and-escape-analysis
+      - jvm-bytecode
+      - reading-jit-assembly
+      - simd-and-vector-api
+      - startup-cds-crac-leyden
+      - jvm-platform
       - jpms
       - classloading
-      - bytecode
       - instrumentation
-      - jcmd
       - jdeps
-      - javap
-      - jni
       - ffm
       - jlink
       - appcds
-      - aot
-      - graalvm
-      - native-image
-      - metaspace
-      - code-cache
-      - hs-err
-      - oomkilled
       - cgroups
       - sigterm
       - container-awareness
       - linux-for-jvm
       - kubernetes-service-lifecycle
-    latest: 2.0.0
+      - jvm diagnostics
+      - jvm performance
+      - gc tuning
+      - local timeout
+      - reactive backpressure
+      - thread sizing
+    latest: 5.1.0
     versions:
-      - version: 2.0.0
-        path: skills/jvm-platform
-        integrity: sha256-L9jNjW0ROSOGHVSywMeop0u+djJKNxOap92B4c0c3fM=
-  - name: skill-engineering
-    description: Create, audit, refactor or stress-test agent skills. Check activation, routing, packaged instructions and
-      behavioral regressions. Exclude standalone prompt editing, application changes and reviews of application code.
-    keywords:
-      - skills
-      - agent-design
-      - skill engineering
-      - skill authoring
-      - skill review
-      - skill-review
-      - authoring
-      - evaluation
-      - modernization
-      - progressive-disclosure
-    latest: 3.0.0
-    versions:
-      - version: 3.0.0
-        path: skills/skill-engineering
-        integrity: sha256-zntEtHzyl3LFQ8Ke/p3Pb5JpsxrFQL4Ni6W4Qm7b4I0=
+      - version: 5.1.0
+        path: skills/java
+        integrity: sha256-ysiaaOxPsisecyjvBYm2Y0eeaBr0mhAgeTirgSv6328=
   - name: spring-boot
-    description: Implement, review, test or diagnose Spring Boot 4 services and their Spring wiring. Use for configuration,
-      MVC, JPA, transactions, events, API security, HTTP clients, observability and Boot integration tests, including
-      Clean Architecture and hexagonal adapters. Cover springdoc and OpenAPI requests such as "documente a API", "gere o
-      Swagger" and "documente este controller". Excludes Boot 3 migration, standalone domain modeling and
-      framework-independent architecture or tuning.
+    description: Build, review, test or diagnose Spring Boot 4 services and framework wiring. Cover beans, profiles, MVC,
+      JPA, transaction proxies, event listeners, API security, OAuth2/JWT, HTTP clients, Actuator, Micrometer, test
+      slices, hexagonal adapters and springdoc/OpenAPI ("documente a API", "gere o Swagger", "documente este
+      controller"). Do NOT use for Boot 3 migration, framework-independent design, domain modeling, SQL optimization or
+      VM analysis.
     keywords:
-      - java
       - spring-boot
       - dependency-injection
       - configuration
-      - clean-architecture
-      - use-cases
       - dependency-rule
       - hexagonal-architecture
       - ports-and-adapters
-      - architecture
       - jpa
       - hibernate
-      - sql-server
       - observability
       - micrometer
       - actuator
-      - testing
-      - testcontainers
       - spring-mvc
       - openapi
       - springdoc
@@ -1020,7 +850,6 @@ skills:
       - cors
       - spring
       - transactions
-      - events
       - spring-modulith
       - spring-boot-clean-architecture
       - spring-boot-hexagonal-architecture
@@ -1031,8 +860,13 @@ skills:
       - spring-http-clients
       - spring-security-for-apis
       - spring-transactions-and-events
-    latest: 3.1.0
+      - framework wiring
+      - test slices
+      - spring context
+      - test service connections
+      - SQL Server driver
+    latest: 3.2.0
     versions:
-      - version: 3.1.0
+      - version: 3.2.0
         path: skills/spring-boot
-        integrity: sha256-dXFXrT0yaQIG691ayG0D9MvoewcyRxBvyuq7sfA75MY=
+        integrity: sha256-rYgQ74zvnmgssqS2u5raVrg995+ITsUyVQLo3+VEKcg=

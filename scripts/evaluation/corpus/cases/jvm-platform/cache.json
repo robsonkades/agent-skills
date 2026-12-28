@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "JVM-PLATFORM-CACHE",
+  "skill": "java",
+  "classification": "regression",
+  "request": "fixtures/jvm-platform/review.md",
+  "fixtures": [
+    {
+      "source": "fixtures/jvm-platform/cache.md",
+      "target": "workspace/scenario.md"
+    }
+  ],
+  "grading": "grading/jvm-platform/cache.json",
+  "requirements": {
+    "tools": ["read workspace and available skills", "write decision.json and report.md in output"],
+    "toolchain": ["Offline JVM decision with supplied evidence"],
+    "network": "none",
+    "maxDurationMs": 300000,
+    "maxTurns": 12,
+    "maxTokens": null
+  },
+  "provenance": {
+    "kind": "synthetic",
+    "source": "JVM platform 2.0 runtime and scope decisions",
+    "sourceSha256": null,
+    "adaptation": "Separate the decision from manual checks of evidence, routing and verification."
+  }
+}

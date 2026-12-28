@@ -1,8 +1,8 @@
 # Select a test that can fail for the right reason
 
 Trace the assertion to the real bean, filter, transaction, transport and resource lifetime.
-Use the project's wrapper, test engine, modules, CI profiles, tags and reports. Reproduce
-the original failure first. Preserve the first failure of an order-dependent suite.
+Use the project's wrapper, test engine, modules, CI profiles, tags and reports. Apply all preflight routes below before reproducing
+the original failure. Preserve the first failure of an order-dependent suite.
 
 ## Mandatory routes
 
@@ -12,10 +12,16 @@ the original failure first. Preserve the first failure of an order-dependent sui
   failures, read [context and services](context-and-services.md).
 - For database state, live HTTP cleanup or listener timing read
   [transaction observability](transaction-observability.md).
-- For whole-service acceptance read [service delivery](../service-delivery.md).
-  For an exercised security decision include [security](../security-for-apis/guide.md).
+- For whole-service acceptance read service delivery `references/service-delivery.md`.
+  For an exercised security decision include security `references/security-for-apis/guide.md`.
 
 ## Select the smallest sufficient boundary
+
+Use direct construction for pure logic. For endpoint claims select `@WebMvcTest` or
+`@WebFluxTest` to match the actual server. Keep filters, advice, validation and
+migrations that own the failure. Verify a distinguishing property or rejection.
+Use a focused configuration test for conditional beans. Reserve `RANDOM_PORT` for
+a real server. A bean name alone proves no behavior.
 
 | Claim                                            | Retain in the check                                                       |
 | ------------------------------------------------ | ------------------------------------------------------------------------- |

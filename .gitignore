@@ -8,8 +8,5 @@ coverage/
 .tmp/
 *.log
 .env
-# Keep local Codex settings private; share the repository's reviewer definition.
-/.codex/*
-!/.codex/agents/
-/.codex/agents/*
-!/.codex/agents/skill-reviewer.toml
+/.codex/
+/reports/audit/

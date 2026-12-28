@@ -10,6 +10,38 @@ compatible set.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking catalog change** — The 16 previous skills are now five independent
+  packages. `java` 5.1.0 brings together Java, testing, concurrency and JVM diagnostics.
+  `architecture` 4.1.0 covers application architecture, DDD, GoF, distributed systems
+  and governance. `database` 4.1.0 replaces `database-performance`. `spring-boot` 3.2.0
+  keeps its name. Install each replacement explicitly. The five packages no longer
+  suggest one another, even with `--with-suggests`.
+  [Find the replacement for an installed skill](https://github.com/robsonkades/agent-skills/blob/main/SKILLS.md#migrating-from-an-older-catalog).
+- `development` 3.1.0 combines `engineering-workflow` and `skill-engineering`.
+  Install `development` once, update references and [review old installations](https://github.com/robsonkades/agent-skills/blob/main/registry/MIGRATIONS.md#development)
+  before removing them. Both former names remain search keywords.
+- Consolidated the [migration tables](https://github.com/robsonkades/agent-skills/blob/main/registry/MIGRATIONS.md)
+  and moved evaluation inputs and schemas alongside the runner in `scripts/evaluation/`.
+  Audit reports now go to `reports/audit/`. Skill reviews use the shared procedure
+  without a repository-specific Codex role.
+- Shortened the installation guide and added a [CLI reference](https://github.com/robsonkades/agent-skills/blob/main/packages/cli/README.md)
+  and [migration checklist](https://github.com/robsonkades/agent-skills/blob/main/SKILLS.md#migrating-from-an-older-catalog).
+  The [v2.4.0 documentation](https://github.com/robsonkades/agent-skills/tree/v2.4.0/docs)
+  preserves the earlier catalog reviews and plans.
+
+### Fixed
+
+- Exact search keywords outrank incidental substrings in package names. Searching
+  for `PR` now finds `development` first and `ABA` finds `java`.
+- G1 analysis rejects out-of-order pause and region timestamps. The iterator
+  checker rejects incomplete or duplicate case reports. The Spring Boot fixture
+  detects an injectable service that bypasses its transactional wrapper.
+- Audit reports now read category names from `SKILLS.md`, keeping Spring Boot and
+  domain-driven design separate from databases.
+- Synchronizing skill versions preserves blank lines after catalog headings.
+
 ## [2.4.0] — 2026-12-26
 
 ### Added
@@ -746,7 +778,7 @@ already carried every one of them.
 
 - **`AgentAdapter.skillRoot(scope, ctx)` is now `locationFor(kind, scope, ctx)`**, returning
   `{ root, shape, extension }` or `undefined` when the agent has no such kind. Out-of-tree
-  adapters must be updated; see [docs/adding-an-agent.md](docs/adding-an-agent.md).
+  adapters must be updated; see [the adapter guide](https://github.com/robsonkades/agent-skills/blob/main/CONTRIBUTING.md#adding-an-adapter).
 - **`AgentLayout` no longer carries `directoryName`.** The installer names the installed
   package after the manifest, for both entry shapes.
 - `AgentTarget` gained `kind`, `shape` and `extension`. `list`, `uninstall` and `doctor`

@@ -11,8 +11,8 @@ documented requirement justifies the lock duration and failure window.
   [interception and rollback](interception-and-rollback.md).
 - For publication, listening, async follow-up or recovery read
   [event wiring and recovery](event-wiring-and-recovery.md).
-- For persistence-context behavior read [JPA](../jpa/guide.md). For evidence of a
-  real commit, rollback or listener phase read [transaction tests](../testing/transaction-observability.md).
+- For persistence-context behavior read JPA `references/jpa/guide.md`. For evidence of a
+  real commit, rollback or listener phase read transaction tests `references/testing/transaction-observability.md`.
 
 ## Decide by the guarantee
 

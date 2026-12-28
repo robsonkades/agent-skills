@@ -83,6 +83,7 @@ jobs:
         run: |
           set -euo pipefail
           export HOME="$(mktemp -d)"
+          export USERPROFILE="$HOME"
           export AGENT_SKILLS_HOME="$HOME/.agent-skills"
           export CLAUDE_CONFIG_DIR="$HOME/.claude"
           export CODEX_HOME="$HOME/.codex"
@@ -92,14 +93,26 @@ jobs:
 
           cli registry remove official
           cli registry add local "$GITHUB_WORKSPACE" --kind local
-          cli install java-performance --with-suggests --agent all --global
+          cli install java --with-suggests --agent all --global
+          for skill in architecture database development spring-boot; do
+            test ! -e "$CLAUDE_CONFIG_DIR/skills/$skill"
+            test ! -e "$CODEX_HOME/skills/$skill"
+          done
+          cli install architecture database development spring-boot --agent all --global
           cli list
           cli doctor
 
-          test -f "$CLAUDE_CONFIG_DIR/skills/java-performance/SKILL.md"
-          test -f "$CODEX_HOME/skills/java-performance/agents/openai.yaml"
-          test -f "$CLAUDE_CONFIG_DIR/skills/jvm-memory-gc/SKILL.md"
-          test -f "$CLAUDE_CONFIG_DIR/skills/jvm-memory-gc/references/collector-selection.md"
+          test -f "$CLAUDE_CONFIG_DIR/skills/java/SKILL.md"
+          test -f "$CODEX_HOME/skills/java/agents/openai.yaml"
+          test -f "$CLAUDE_CONFIG_DIR/skills/java/references/memory-gc/collector-selection.md"
+          for skill in architecture database development spring-boot; do
+            test -f "$CLAUDE_CONFIG_DIR/skills/$skill/SKILL.md"
+            test -f "$CODEX_HOME/skills/$skill/agents/openai.yaml"
+          done
+          test -f "$CODEX_HOME/skills/architecture/references/distributed/delivery-idempotency.md"
 
-          cli uninstall java-performance --agent all --global
-          test ! -d "$CLAUDE_CONFIG_DIR/skills/java-performance"
+          cli uninstall java --agent all --global
+          test ! -d "$CLAUDE_CONFIG_DIR/skills/java"
+          test ! -d "$CODEX_HOME/skills/java"
+          test -f "$CLAUDE_CONFIG_DIR/skills/architecture/SKILL.md"
+          test -f "$CODEX_HOME/skills/architecture/SKILL.md"

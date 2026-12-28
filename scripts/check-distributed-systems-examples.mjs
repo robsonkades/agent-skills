@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
-const assets = fileURLToPath(new URL('../skills/distributed-systems/assets/', import.meta.url));
+const assets = fileURLToPath(new URL('../skills/architecture/assets/', import.meta.url));
 const examples = [
   'DeliveryRecoveryChecks',
   'FencingProtocolChecks',

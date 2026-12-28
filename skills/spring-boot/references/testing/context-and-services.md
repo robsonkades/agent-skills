@@ -43,6 +43,12 @@ eviction and dirtiness can also close it. Inspect these facts before attributing
 time to a particular annotation. Do not introduce a suite-wide `@DirtiesContext` rule
 or enable parallel execution as an unmeasured speed fix.
 
+Before proposing faster reuse, run representative classes in one fork with
+`org.springframework.test.context.cache` at DEBUG. Record loads, hits, misses
+and elapsed time. Hold profiles, bean names and qualifiers constant where equivalent.
+A changed stub answer alone needs no fresh context. Repeat in both test orders and
+the affected suite. Never race resets or share a mutable fixture across concurrent cases.
+
 ## If using a shared container
 
 For supported Boot/Testcontainers versions, an imported `@TestConfiguration` can
@@ -76,6 +82,11 @@ Use `@Import(PostgresTestConfiguration.class)` on the actual `@DataJpaTest` or
 the intended external database explicit; inspect the target's replacement defaults.
 Keep schema setup appropriate to the actual project. The image is illustrative and
 must match the project's required engine/version; it does not certify that version.
+
+If connection details are unsupported, bind the running container's actual endpoint
+with the project's test property mechanism. Never add a second lifecycle owner or
+a JUnit stop hook to a context-owned bean. Verify migrations and schema via JDBC.
+Use the approved image for the actual target, including a 16 image for PostgreSQL 16.
 
 The decisive constraint is the consumer lifetime. An existing JUnit `@Container` is
 adequate when its lifetime already covers every consuming context. Do not convert it

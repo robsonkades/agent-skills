@@ -9,7 +9,7 @@ agents, exporters and platform instrumentation before adding anything.
 - For missing, duplicate or unsafe signals, logging, async boundaries or HTTP propagation
   read [instrumentation and propagation](instrumentation-and-propagation.md).
 - For Actuator, probes or management exposure read [management and probes](management-and-probes.md).
-  For access decisions also read [security](../security-for-apis/guide.md).
+  For access decisions also read security `references/security-for-apis/guide.md`.
 
 ## Find the first broken boundary
 

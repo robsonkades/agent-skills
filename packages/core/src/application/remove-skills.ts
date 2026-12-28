@@ -44,7 +44,7 @@ export class RemoveSkills {
   async execute(options: RemoveOptions): Promise<RemoveReport> {
     if (options.names.length === 0) {
       throw new AgentSkillsError(ErrorCode.USAGE, 'No skills given', {
-        hints: ['agent-skills uninstall java-performance'],
+        hints: ['agent-skills uninstall java'],
       });
     }
 

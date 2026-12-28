@@ -17,6 +17,6 @@ Check imports exclude tests and generated negatives. In a disposable copy, delib
 violate the rule, confirm the expected diagnostic and restore the original. A compilation
 error or empty selection cannot demonstrate the dependency check caught the violation.
 
-Before running a database path apply [isolation checks](../testing/context-and-services.md).
+Before running a database path apply isolation checks `references/testing/context-and-services.md`.
 Separate bytecode, behavior, wiring and actual transport evidence. Report the engine,
 caller and unsupported guarantees of each run.

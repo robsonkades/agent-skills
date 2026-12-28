@@ -12,39 +12,28 @@ import { format } from 'prettier';
 
 const root = process.cwd();
 const skillsRoot = join(root, 'skills');
-const auditRoot = join(root, 'docs', 'audit');
-const categories = {
-  A: 'JVM Memory and Garbage Collection',
-  B: 'JVM Execution and Compilation',
-  C: 'Measurement, Profiling and Observability',
-  D: 'Concurrency and Parallelism',
-  E: 'Platform, OS and Hardware',
-  F: 'Distributed Systems and Messaging',
-  G: 'Java Language Craftsmanship',
-  H: 'Design Patterns (Gang of Four)',
-  I: 'Enterprise Application Architecture',
-  J: 'Architecture Governance and Evolution',
-  K: 'Testing',
-  L: 'Engineering Process and Delivery',
-  M: 'Data Access Performance',
-  uncategorized: 'Uncategorized in SKILLS.md',
-};
+const auditRoot = join(root, 'reports', 'audit');
 
 function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8' });
 }
 
-function categoryMap() {
+function readTaxonomy() {
   const text = readFileSync(join(root, 'SKILLS.md'), 'utf8');
-  const result = new Map();
+  const categories = {};
+  const mapping = new Map();
   let category;
   for (const line of text.split(/\r?\n/)) {
-    const heading = line.match(/^### ([A-M])\. /);
-    if (heading) category = heading[1];
+    if (/^#{1,3} /.test(line)) {
+      const heading = line.match(/^### ([A-Z])\. (.+)$/);
+      category = heading?.[1];
+      if (heading) categories[category] = heading[2];
+    }
     const skill = line.match(/^#### `([^`]+)`/);
-    if (category && skill) result.set(skill[1], category);
+    if (category && skill) mapping.set(skill[1], category);
   }
-  return result;
+  categories.uncategorized = 'Uncategorized in SKILLS.md';
+  return { categories, mapping };
 }
 
 function manifestVersion(text) {
@@ -99,7 +88,7 @@ function diffStats(commit, untracked) {
 
 const generatedAt = new Date().toISOString();
 const baselineCommit = git(['rev-parse', '--verify', 'HEAD']).trim();
-const mapping = categoryMap();
+const { categories, mapping } = readTaxonomy();
 const untracked = git(['ls-files', '--others', '--exclude-standard', '-z', '--', 'skills'])
   .split('\0')
   .filter(Boolean);

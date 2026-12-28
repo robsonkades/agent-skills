@@ -44,7 +44,7 @@ values, plus an uncontended case. [Hibernate optimistic lock modes](https://docs
   versioned state. If the conflict boundary is the aggregate, establish a common writer
   protocol, such as a justified force-increment/lock on the root. Do not impose root-wide
   conflicts on independent children. Test concurrent edits to different children under
-  the shared invariant; hand off broader protocol design to enterprise-application-architecture (Offline concurrency).
+  the shared invariant. Limit the verdict to participating writers and observed conflicts.
   [Jakarta versioned state and lock modes](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2.html).
 - `@Lock(LockModeType.PESSIMISTIC_WRITE)` requests a persistence lock for the repository
   query. It needs an active transaction that covers the protected decision and update.
@@ -68,14 +68,10 @@ it were a clean retry context.
 
 ## Translate the failure at the boundary that can observe it
 
-`save()` can queue work. A try/catch around it may miss an error raised by a later query,
-explicit flush or transaction commit. With the usual Spring transaction proxy, commit
-runs after the target method returns; a catch inside that method cannot catch that
-commit failure. Handle it around the actual transaction owner, for example an outer
-application adapter invoking a transactional collaborator or `TransactionTemplate`.
-If that call joins an existing transaction, its return still does not prove commit.
-Do not introduce `REQUIRES_NEW` merely to move the catch point; it changes atomicity.
-[Spring 7.0.9 transaction interceptor](https://github.com/spring-projects/spring-framework/blob/v7.0.9/spring-tx/src/main/java/org/springframework/transaction/interceptor/TransactionAspectSupport.java),
+A queued write can fail on a later query, flush or commit. MUST apply
+`references/transactions-and-events/interception-and-rollback.md` before choosing
+the catch point. NEVER introduce `REQUIRES_NEW` merely to shift failure timing.
+It changes atomicity.
 [JPA transaction completion and translation](https://github.com/spring-projects/spring-framework/blob/v7.0.9/spring-orm/src/main/java/org/springframework/orm/jpa/JpaTransactionManager.java).
 
 An intentional flush can expose an immediate constraint earlier, but also flushes other

@@ -1,0 +1,84 @@
+schemaVersion: 1
+name: development
+version: 3.1.0
+description: >-
+  Plan and verify software delivery. Scope requirements, estimate changes, implement a
+  slice, debug regressions and incidents, assess rollback, conduct code review and
+  prepare commits, pull requests or handoffs. Create, audit, refactor or evaluate
+  coding-agent skills and routing. Do NOT use for standalone technology questions,
+  generic prompt edits or doing the task a skill describes.
+license: Apache-2.0
+authors:
+  - name: agent-skills contributors
+    url: https://github.com/robsonkades/agent-skills
+homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/development
+repository:
+  type: git
+  url: https://github.com/robsonkades/agent-skills
+  directory: skills/development
+keywords:
+  - engineering-workflow
+  - skill-engineering
+  - skills
+  - agent-design
+  - skill engineering
+  - skill authoring
+  - skill review
+  - skill-review
+  - authoring
+  - evaluation
+  - modernization
+  - progressive-disclosure
+  - delivery
+  - workflow
+  - scope
+  - verification
+  - debugging
+  - incident
+  - regression
+  - rollback
+  - compatibility
+  - commits
+  - code-review
+  - pull-request
+  - handoff
+  - acceptance-criteria
+  - clean-delivery-workflow
+  - coding-agent-discipline
+  - collaborative-feature-definition
+  - feature-engineering
+  - requirements-and-acceptance
+  - feature-discovery
+  - feature-context-analysis
+  - feature-requirement-clarification
+  - feature-scope-analysis
+  - feature-architecture-analysis
+  - feature-risk-analysis
+  - feature-solution-analysis
+  - feature-feasibility-experiment
+  - feature-decision-analysis
+  - feature-contract-definition
+  - feature-decomposition
+  - estimation-under-uncertainty
+  - feature-implementation-plan
+  - feature-readiness-review
+  - feature-execution
+  - feature-progress-tracking
+  - engineering-communication
+  - software delivery
+  - code review
+  - release rollback
+  - pull requests
+  - pr
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+dependencies: []
+capabilities:
+  - reads-source
+agentOverrides:
+  codex:
+    interface:
+      display_name: Development
+      short_description: Develop software and design, review or test agent skills

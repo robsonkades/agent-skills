@@ -1,0 +1,100 @@
+schemaVersion: 1
+name: database
+version: 4.1.0
+description: >-
+  Diagnose slow SQL, EXPLAIN query plans, indexes, MVCC, deadlocks, ORM N+1 and pool
+  saturation on PostgreSQL, MySQL/InnoDB and SQL Server. Verify pagination, schemas,
+  bulk writes, online DDL, backfills, CDC, WAL or binlog retention and cross-engine
+  trials. Do NOT use for framework setup, business models, messaging guarantees or
+  adoption policy.
+license: Apache-2.0
+authors:
+  - name: agent-skills contributors
+    url: https://github.com/robsonkades/agent-skills
+homepage: https://github.com/robsonkades/agent-skills/tree/main/skills/database
+repository:
+  type: git
+  url: https://github.com/robsonkades/agent-skills
+  directory: skills/database
+keywords:
+  - database-performance
+  - sql-server
+  - mysql
+  - postgresql
+  - jdbc
+  - triage
+  - sql
+  - execution-plan
+  - index
+  - query-tuning
+  - sargability
+  - cardinality
+  - keyset-pagination
+  - lock-waits
+  - deadlocks
+  - skip-locked
+  - parameter-sniffing
+  - statistics
+  - b-tree
+  - hikaricp
+  - connection-pool
+  - transaction
+  - n-plus-one
+  - sizing
+  - orm
+  - batching
+  - vacuum
+  - mvcc
+  - pgjdbc
+  - pgbouncer
+  - innodb
+  - connector-j
+  - redo
+  - gap-lock
+  - query-store
+  - wait-stats
+  - tempdb
+  - mssql-jdbc
+  - bulk-load
+  - jdbc-batch
+  - copy
+  - load-data
+  - sql-server-bulk-copy
+  - cdc
+  - wal-retention
+  - binlog
+  - schema-migration
+  - online-ddl
+  - backfill
+  - expand-contract
+  - migration
+  - greenfield
+  - sql-query-performance
+  - database-index-design
+  - connection-pool-sizing
+  - orm-fetch-and-batching-performance
+  - postgresql-performance
+  - mysql-innodb-performance
+  - sql-server-performance
+  - database-bulk-loading
+  - change-data-capture-operations
+  - online-database-schema-migrations
+  - database-engine-selection-and-migration
+  - sql tuning
+  - pool sizing
+  - explain
+  - query plans
+  - schema rollback
+  - ORM query counts
+files:
+  - SKILL.md
+  - skill.yaml
+  - references/
+dependencies: []
+capabilities:
+  - reads-source
+agentOverrides:
+  codex:
+    interface:
+      display_name: Database
+      short_description: Diagnose SQL plans, indexes, locks and pool waits

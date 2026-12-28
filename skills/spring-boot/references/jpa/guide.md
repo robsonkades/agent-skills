@@ -13,7 +13,7 @@ to replace adequate JDBC or use it as reactive persistence.
   read amplification require [queries and fetching](queries-and-fetching.md).
 - Any entity mutation, lock, stale edit, bulk operation, constraint failure or audit change
   requires [writes and concurrency](writes-and-concurrency.md) and
-  [transactions](../transactions-and-events/guide.md).
+  transactions `references/transactions-and-events/guide.md`.
 - Data source selection, provider settings, pool behavior and property reviews require
   [datasource configuration](datasource-configuration.md).
 
@@ -26,5 +26,5 @@ for a growing public query or expose managed state after its persistence context
 
 Use migrations against the actual disposable engine for vendor behavior. Verify the clean
 schema and supported upgrade path. A local H2 result applies only to its exercised behavior.
-For engine plans or session tuning, pass sanitized SQL, schema, binds and the measured
-failure to `database-performance` when available. Leave unsupported claims open.
+For engine-specific questions report the emitted SQL, relevant schema, sanitized bind
+types and measured failure. Do not prescribe query plans or session tuning.

@@ -7,13 +7,13 @@ lifetime. Preserve direct calls where no substitution or independence requiremen
 ## Mandatory routes
 
 - When wiring, extracting or replacing an adapter read
-  [composition and migration](../architecture/composition-and-migration.md).
+  composition and migration `references/architecture/composition-and-migration.md`.
 - When implementing or assessing substitution read
-  [boundary verification](../architecture/boundary-verification.md).
+  boundary verification `references/architecture/boundary-verification.md`.
 - Only for explicit alignment with the catalog DDD example read
-  [reference alignment](../architecture/ddd-reference-alignment.md).
+  reference alignment `references/architecture/ddd-reference-alignment.md`.
 - When the issue is an inward source dependency also apply
-  [Clean Architecture](../clean-architecture/guide.md).
+  Clean Architecture `references/clean-architecture/guide.md`.
 
 ## Define the contract before selecting a mechanism
 

@@ -21,8 +21,9 @@ export function score(skill: IndexSkillEntry, rawQuery: string): number {
   const name = skill.name.toLowerCase();
   if (name === query) return 100;
   if (name.startsWith(query)) return 80;
+  // Explicit aliases outrank incidental matches inside an unrelated name.
+  if (skill.keywords.some((keyword) => keyword.toLowerCase() === query)) return 70;
   if (name.includes(query)) return 60;
-  if (skill.keywords.some((keyword) => keyword.toLowerCase() === query)) return 50;
   if (skill.keywords.some((keyword) => keyword.toLowerCase().includes(query))) return 30;
   if (skill.description.toLowerCase().includes(query)) return 10;
   return 0;

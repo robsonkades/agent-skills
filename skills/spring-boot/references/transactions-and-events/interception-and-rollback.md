@@ -30,7 +30,7 @@ Within an outer transaction, a returned `save` or `saveAndFlush` is not evidence
 Flush synchronizes pending persistence changes and can expose a constraint failure sooner;
 the transaction can still roll back. Choose an explicit flush only when that timing is
 needed, not as a universal durability fix. Hand ORM-specific flush behavior to
-[JPA guide](../jpa/guide.md).
+JPA guide `references/jpa/guide.md`.
 
 With ordinary interceptor-managed completion, commit happens after the target method
 body returns. A catch around `save` inside that body cannot catch a failure raised later

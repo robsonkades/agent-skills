@@ -3,27 +3,30 @@
 ONLY open a matching example for the reuse, example or reproduction task defined in the root.
 Read the linked entry first. Inspect the named implementation and its corresponding tests
 before adapting the mechanism. When two claims require different fixtures, keep their
-evidence separate.
+evidence separate. For each selected project read its POM before resolving dependencies.
+For behavior, inspect only the corresponding production sources, test classes and
+configuration resources beneath its src directory. For execution include that entire
+tree. Check discovery against this table before accepting a run.
 
-| Claim                                                                                 | Mandatory entry                                                                | Expected executions |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------- |
-| Inward dependency guard, composition or the cost of bypassing the transaction wrapper | [Boundary](../assets/boundary-fixture/README.md)                               | 12                  |
-| Shared fake/JDBC contract or two drivers of the same authorized operation             | [Contract](../assets/contract-fixture/README.md)                               | 18                  |
-| Stale edit, optimistic race or rollback after flush                                   | [Persistence](../assets/persistence-fixture/README.md)                         | 9                   |
-| MVC and JPA slices versus commit and duplicate behavior through the real chain        | [Harness](../assets/harness-fixture/README.md)                                 | 9                   |
-| Parentage over MVC, async execution and managed HTTP                                  | [Observation](../assets/observation-fixture/README.md)                         | 2                   |
-| Full Customer API, polymorphic search, PATCH, async or shared errors                  | [Customer](../assets/customer-reference/README.md)                             | 126                 |
-| Proposed registration, composed responses, `x-techmetrics` or request snippets        | [Springdocs POM](../assets/springdocs-reference/pom.xml) and the section below | 35                  |
+| Claim                                                                                 | Mandatory entry                                                            | Expected executions |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------- |
+| Inward dependency guard, composition or the cost of bypassing the transaction wrapper | Boundary `assets/boundary-fixture/README.md`                               | 12                  |
+| Shared fake/JDBC contract or two drivers of the same authorized operation             | Contract `assets/contract-fixture/README.md`                               | 19                  |
+| Stale edit, optimistic race or rollback after flush                                   | Persistence `assets/persistence-fixture/README.md`                         | 9                   |
+| MVC and JPA slices versus commit and duplicate behavior through the real chain        | Harness `assets/harness-fixture/README.md`                                 | 9                   |
+| Parentage over MVC, async execution and managed HTTP                                  | Observation `assets/observation-fixture/README.md`                         | 2                   |
+| Full Customer API, polymorphic search, PATCH, async or shared errors                  | Customer `assets/customer-reference/README.md`                             | 126                 |
+| Proposed registration, composed responses, `x-techmetrics` or request snippets        | Springdocs POM `assets/springdocs-reference/pom.xml` and the section below | 35                  |
 
 ## Springdocs only
 
-Read the [contract](../assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/CustomerApi.java),
-[test adapter](../assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/CustomerRestController.java)
-and [emission assertions](../assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/OpenApiTests.java).
+Read the contract `assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/CustomerApi.java`,
+test adapter `assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/CustomerRestController.java`
+and emission assertions `assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/OpenApiTests.java`.
 Follow only the affected annotations, examples and models. For extension metadata trace
-[the customizer](../assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/TechMetricsExtensionCustomizer.java).
-For requested UI snippets inspect the [transformer](../assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/SwaggerSnippetsTransformer.java)
-and [its tests](../assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/controller/documentation/SwaggerSnippetsTransformerTest.java).
+the customizer `assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/TechMetricsExtensionCustomizer.java`.
+For requested UI snippets inspect the transformer `assets/springdocs-reference/src/main/java/io/github/robsonkades/springdocs/controller/documentation/SwaggerSnippetsTransformer.java`
+and its tests `assets/springdocs-reference/src/test/java/io/github/robsonkades/springdocs/controller/documentation/SwaggerSnippetsTransformerTest.java`.
 The controller and registration substitute are test-only. A proposed 201 or 422 contract
 cannot establish registration, persistence or exception handling in a deployed service.
 

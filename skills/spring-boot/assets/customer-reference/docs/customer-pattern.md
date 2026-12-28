@@ -10,7 +10,7 @@ Keep the target API's existing owners. NEVER copy the entire reference to docume
    Inspect `OpenApiConfiguration` for the early wrapper registration.
 2. Follow DTO binding and business normalization separately. Create/PUT validate raw
    input. PATCH binds a tree and uses a documentation-only model. Check the
-   [nested replacement mismatch](../README.md#known-mismatch) before adopting examples.
+   Known mismatch section in `assets/customer-reference/README.md` before adopting examples.
 3. Inspect the runtime-retained `ApiRequestBody` alias and its emitted content. Trace
    named examples to `CustomerApiExamples`. For search or page variants use the
    [operation matrix](customer-coverage.md) to check all discriminator choices.
@@ -29,6 +29,6 @@ Keep the target API's existing owners. NEVER copy the entire reference to docume
 
 The common catalog attaches 18 statuses plus default conditionally. Never claim every
 entry is reachable. `springdoc.override-with-generic-response=false` affects generation.
-For catalog changes read [customization](../../../references/web/springdoc-customization.md).
+For catalog changes read customization `references/web/springdoc-customization.md`.
 Check local headers and named examples win, explicit references survive, and applying the
 customizer twice leaves default and grouped documents unchanged.

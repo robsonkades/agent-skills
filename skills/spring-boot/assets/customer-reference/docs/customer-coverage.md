@@ -78,11 +78,11 @@ field path where present. All three 400 responses use `/customers/search` as the
 | `{"filters":[{"_discriminator":"cpf","value":null}]}`                                     | 400, `urn:problem:validation-error` at `filters[0].value`             |
 | `{"filters":[{"_discriminator":"birthDateRange","from":"2000-01-01","to":"1990-01-01"}]}` | 400, `urn:problem:invalid-customer` because the start follows the end |
 
-The [search request constructor](../src/main/java/io/github/robsonkades/customer/controller/dto/CustomerSearchRequest.java)
+The search request constructor `assets/customer-reference/src/main/java/io/github/robsonkades/customer/controller/dto/CustomerSearchRequest.java`
 accepts a null list but calls [List.copyOf](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 on a supplied list. A null element therefore fails during conversion, before Bean Validation
 can report an indexed violation. A CPF filter with a null value reaches nested validation.
-The [date range criterion](../src/main/java/io/github/robsonkades/customer/application/CustomerCriterion.java)
+The date range criterion `assets/customer-reference/src/main/java/io/github/robsonkades/customer/application/CustomerCriterion.java`
 checks ordering later, during conversion to a domain query.
 
 ## Common errors and their owners
@@ -103,7 +103,7 @@ Header descriptions include `Allow`, `Accept`, `Accept-Patch` and `Retry-After` 
 defined in the source catalog. An optional header in a conditional response does not prove
 a server policy. Preserve named business examples when adding common examples; never merge
 incompatible schemas, overwrite an explicit response reference or attach `examples` beside
-a singular `example`. See the [customizer guide](../../../references/web/springdoc-customization.md).
+a singular `example`. See the customizer guide `references/web/springdoc-customization.md`.
 
 ## Swagger resources used by this reference
 

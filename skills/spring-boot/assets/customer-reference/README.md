@@ -23,6 +23,14 @@ The 2026-10-20 snapshot contains 41 production Java files, seven test classes,
 56 test methods. Preserve the [original file hashes](source-provenance.json).
 The captured tree included local modifications. HEAD alone cannot reconstruct it.
 
+## Check diagnostic reuse
+
+The exception handler and error controller can log the exception object. A sanitized
+response does not establish safe logs. Before adopting either handler, inject a synthetic
+sentinel in a disposable exception and inspect captured messages, structured fields,
+causes and stack traces as well as the response. Reject any sentinel exposure.
+Keep this historical snapshot unchanged and verify the repair in the target.
+
 ## Limits
 
 This is an in-memory implementation. Conditional infrastructure errors in the common

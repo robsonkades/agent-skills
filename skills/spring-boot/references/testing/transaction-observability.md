@@ -47,6 +47,5 @@ can pass the commit visibility check but also runs on rollback. For asynchronous
 observe when the listener dispatches the task and bound the wait for completion
 separately. A delayed worker can see committed data even when dispatched before commit.
 
-For async listeners observe submission separately from completion and wait on a bounded
-condition. A delayed worker seeing committed data cannot by itself identify submission phase.
-For durable recovery require the [replay checks](../transactions-and-events/event-wiring-and-recovery.md).
+For async listeners require bounded observation of both phases.
+For durable recovery require the replay checks `references/transactions-and-events/event-wiring-and-recovery.md`.

@@ -171,11 +171,11 @@ function own(t, directory) {
 }
 
 // Exercise transitive ownership and tamper detection independently of the
-// single-package capacity guide in the production catalog.
+// current Java package in the production catalog.
 async function executionCatalog(directory) {
   const catalog = join(directory, 'catalog');
   const graph = [
-    ['java-performance', ['queueing-models', 'universal-scalability-law']],
+    ['java', ['queueing-models', 'universal-scalability-law']],
     ['queueing-models', ['littles-law-and-queueing', 'universal-scalability-law']],
     ['universal-scalability-law', ['littles-law-and-queueing', 'load-testing-advanced']],
     ['littles-law-and-queueing', []],
@@ -193,7 +193,7 @@ async function executionCatalog(directory) {
     await mkdir(folder, { recursive: true });
     for (const file of pkg.files) await writeFile(join(folder, file.path), file.bytes);
   }
-  return { skillDirectory: join(catalog, 'java-performance'), dependencyDirectory: catalog };
+  return { skillDirectory: join(catalog, 'java'), dependencyDirectory: catalog };
 }
 
 async function setup(t, condition = 'no-skill', requirements, catalogOptions = {}) {
@@ -1090,14 +1090,15 @@ test('current condition installs through the production installer in a fresh tem
   assert.deepEqual(evidence.omittedRequiredDependencies, []);
   assert.deepEqual(
     evidence.installs.map((item) => item.name),
-    ['java-performance'],
+    ['java'],
   );
   // This historical HPA fixture exercises installation of the current package.
-  // Check the entire v4 reference set, including the absence of retired routes.
+  // Check the complete performance reference set and the new routing guide.
+  assert.ok(evidence.catalog.some((file) => file.path.endsWith('/references/performance.md')));
   assert.deepEqual(
     evidence.catalog
-      .filter((file) => file.path.includes('/references/'))
-      .map((file) => file.path.split('/references/')[1])
+      .filter((file) => file.path.includes('/references/performance/'))
+      .map((file) => file.path.split('/references/performance/')[1])
       .sort(),
     [
       'gc-memory.md',
@@ -1124,9 +1125,9 @@ test('native installation records every owner in dependency-first order', async 
       ['coordinated-omission', ['load-testing-advanced@1.0.0']],
       ['load-testing', ['load-testing-advanced@1.0.0']],
       ['load-testing-advanced', ['universal-scalability-law@1.0.0']],
-      ['universal-scalability-law', ['java-performance@1.0.0', 'queueing-models@1.0.0']],
-      ['queueing-models', ['java-performance@1.0.0']],
-      ['java-performance', []],
+      ['universal-scalability-law', ['java@1.0.0', 'queueing-models@1.0.0']],
+      ['queueing-models', ['java@1.0.0']],
+      ['java', []],
     ],
   );
 });

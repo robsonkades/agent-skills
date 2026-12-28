@@ -1,20 +1,11 @@
 # @jvm-expert/registry
 
-Local, git and HTTPS skill registries, with precedence-aware federation.
+`LocalRegistry`, `GitRegistry` and `HttpRegistry` implement the
+[registry protocol](https://github.com/robsonkades/agent-skills/blob/main/registry/README.md). `DefaultRegistryFactory`
+builds the driver for each configured source.
 
-Part of [agent-skills](https://github.com/robsonkades/agent-skills), a package manager for AI
-coding-agent skills. Most people want the CLI:
+`RegistryFederation` looks up a name in configuration order. The first source
+that reports the name supplies its versions. If a lookup fails, a later registry
+can answer. Use a qualified reference or `--registry` to choose a source explicitly.
 
-```bash
-npx @jvm-expert/agent-skills install java-performance
-```
-
-Three interchangeable drivers behind one interface, plus the federation that gives an ordered
-list of registries its conflict-resolution semantics — the first registry publishing a name owns
-it, which is what closes the dependency-confusion class of attack.
-
-See [docs/registry-protocol.md](https://github.com/robsonkades/agent-skills/blob/main/docs/registry-protocol.md).
-
-## Licence
-
-Apache-2.0
+[CLI configuration](https://github.com/robsonkades/agent-skills/blob/main/packages/cli/README.md#registries-and-configuration)

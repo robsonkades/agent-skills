@@ -19,4 +19,4 @@ still require capabilities in the owning user namespace. The actor has no outer
 capabilities, and readonly mounts, network isolation, resource limits and independent
 probes remain mandatory. This is an explicit per-container policy, never a retry or
 fallback, a daemon modification, `unconfined`, privileged mode or added `SYS_ADMIN`.
-See [qualification evidence and limits](../../../evals/runtime-qualification.md).
+See [qualification evidence and limits](https://github.com/robsonkades/agent-skills/blob/v2.4.0/evals/runtime-qualification.md).

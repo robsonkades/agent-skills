@@ -22,7 +22,7 @@ const cliPath = fileURLToPath(new URL('./evaluate-skills.mjs', import.meta.url))
 const resourcePath = 'cases/capacity-planning/resource-cpu.json';
 const containerPath = 'cases/capacity-planning/container-cpu.json';
 const reviewPairs = ['calls', 'publish', 'quota', 'export', 'burst', 'frame'];
-const reviewPath = (name) => `cases/skill-engineering/${name}.json`;
+const reviewPath = (name) => `cases/development/skill-engineering/${name}.json`;
 const workflowPairs = ['proof', 'review'];
 const architectureOutcomes = {
   modular: { needsSeparateDeployment: false },
@@ -269,8 +269,7 @@ test('checks a nonempty maintained corpus and both historical request hashes', a
 
 test('workflow controls change one observation and keep verdicts outside the actor task', async () => {
   for (const stem of workflowPairs) {
-    const load = (suffix) =>
-      loadCase(defaultRoot, `cases/engineering-workflow/${stem}-${suffix}.json`);
+    const load = (suffix) => loadCase(defaultRoot, `cases/development/${stem}-${suffix}.json`);
     const a = await load('a');
     const b = await load('b');
     assert.deepEqual(a.definition.requirements, b.definition.requirements);
@@ -283,7 +282,7 @@ test('workflow controls change one observation and keep verdicts outside the act
     assert.equal(left.filter((line, i) => line !== right[i]).length, 1);
     assert.notDeepEqual(a.grading.criteria[0], b.grading.criteria[0]);
     for (const { definition, actorFiles, grading } of [a, b]) {
-      assert.equal(definition.skill, 'engineering-workflow');
+      assert.equal(definition.skill, 'development');
       assert.deepEqual([...actorFiles.keys()], ['request.md', 'workspace/project.md']);
       assert.deepEqual(
         grading.criteria.map((criterion) => criterion.id),
@@ -305,7 +304,7 @@ test('governance cases isolate expiry and require evidence beyond a Boolean deci
       defaultRoot,
       `cases/architecture-governance/${name}.json`,
     );
-    assert.equal(definition.skill, 'architecture-governance');
+    assert.equal(definition.skill, 'architecture');
     const scenario = actorFiles.get('workspace/scenario.md').toString('utf8');
     inputs.set(name, scenario);
     const [outcome, evidence] = grading.criteria;
@@ -337,7 +336,7 @@ test('JVM decisions require evidence and distinguish a memory guardrail breach f
       defaultRoot,
       `cases/java-performance/${name}.json`,
     );
-    assert.equal(definition.skill, 'java-performance');
+    assert.equal(definition.skill, 'java');
     assert.equal(definition.classification, 'regression');
     const scenario = actorFiles.get('workspace/scenario.md').toString('utf8');
     scenarios.set(name, scenario);
@@ -376,17 +375,17 @@ test('JVM execution release decisions isolate the cold-start guardrail', async (
   assert.notEqual(input(pass), input(fail));
 });
 
-for (const [skill, outcomes] of [
-  ['enterprise-application-architecture', architectureOutcomes],
-  ['jvm-execution', executionOutcomes],
-  ['jvm-memory-gc', memoryOutcomes],
-  ['jvm-platform', platformOutcomes],
+for (const [topic, skill, outcomes] of [
+  ['enterprise-application-architecture', 'architecture', architectureOutcomes],
+  ['jvm-execution', 'java', executionOutcomes],
+  ['jvm-memory-gc', 'java', memoryOutcomes],
+  ['jvm-platform', 'java', platformOutcomes],
 ]) {
-  test(`${skill} cases reject wrong outcomes and reserve reasoning and verification for review`, async () => {
+  test(`${topic} cases reject wrong outcomes and reserve reasoning and verification for review`, async () => {
     for (const [scenario, answer] of Object.entries(outcomes)) {
       const { definition, grading, actorFiles } = await loadCase(
         defaultRoot,
-        `cases/${skill}/${scenario}.json`,
+        `cases/${topic}/${scenario}.json`,
       );
       assert.equal(definition.skill, skill);
       assert.equal(definition.classification, 'regression');
@@ -427,7 +426,7 @@ test('reviewer pairs isolate the changed input and keep judgments outside the ac
     assert.deepEqual(a.actorFiles.get('request.md'), b.actorFiles.get('request.md'));
     assert.notDeepEqual(a.actorFiles, b.actorFiles);
     for (const { definition, actorFiles, grading } of [a, b]) {
-      assert.equal(definition.skill, 'skill-engineering');
+      assert.equal(definition.skill, 'development');
       assert.equal(definition.classification, 'regression');
       assert.deepEqual(
         grading.criteria.map((criterion) => criterion.id),
@@ -458,15 +457,15 @@ test('reviewer pairs isolate the changed input and keep judgments outside the ac
   assert.deepEqual([...neighbor.actorFiles.keys()], ['request.md', 'workspace/project.md']);
 });
 
-test('the reviewer package routes to its shipped method without shipping grading files', async (t) => {
+test('development routes to the packaged skill review method without shipping grading files', async (t) => {
   const { directory, run } = await prepare(defaultRoot, reviewPath('publish-a'));
   ownOutput(t, directory);
-  assert.equal(run.skill.name, 'skill-engineering');
+  assert.equal(run.skill.name, 'development');
   const actor = await readTree(join(directory, 'actor'));
-  const guide = 'references/guide.md';
-  const method = 'references/review-and-modernization.md';
+  const guide = 'references/skill-engineering/guide.md';
+  const method = 'references/skill-engineering/review-and-modernization.md';
   assert.ok(actor.get('skill/SKILL.md').includes(guide));
-  assert.ok(actor.get(`skill/${guide}`).includes(method));
+  assert.ok(actor.get(`skill/${guide}`).includes('](review-and-modernization.md)'));
   assert.ok(actor.get('skill/SKILL.md').includes(method));
   assert.ok(actor.has(`skill/${method}`));
   assert.ok(actor.has('workspace/skills/outbox-guide/skill.yaml'));
@@ -581,7 +580,7 @@ test('preparation freezes only declared actor inputs and records no execution', 
 
 test('preparation snapshots only declared package files and binds skill identity and conditions', async (t) => {
   const current = await prepared(t, { condition: 'current' });
-  assert.equal(current.run.skill.name, 'java-performance');
+  assert.equal(current.run.skill.name, 'java');
   assert.ok(current.run.actorFiles.some((file) => file.path === 'skill/SKILL.md'));
   assert.equal(
     current.run.actorFiles.some(
@@ -610,9 +609,9 @@ test('preparation snapshots only declared package files and binds skill identity
 
 test('a revised snapshot excludes undeclared answers and retains its declared version', async (t) => {
   const parent = await temporary(t);
-  const directory = join(parent, 'java-performance');
+  const directory = join(parent, 'java');
   await mkdir(directory);
-  const pkg = buildPackage({ name: 'java-performance', version: '9.0.0' });
+  const pkg = buildPackage({ name: 'java', version: '9.0.0' });
   for (const file of pkg.files) await writeFile(join(directory, file.path), file.bytes);
   await writeFile(
     join(directory, 'old-answer.txt'),
@@ -650,9 +649,9 @@ test('grader calibration accepts numeric alternatives without treating prose as 
 
 test('does not export a hardlinked source package file into an actor snapshot', async (t) => {
   const parent = await temporary(t);
-  const directory = join(parent, 'java-performance');
+  const directory = join(parent, 'java');
   await mkdir(directory);
-  const pkg = buildPackage({ name: 'java-performance', version: '9.0.0' });
+  const pkg = buildPackage({ name: 'java', version: '9.0.0' });
   for (const file of pkg.files) await writeFile(join(directory, file.path), file.bytes);
   await link(join(directory, 'SKILL.md'), join(parent, 'outside-copy.md'));
   await assert.rejects(

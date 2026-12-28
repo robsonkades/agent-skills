@@ -17,7 +17,7 @@ const versions = new Map(
 
 let seen = 0;
 const current = readFileSync(dictionaryPath, 'utf8');
-const updated = current.replace(/^#### `([^`]+)`[^\r\n]*?v\d+\.\d+\.\d+\s*$/gm, (line, name) => {
+const updated = current.replace(/^#### `([^`]+)`[^\r\n]*?v\d+\.\d+\.\d+[ \t]*$/gm, (line, name) => {
   const version = versions.get(name);
   if (!version) throw new Error(`Dictionary contains unknown skill ${name}`);
   seen += 1;

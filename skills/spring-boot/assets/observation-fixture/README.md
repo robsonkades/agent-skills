@@ -34,5 +34,5 @@ For a sensitivity check, change only `spring.task.execution.propagate-context` t
 in the temporary copy and run the journey test. It should fail on parentage even though
 the HTTP call still works. Restore the property before using the normal result.
 
-See [verification limits](../../references/observability/instrumentation-and-propagation.md). Local SDK output is not proof
+See verification limits `references/observability/instrumentation-and-propagation.md`. Local SDK output is not proof
 of collector ingestion, deployment policy, production overhead or another executor model.

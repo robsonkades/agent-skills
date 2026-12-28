@@ -7,12 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
-const skill = fileURLToPath(new URL('../skills/java-language/', import.meta.url));
-const fixtures = fileURLToPath(new URL('../evals/fixtures/java-language/', import.meta.url));
+const skill = fileURLToPath(new URL('../skills/java/', import.meta.url));
+const fixtures = fileURLToPath(
+  new URL('./evaluation/corpus/fixtures/java-language/', import.meta.url),
+);
 const out = mkdtempSync(join(tmpdir(), 'java-language-'));
 
 function snippet(relative) {
-  const markdown = readFileSync(join(skill, 'references', relative), 'utf8');
+  const markdown = readFileSync(join(skill, 'references', 'language', relative), 'utf8');
   const blocks = [...markdown.matchAll(/^```java\r?\n([\s\S]*?)^```/gm)];
   assert.equal(blocks.length, 1, relative);
   return blocks[0][1];

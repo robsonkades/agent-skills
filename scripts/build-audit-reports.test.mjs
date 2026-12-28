@@ -7,6 +7,9 @@ import { test } from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 
 const builder = fileURLToPath(new URL('./build-audit-reports.mjs', import.meta.url));
+const syncVersions = fileURLToPath(
+  new URL('./sync-skills-dictionary-versions.mjs', import.meta.url),
+);
 const entrypoint = 'skills/fixture-skill/SKILL.md';
 const original = '---\nname: fixture-skill\ndescription: A fixture skill.\n---\n\n# Fixture\n';
 
@@ -65,7 +68,7 @@ function fixture(t, extraFiles = {}) {
     return result.stdout;
   };
   const git = (...args) => execute('git', args);
-  write('.gitignore', '**/.tmp/\n**/target/\ndocs/audit/\n');
+  write('.gitignore', '**/.tmp/\n**/target/\nreports/audit/\n');
   write('.gitattributes', '*.bin binary\n');
   write('SKILLS.md', '# Skills\n\n### A. JVM Memory\n\n#### `fixture-skill`\n');
   write(entrypoint, original);
@@ -80,11 +83,15 @@ function fixture(t, extraFiles = {}) {
     const summary = JSON.parse(execute(process.execPath, [builder]));
     return {
       summary,
-      inventory: readFileSync(join(workspace, 'docs/audit/INVENTORY.md'), 'utf8'),
-      observations: readFileSync(join(workspace, 'docs/audit/SKILL-SCORES.md'), 'utf8'),
+      inventory: readFileSync(join(workspace, 'reports/audit/INVENTORY.md'), 'utf8'),
+      observations: readFileSync(join(workspace, 'reports/audit/SKILL-SCORES.md'), 'utf8'),
     };
   };
-  return { write, git, baseline, run };
+  const syncCatalog = () => {
+    execute(process.execPath, [syncVersions]);
+    return readFileSync(join(workspace, 'SKILLS.md'), 'utf8');
+  };
+  return { write, git, baseline, run, syncCatalog };
 }
 
 function assertUnmeasured({ summary, observations }) {
@@ -118,7 +125,7 @@ function observation(report, label) {
 
 test('unchanged sources stay unassessed and replace stale scorecards', (t) => {
   const f = fixture(t);
-  f.write('docs/audit/SKILL-SCORES.md', '# Expert\n\nOverall: 9.9; no weaknesses remain.\n');
+  f.write('reports/audit/SKILL-SCORES.md', '# Expert\n\nOverall: 9.9; no weaknesses remain.\n');
   const started = Date.now();
   const result = f.run();
   assertUnmeasured(result);
@@ -183,6 +190,43 @@ test('keyword and reference growth stays unmeasured while binary and ignored art
   assert.match(after.observations, /Binary changes have no line counts/);
   assertUnmeasured(after);
   assert.deepEqual(after.summary.evaluation, before.summary.evaluation);
+});
+
+test('version sync preserves catalog formatting and report categories', (t) => {
+  const catalog = '### A. JVM Memory\n\n#### `fixture-skill` — v0.1.0\n\nCheck allocations.\n';
+  const f = fixture(t, { 'SKILLS.md': catalog });
+  const expected = catalog.replace('v0.1.0', 'v1.0.0');
+  assert.equal(f.syncCatalog(), expected);
+  assert.equal(f.syncCatalog(), expected);
+  assert.equal(f.run().summary.categories.A.count, 1);
+});
+
+test('report headings and category boundaries follow the skill catalog', (t) => {
+  const f = fixture(t, {
+    'SKILLS.md': [
+      '### M. Databases and Performance',
+      '#### `fixture-skill` — v1.0.0',
+      '### N. Spring Boot',
+      '#### `spring-boot` — v1.0.0',
+      '### O. Domain-driven design',
+      '#### `java-ddd` — v1.0.0',
+      '## Other topics',
+      '#### `unlisted-skill`',
+    ].join('\n'),
+    'skills/spring-boot/skill.yaml': 'name: spring-boot\nversion: 1.0.0\n',
+    'skills/java-ddd/skill.yaml': 'name: java-ddd\nversion: 1.0.0\n',
+    'skills/unlisted-skill/skill.yaml': 'name: unlisted-skill\nversion: 1.0.0\n',
+  });
+  const { summary, inventory, observations } = f.run();
+  assert.equal(summary.categories.M.count, 1);
+  assert.equal(summary.categories.N.count, 1);
+  assert.equal(summary.categories.O.count, 1);
+  assert.equal(summary.uncategorized, 1);
+  assert.match(inventory, /\|\s*N\s*\|\s*`spring-boot`\s*\|/);
+  assert.match(inventory, /\|\s*O\s*\|\s*`java-ddd`\s*\|/);
+  assert.match(observations, /## M — Databases and Performance/);
+  assert.match(observations, /## N — Spring Boot/);
+  assert.match(observations, /## O — Domain-driven design/);
 });
 
 test('skills missing from the taxonomy remain visible without inferred categories', (t) => {

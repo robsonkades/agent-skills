@@ -66,16 +66,13 @@ for the baseline, then the target version. Prefer logger configuration over dupl
 `org.hibernate.orm.jdbc.bind`) only with sanitized fixtures or an approved data policy;
 do not log secrets/production payloads just to count queries.
 
-## Only for SQL Server driver or plan questions
+## Verify SQL Server driver binding
 
-Check actual statement and bind types, predicate implication, statistics, compatibility
-level and session SET options before blaming a filtered-index scan. ARITHABORT alone
-cannot guarantee a seek. Check implicit settings and compare the actual plan.
-Reject global Unicode parameter changes without non-ASCII round trips and evidence of
-indexed predicate behavior. Check the effective driver properties after resolving duplicate
-URL, pool and deployment sources.
+Capture the emitted statement, parameter types, collation, session SET values
+and compatibility level. Resolve duplicate URL, pool and deployment settings before
+reporting effective properties. Check non-ASCII round trips. Do not infer index use
+or recommend session changes from a property value.
 
-[Filtered-index SET requirements](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql#filtered-indexes),
 [JDBC properties](https://learn.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties),
 [TLS behavior](https://learn.microsoft.com/en-us/sql/connect/jdbc/connecting-with-ssl-encryption).
 

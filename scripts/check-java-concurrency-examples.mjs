@@ -6,8 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
-const skill = fileURLToPath(new URL('../skills/java-concurrency/', import.meta.url));
-const fixtures = fileURLToPath(new URL('../evals/fixtures/java-concurrency/', import.meta.url));
+const skill = fileURLToPath(new URL('../skills/java/references/concurrency/', import.meta.url));
+const fixtures = fileURLToPath(
+  new URL('./evaluation/corpus/fixtures/java-concurrency/', import.meta.url),
+);
 const out = mkdtempSync(join(tmpdir(), 'java-concurrency-'));
 
 function invoke(tool, args) {
@@ -72,7 +74,7 @@ try {
 
   compile(25, ['RequiredPair.java', join(fixtures, 'ScopeChecks.java')], true);
   invoke('java', ['--enable-preview', '-ea', '-cp', out, 'ScopeChecks']);
-  console.log('PASS ' + files.size + ' Java examples extracted from java-concurrency');
+  console.log('PASS ' + files.size + ' Java examples extracted from the Java concurrency guides');
 } finally {
   rmSync(out, { recursive: true, force: true });
 }

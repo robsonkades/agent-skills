@@ -3,7 +3,7 @@
 ## Verify source fidelity first
 
 For a replay, compare the SHA-256 of each packaged source with its entry in
-[source-provenance.json](../source-provenance.json). Hash production
+`assets/customer-reference/source-provenance.json`. Hash production
 Java, pom.xml and application.yaml as shipped. For tests, strip only the DisplayName import
 and annotations in memory before hashing. All 56 test methods must have DisplayName.
 Report any mismatches before attributing results to this snapshot. A later checkout can
@@ -16,7 +16,7 @@ from an older commit.
 
 ## Reproduce only the authorized checks
 
-Use the [isolated copy procedure](../../../references/fixture-routing.md).
+Use the isolated copy procedure `references/fixture-routing.md`.
 For requested tests expect 126 executions across seven classes. Inspect both emitted
 documents under `target/openapi/`. `openapi.json` is the default and `contract-test.json`
 belongs to a test-only group. Exclude the test probe when counting business operations.

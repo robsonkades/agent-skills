@@ -1,17 +1,15 @@
 # @jvm-expert/adapter-claude
 
-Claude Code adapter for agent-skills.
+`ClaudeCodeAdapter` detects Claude Code and plans the installed layout for
+[agent-skills](https://github.com/robsonkades/agent-skills).
 
-Part of [agent-skills](https://github.com/robsonkades/agent-skills), a package manager for AI
-coding-agent skills. Most people want the CLI:
+| Kind     | Under the configuration root | Under the project root        |
+| -------- | ---------------------------- | ----------------------------- |
+| Skill    | `skills/<name>/`             | `.claude/skills/<name>/`      |
+| Command  | `commands/<name>.md`         | `.claude/commands/<name>.md`  |
+| Workflow | `workflows/<name>.js`        | `.claude/workflows/<name>.js` |
 
-```bash
-npx @jvm-expert/agent-skills install java-performance
-```
+The configuration root is `$CLAUDE_CONFIG_DIR` or `~/.claude`. The adapter projects
+Markdown metadata and checks workflow determinism. `AtomicInstaller` writes the files.
 
-Installs to `\/skills` globally and `.claude/skills` per project, and projects
-the neutral package format onto the frontmatter Claude Code reads.
-
-## Licence
-
-Apache-2.0
+[Supported fields](https://github.com/robsonkades/agent-skills/blob/main/packages/core/FORMAT.md#projection-contract) · [CLI options](https://github.com/robsonkades/agent-skills/blob/main/packages/cli/README.md)

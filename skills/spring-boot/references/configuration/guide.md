@@ -11,8 +11,8 @@ runtime with the test or profile that succeeds.
 - For initialization, shutdown, task execution or scheduling read
   [lifecycle and execution](lifecycle-and-execution.md).
 - For management, telemetry or propagated diagnostic context read
-  [observability](../observability/guide.md). For listener timing or transactional work
-  read [transactions and events](../transactions-and-events/guide.md).
+  observability `references/observability/guide.md`. For listener timing or transactional work
+  read transactions and events `references/transactions-and-events/guide.md`.
 
 ## Decide and verify
 

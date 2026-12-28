@@ -13,7 +13,9 @@ export const MAX_FILES = 512;
 
 export function fail(message, code = ErrorCode.INVALID_PACKAGE) {
   throw new AgentSkillsError(code, message, {
-    hints: ['Use ordinary files within the declared evaluation inputs; see evals/README.md'],
+    hints: [
+      'Use ordinary files within the declared evaluation inputs; see scripts/evaluation/README.md',
+    ],
   });
 }
 

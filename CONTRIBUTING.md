@@ -1,209 +1,142 @@
 # Contributing
 
-Thanks for helping. There are three common kinds of contribution, and they need different
-things from you.
-
-- **A new skill** — see [Contributing a skill](#contributing-a-skill).
-- **A new agent adapter** — see [docs/adding-an-agent.md](docs/adding-an-agent.md).
-- **A change to the tool itself** — read on.
-
----
+For a new package, start with [contributing a skill](#contributing-a-skill).
+For an additional agent, follow [adding an adapter](#adding-an-adapter).
+Read [Architecture](ARCHITECTURE.md) and [Design](DESIGN.md) before structural changes.
 
 ## Getting set up
+
+Use Node.js 22.18.0 or newer, npm, Git and POSIX `awk` for the skill helper tests.
+On Windows, make sure the Git for Windows `usr/bin` directory is on the test process's
+`PATH` if `awk` is unavailable.
 
 ```bash
 git clone https://github.com/robsonkades/agent-skills.git
 cd agent-skills
-npm install
-npm run verify
+npm ci
+npm run build
+node packages/cli/bin/agent-skills.mjs --help
 ```
-
-`npm run verify` runs the local integration checks below:
-
-| Step       | Command                    | What it catches                                                                            |
-| ---------- | -------------------------- | ------------------------------------------------------------------------------------------ |
-| Build      | `npm run build`            | Type errors across all seven packages                                                      |
-| Boundaries | `npm run check:boundaries` | An import that violates the dependency rule                                                |
-| Lint       | `npm run lint`             | Style and correctness rules                                                                |
-| Format     | `npm run format:check`     | Formatting drift                                                                           |
-| Registry   | `npm run registry:check`   | Full package validation, then index freshness, dependency ranges and description agreement |
-| Versions   | `npm run check:versions`   | A skill whose contents changed without its `version` moving                                |
-| Tests      | `npm run test:only`        | Everything else                                                                            |
-
-Requires Node 22.18 or newer. Tests run TypeScript sources directly via Node's native type
-stripping, so there is no separate test build step.
-
-### Catalog validation
-
-After `npm run build`, use `npm run catalog:check` to validate every package under
-`skills/` without generating the registry. For an isolated catalog, use
-`npm run catalog:check -- <catalog-directory>`. This calls the production loader and
-validator with strict manifest parsing and the adapters registered in the CLI composition
-root. It does not load user configuration, detect agents, install packages or execute
-workflow entrypoints.
-
-Every immediate directory is checked, including incomplete packages. Top-level links are
-reported as security errors rather than silently omitted or followed. An empty catalog is
-an error. Unloadable packages do not stop diagnostics for the remaining entries. Each package
-gets a result with rule identifiers, locations and available fixes, followed by totals.
-
-Warnings remain warnings: for example, a missing declared reference is reported without
-turning every incomplete resource declaration into a validation error. The existing registry
-policy still rejects description drift when generating or checking the index. Validation
-errors exit with code 3, security exceptions with 5, infrastructure failures with 1, and
-invalid invocation with 2. When package failures are mixed, security takes precedence over
-infrastructure failures, which take precedence over validation errors.
-
-Both registry modes call the same full catalog gate before checking or writing the index.
-Consequently, `npm run verify` and CI's existing `registry:check` step run it once; a second
-catalog step is unnecessary. The registry's dependency, suggestion and routing checks remain
-additional gates. Passing these structural checks does not establish agent activation or
-behavioral reliability.
-
-## Repository layout
-
-```
-packages/
-  core/            domain model, application services, ports — no I/O, no agents
-  node/            Node implementations of the infrastructure ports
-  registry/        local, git and http registries + precedence-aware federation
-  installer/       atomic installation, path safety, archive extraction
-  adapter-claude/  Claude Code adapter
-  adapter-codex/   Codex adapter
-  cli/             commander CLI and the composition root
-skills/            the skills this repository publishes
-registry/          the generated registry index
-docs/              format, protocol and adapter documentation
-```
-
-Read [ARCHITECTURE.md](ARCHITECTURE.md) before a structural change. The short version:
-
-- **`core` depends on nothing** that does I/O. It may not import `node:fs`, `node:path`, or
-  any agent. `npm run check:boundaries` enforces this.
-- **Agent-specific behaviour belongs in an adapter.** If you find yourself adding
-  `if (agent === 'codex')` anywhere outside `packages/adapter-codex`, the design is telling
-  you something.
-- **Only `AtomicInstaller` writes into an agent's skill directory.** Adapters describe a
-  layout; they never perform file operations. This is what keeps atomicity and path safety in
-  one reviewed place.
 
 ## Making a change
 
-1. **Open an issue first** for anything beyond a bug fix, so the design discussion happens
-   before the code.
-2. **Write the test first** when fixing a bug. A bug fix without a test that fails before it
-   is a bug waiting to come back.
-3. **Keep the diff focused.** One logical change per pull request.
-4. **Run `npm run verify`** before pushing.
+1. For work beyond a bug fix, open an issue to discuss the design first.
+2. Keep each pull request focused. Reproduce a bug with a failing test before fixing it.
+3. Update relevant documentation and record user-visible changes under
+   [Unreleased](CHANGELOG.md#unreleased).
+4. Run `npm run verify` before pushing. It builds the workspace, checks package
+   boundaries, lint, formatting, registry freshness and skill versions, then runs
+   the tests. [CI](.github/workflows/ci.yml) also exercises multiple operating
+   systems and Node versions and runs a CLI smoke test.
 
 ### Tests
 
-- Domain and application logic is tested with fakes for every port —
-  `@jvm-expert/core/testing` provides an `InMemoryFileSystem` and doubles for the rest. These
-  tests need no disk and no network.
-- Filesystem behaviour that a fake cannot prove — atomic rename, permissions — is tested
-  against a real temp directory created with `fs.mkdtemp`, and always cleaned up.
-- Security rules are tested with hostile fixtures, not happy paths. If you add a rule, add the
-  input that would have exploited its absence.
-- CLI tests spawn the real binary with `AGENT_SKILLS_HOME`, `CLAUDE_CONFIG_DIR` and
-  `CODEX_HOME` pointed at a temp directory, so they can never touch your own agent config.
+```bash
+node --test packages/core/test/resolver.test.ts
+node --test packages/cli/test/cli.test.ts
+npm run test:only
+```
 
-Tests must pass on Linux, macOS and Windows. Be careful with path separators, and never assume
-a case-sensitive filesystem.
+Node executes TypeScript tests with native type stripping. Keep relative imports
+ending in `.ts` and use erasable syntax. Rebuild after editing another workspace
+because package imports resolve to `dist`. `npm test` builds before running tests.
+
+Use [core test doubles](packages/core/src/testing) for unit tests. Cover filesystem
+behavior with disposable directories and security changes with
+[hostile fixtures](packages/installer/test/security.test.ts).
+
+**Isolate every CLI installation test and manual trial.** Use the
+[CLI test helper](packages/cli/test/cli.test.ts) as a model. Point `HOME` and
+`USERPROFILE` to a temporary home in the child process and put `AGENT_SKILLS_HOME`,
+`CLAUDE_CONFIG_DIR` and `CODEX_HOME` beneath it. Use a separate temporary project
+and a local registry. Clear executable lookup for detection tests. This keeps parent
+directory discovery and installed agent binaries from influencing the result.
+
+After changing Java or architecture examples, run the applicable checks from the
+repository root with JDK 25. They compile and execute the examples separately from
+the Node test suite.
+
+```bash
+node scripts/check-java-language-examples.mjs
+node scripts/check-java-concurrency-examples.mjs
+node scripts/check-distributed-systems-examples.mjs
+```
 
 ### Commits
 
-[Conventional Commits](https://www.conventionalcommits.org):
-
-```
-feat(installer): reject hardlinks during extraction
-fix(resolver): honour lockfile pins for transitive dependencies
-docs(readme): explain registry precedence
-```
-
-Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`.
-A `!` after the type, or a `BREAKING CHANGE:` footer, marks a breaking change.
-
-Commit messages should explain _why_. The diff already shows _what_.
+Use [Conventional Commits](https://www.conventionalcommits.org) and explain why
+the change is needed. Examples include `fix(resolver): honor project version pins`
+and `docs(cli): explain registry precedence`. Mark breaking changes with `!` or a
+`BREAKING CHANGE:` footer.
 
 ## Contributing a skill
 
-Skills live in `skills/<name>/` and are published through the registry index.
+Packages live under `skills/<name>/`. Start a new package from the repository root
+after building the workspace.
 
 ```bash
 npm run agent-skills -- create my-skill --directory skills
-# write SKILL.md
-npm run agent-skills -- validate skills/my-skill --strict
-npm run registry:build
 ```
 
-What makes a skill worth merging:
+Edit `SKILL.md` and `skill.yaml` together. Explain when to select the skill and
+what decision or action it changes. Link detailed guidance from the entrypoint
+and include the supporting files in the manifest. Check the
+[package format](packages/core/FORMAT.md) and [installed metadata](packages/core/FORMAT.md#projection-contract)
+before adding agent-specific settings.
 
-- **The description is the routing signal.** Agents choose a skill from its name and
-  description alone. Say what it covers _and when to use it_ — and, when it is easily confused
-  with a neighbour, what it does not cover.
-- **It changes what the agent does.** Generic advice the model already follows is noise that
-  costs context. Include what is non-obvious, specific, or easy to get wrong.
-- **Detail lives in `references/`.** `SKILL.md` is loaded whenever the skill is selected;
-  references are read on demand. Keep the entrypoint short and route to the rest.
-- **It is agent-neutral.** Do not write "when using Claude Code…". If an agent genuinely needs
-  presentation metadata, that belongs in `agentOverrides`, which adapters allowlist.
-- **`scripts/` is never executed by this tool.** It ships as data for the agent to run
-  deliberately.
+**Every edit to a published package requires a new version**, including formatting
+changes. Use a patch for clarifications, a minor release for compatible additions and
+a major release for removed or reversed guidance. Update any entrypoint version too.
 
-Check the [installed metadata capability matrix](docs/agent-capability-matrix.md) before
-adding host-specific frontmatter or `agents/openai.yaml`. Validation rejects fields that
-would be silently lost and warns when descriptive metadata is omitted or presentation is
-regenerated. It checks all declared compatible adapters, even when installation selects
-one agent. `agentOverrides` remains presentation-only; upstream support for a field does
-not imply that the current adapter preserves it. Test installed output as well as source.
+Add new packages to [SKILLS.md](SKILLS.md) under the relevant category, following
+the existing versioned heading format. Update the [migration map](registry/MIGRATIONS.md)
+when consolidating packages. Then run the relevant checks.
 
-**Bump the version in `skill.yaml` for any change to a published skill**, following semver:
-a reworded rule is a patch, new coverage is a minor, removing or inverting guidance is a major.
+```bash
+npm run agent-skills -- validate skills/my-skill --strict
+npm run skills:sync-versions
+npm run registry:build
+npm run verify
+```
 
-This is not a nicety. A published version is immutable, because integrity is a hash over the
-package contents: editing a skill without bumping it breaks lockfile verification for anyone
-pinned to the old hash, and hides the change from anyone who already installed that version.
-`npm run check:versions` — part of `verify` — compares every package against the last committed
-`registry/skills.yaml` locally and fails the build if one changed without moving. This default
-checks uncommitted edits only: after committing a regenerated index, use an independent base.
+Use the actual package path when editing an existing skill. Review the generated
+diff. Only the registry builder should write `registry/skills.yaml`.
+
+### Catalog validation
+
+`npm run catalog:check` validates the entire catalog without generating an index.
+Pass `-- <catalog-directory>` for a separate catalog. The check uses strict parsing
+and registered adapters without loading user configuration, installing packages
+or running workflows. It reports each directory, including incomplete packages.
+An empty catalog fails. Links at the catalog root are security errors.
+
+For mixed failures, security (5) takes precedence over infrastructure (1) and
+validation (3). Invalid invocation exits with 2. Warnings can still pass validation.
+
+Both `registry:build` and `registry:check` also check description agreement, required
+packages, published ranges, cycles, suggestions and declared Markdown references.
+A successful catalog check alone cannot establish agent behavior.
 
 ### Evaluation cases
 
-Maintain regression requests and fixtures outside shipped skill packages under `evals/`.
-Run `npm run evals:check` after editing them; the root test suite also checks the maintained
-corpus and calibrates the artifact assessor. `npm run evals -- prepare ...` freezes actor
-inputs separately from criteria, and `assess` checks imported outputs without executing an
-agent. Preparation freezes required dependencies from the local catalog (or an explicit
-`--dependency-dir`), with exact versions/hashes and dependency-first installation order.
-Optional edges and suggestions are excluded by declared policy. Legacy preparations without
-a closure must be prepared again before execution. Neither structural checks nor an `artifact-pass` result establishes behavioral
-success. `execute` checks an offline container boundary and preserves process captures;
-`review` records hash-linked semantic judgments without waiving objective failures.
-`qualify` uses a `native-qualification` runtime with a null model and stops after the
-native sandbox probe. Its separate report does not establish task execution or replace
-preflight on future runs; do not pass it as a model observation.
-An explicit runtime `seccompProfile: nested-userns-v1` qualifies the pinned native command
-on the tested Linux amd64 environment. It expands kernel syscall exposure and never
-replaces the default automatically. Keep the vendored Moby bytes intact; policy changes
-require a new profile version, adversarial checks and updated evidence.
-The Docker integration calibration is explicit and separate from `verify`; all six scenarios
-passed locally for both adapter layouts on 2026-11-30, including writable native state and
-readonly installed skills. Opt-in Codex 0.172.0 journal
-interpretation and offline `evals -- trace RUNTIME_FILE JOURNAL_FILE` are available; the
-supervisor-owned native bridge is opt-in and has synthetic subprocess tests plus a replay of
-real isolated offline startup and native command qualification. Provider/model qualification and strict
-spend/model-turn limits remain pending; reported-token cutoff cannot prevent reporting-delay
-overshoot. Preserve each fixture's synthetic or observed provenance; none establishes a
-completed model trial. See the
-[evaluation workflow](evals/README.md) for contracts, commands and result meanings.
+Keep cases, fixtures and grading criteria in the [evaluation corpus](scripts/evaluation/corpus)
+outside distributed skills. Run `npm run evals:check` after changes. Use the
+[evaluation workflow](scripts/evaluation/README.md#commands) to prepare, assess or
+review a case. Container calibration and native qualification are separate steps.
+
+For a catalog review, follow the [review procedure](skills/development/references/skill-engineering/review-and-modernization.md)
+and [coordination rules](AGENTS.md#parallel-skill-reviews). `npm run audit:build`
+writes a local inventory and change observations under `reports/audit/`. Reports
+group skills by the headings in `SKILLS.md` and compare the working tree with `HEAD`.
 
 ### Version-check baselines
 
-After building, select either a Git revision or a saved registry from a trusted base/release:
+Locally, `check:versions` compares uncommitted edits with the registry in `HEAD`.
+After committing, choose an independent base revision or a saved registry. For example,
+to check the latest commit against its parent, use the first command below.
 
 ```bash
-npm run check:versions -- --base-ref v1.13.0
+npm run check:versions -- --base-ref HEAD~1
 npm run check:versions -- --base-registry /path/to/base-registry.yaml
 ```
 
@@ -242,18 +175,39 @@ change retains exit code 1, invalid invocation returns 2, and package loading pr
 existing validation/security exit codes. These checks neither install skills nor load agent
 configuration.
 
+## Adding an adapter
+
+1. Verify the client's global and project paths, supported kinds, metadata and
+   detection signals against a real binary in an isolated environment. Record the
+   client version and OS. [Environment overrides can leave user data visible](packages/core/FORMAT.md#native-client-limits).
+2. Follow [adapter-claude](packages/adapter-claude) to create `packages/adapter-<id>`.
+   Update workspace dependencies, TypeScript project references, the CLI package,
+   [boundary rules](scripts/check-boundaries.mjs) and [release order](.github/workflows/release.yml).
+   Refresh the lockfile with `npm install --package-lock-only`.
+3. Implement [AgentAdapter](packages/core/src/ports/agent-adapter.ts). Choose a stable ID,
+   display name and aliases. Use ports for detection. Return `undefined` for unsupported
+   locations and honor root overrides for skills. Keep `layoutFor` pure and leave all
+   writes to [AtomicInstaller](packages/installer/src/atomic-installer.ts).
+4. Allowlist overrides and report lost fields in `validate`. Register the adapter
+   in [createValidationContext](packages/cli/src/container.ts). Update CLI help,
+   [target paths](packages/cli/README.md#targets-and-scope) and the
+   [metadata matrix](packages/core/FORMAT.md#projection-contract).
+5. Test strong, weak and absent detection, every scope and kind, aliases, paths,
+   deterministic output and rejected overrides. Use the [isolated CLI setup](#tests)
+   to verify installation, updates, removal and unchanged receipts after failure.
+   Run `npm run verify` and check that the new tests ran.
+
 ## Releasing
 
-Maintainers only.
-
-1. Update [CHANGELOG.md](CHANGELOG.md).
-2. Bump versions across the workspace (all seven packages move together).
-3. Tag `v<version>`; the release workflow publishes to npm with provenance.
+Maintainers update [the changelog](CHANGELOG.md), align all seven workspace package
+versions and dependencies, refresh the lockfile and verify the release. Pushing a
+matching `v<version>` tag triggers the [release workflow](.github/workflows/release.yml).
+It verifies the build, publishes packages in dependency order with npm provenance
+and extracts that version's changelog section for GitHub.
 
 ## Code of conduct
 
-Be decent. Assume good faith, critique the work rather than the person, and remember that the
-person on the other end of a pull request is doing this voluntarily.
+Assume good faith, be respectful and focus criticism on the work.
 
 ## Licence
 

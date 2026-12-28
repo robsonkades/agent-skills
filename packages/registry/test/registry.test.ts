@@ -128,6 +128,13 @@ describe('search ranking', () => {
     assert.equal(matches(entry, 'rust'), false);
   });
 
+  it('ranks explicit keywords above incidental substrings while preserving name precedence', () => {
+    const keyword = score({ ...entry, keywords: ['pr'] }, ' PR ');
+    assert.ok(score({ ...entry, name: 'pr' }, 'pr') > keyword);
+    assert.ok(score({ ...entry, name: 'project' }, 'pr') > keyword);
+    assert.ok(keyword > score({ ...entry, name: 'spring-boot' }, 'pr'));
+  });
+
   it('ranks an exact name above a keyword above a description hit', () => {
     assert.ok(score(entry, 'java-performance') > score(entry, 'jvm'));
     assert.ok(score(entry, 'jvm') > score(entry, 'work'));

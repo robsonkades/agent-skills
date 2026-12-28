@@ -33,8 +33,9 @@ Here `saveAndFlush` exposes the immediate H2 constraint inside the service.
 Only one row is written and the primary key is its only unique key, so
 [Hibernate's H2 UNIQUE classification](https://github.com/hibernate/hibernate-orm/blob/7.4.5/hibernate-core/src/main/java/org/hibernate/dialect/H2Dialect.java#L805-L808)
 identifies this conflict. Other failures propagate. Flush does not commit.
-When other writes or unique keys are possible, [identify the violated constraint
-at the effective transaction boundary](../../references/jpa/writes-and-concurrency.md#translate-the-failure-at-the-boundary-that-can-observe-it).
+When other writes or unique keys are possible, identify the violated constraint at the
+actual transaction boundary. Apply the failure translation procedure in
+`references/jpa/writes-and-concurrency.md`.
 The sequential duplicate test does not exercise a concurrent race.
 
 ## Run in isolation

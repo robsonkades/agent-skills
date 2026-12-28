@@ -6,21 +6,23 @@ Use its architecture only. The reference pins Boot 2.7.7 and Gradle 7.6 and uses
 `javax.persistence`. Its Java 17 build-logic settings do not establish the application
 toolchain. NEVER import its dependency generation into Boot 4.
 
-## Map the actual slice
+## Check only the requested integration
 
-`settings.gradle` includes `domain`, `application` and `infrastructure`.
-`application/build.gradle` depends on `domain`; `infrastructure/build.gradle` depends
-on both. Under the common base package, preserve these observed names and owners:
-
-| Responsibility                | Reference location and shape                                                                                                                                                                             |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domain state and identity     | `domain.category.Category extends AggregateRoot<CategoryID>`; `CategoryID` extends `Identifier` and defines value equality. Domain validation stays with the domain.                                     |
-| Persistence contract          | `domain.category.CategoryGateway`; its signatures use domain types, including `Pagination`, `SearchQuery` and `Optional<Category>`.                                                                      |
-| Application operation         | `application.category.create.CreateCategoryUseCase` is an abstract class extending `UseCase<IN, OUT>`; its operation is `execute`. `DefaultCreateCategoryUseCase` implements it.                         |
-| Input and output              | `CreateCategoryCommand` and `CreateCategoryOutput` are records in the same `application.category.create` package, with the existing `with`/`from` factories.                                             |
-| HTTP entry and representation | `infrastructure.api.controllers.CategoryController` implements `infrastructure.api.CategoryAPI`; HTTP models and `CategoryApiPresenter` reside under `infrastructure.category.models` and `.presenters`. |
-| Persistence implementation    | `infrastructure.category.CategoryMySQLGateway` implements the domain gateway; `CategoryJpaEntity` and Spring Data `CategoryRepository` reside in `.category.persistence`.                                |
-| Composition                   | `infrastructure.configuration.usecases.CategoryUseCaseConfig` registers plain application implementations with `@Bean`.                                                                                  |
+1. Check `settings.gradle` and both module builds. Require `application` to depend on
+   `domain` and `infrastructure` to depend on both. Keep model validation independent.
+2. Trace `infrastructure.api.controllers.CategoryController` through
+   `infrastructure.api.CategoryAPI`. Keep HTTP forms and `CategoryApiPresenter` in
+   `infrastructure.category.models` and `.presenters`. Preserve the record factories
+   `with` and `from` on the existing command and output where used.
+3. Check `application.category.create.CreateCategoryUseCase` still extends
+   `UseCase<IN, OUT>`. Invoke the existing `execute` contract. Confirm that
+   `infrastructure.configuration.usecases.CategoryUseCaseConfig` creates the plain
+   implementation via `@Bean`.
+4. Follow `infrastructure.category.CategoryMySQLGateway` to `domain.category.CategoryGateway`.
+   Require typed `Pagination`, `SearchQuery` and `Optional<Category>` at the port.
+   Keep `CategoryJpaEntity` and `CategoryRepository` in `.category.persistence`.
+   Verify `domain.category.Category extends AggregateRoot<CategoryID>` and preserve
+   `CategoryID` value equality as an `Identifier`. Recheck callers before renaming.
 
 ## Preserve the operation's result and failure contract
 

@@ -8,7 +8,7 @@
    when a raw use case could bypass the transaction or access checks. Verify injected
    identity, qualifier selection, scope and lifecycle. Never register the same instance
    through both scanning and a factory.
-4. If the operation writes, read [transactions](../transactions-and-events/guide.md).
+4. If the operation writes, read transactions `references/transactions-and-events/guide.md`.
    Use a real proxy crossing or managed transaction template around the required unit.
    Do not deliver successful output before the responsible owner commits. A returned error
    value can commit writes unless the boundary explicitly handles it.

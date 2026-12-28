@@ -19,20 +19,21 @@ import {
 /** Kept equal to packages/cli/package.json by a test; the two ship as one artefact. */
 export const VERSION = '2.4.0';
 
-const DESCRIPTION = `Install, update and publish AI coding-agent skills.
+const DESCRIPTION = `Manage skills for Claude Code and Codex.
 
-Skills are installed into every detected agent by default. Use --agent to pick one,
---agent all for every known agent, and --project to install into the current repository
-instead of your user configuration.`;
+By default, install for detected agents. Use --agent to select a target.
+Choose --project for a repository or --global for your user.
+Use --dry-run to preview versions and destinations.`;
 
 const EXAMPLES = `
 Examples:
-  $ agent-skills install java-performance
-  $ agent-skills install java-performance --agent codex
-  $ agent-skills install java-performance@1.2.0 --project
+  $ agent-skills agents
   $ agent-skills search jvm
-  $ agent-skills info java-performance
-  $ agent-skills update
+  $ agent-skills info java
+  $ agent-skills install java --project --agent codex --dry-run
+  $ agent-skills install java --project --agent codex
+  $ agent-skills list --project
+  $ agent-skills update java --project --agent codex --dry-run
   $ agent-skills doctor
 
 Documentation: https://github.com/robsonkades/agent-skills`;
@@ -74,17 +75,17 @@ export async function run(argv: readonly string[]): Promise<number> {
   /** Options every install-shaped command shares. */
   const withTargeting = (command: Command): Command =>
     command
-      .option('-a, --agent <id...>', 'Target agent: claude, codex, or all', collect)
+      .option('-a, --agent <id...>', 'Target claude, codex, or all enabled agents', collect)
       .option('-g, --global', "Install into the user's agent configuration")
       .option('-p, --project', 'Install into the current project')
       .option('--project-root <path>', 'Project directory (implies --project)')
-      .option('--dry-run', 'Show what would happen without writing anything');
+      .option('--dry-run', 'Preview changes without modifying installs or skills.lock');
 
   withTargeting(
     program
       .command('install')
       .alias('i')
-      .argument('<skill...>', 'Skills to install, e.g. java-performance or java-performance@1.2.0')
+      .argument('<skill...>', 'One or more [registry:]name[@version-or-range] references')
       .description('Install one or more skills')
       .option('-r, --registry <name>', 'Restrict resolution to one configured registry')
       .option('-f, --force', 'Replace an install whose files were modified')
@@ -181,8 +182,8 @@ export async function run(argv: readonly string[]): Promise<number> {
   program
     .command('create')
     .alias('new')
-    .argument('<name>', 'Package name, e.g. java-performance')
-    .description('Scaffold a new skill or command package')
+    .argument('<name>', 'Package name, e.g. java')
+    .description('Scaffold a skill, command or workflow package')
     .option('-k, --kind <kind>', 'Package kind: skill, command or workflow', 'skill')
     .option('-d, --directory <path>', 'Parent directory (default: current directory)')
     .option('--description <text>', 'Initial description')

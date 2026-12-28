@@ -1,7 +1,7 @@
 /**
  * Every user-facing failure in the system is an {@link AgentSkillsError} carrying a stable
  * code. Codes are part of the public contract: they appear in `--json` output, in error
- * messages, and in `docs/errors.md`, so scripts and bug reports can refer to them.
+ * messages, and in `packages/cli/ERRORS.md`, so scripts and bug reports can refer to them.
  */
 export const ErrorCode = {
   /** The CLI was invoked in a way that cannot be interpreted. */

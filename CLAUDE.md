@@ -28,7 +28,7 @@ npm run registry:build     # regenerate registry/skills.yaml
 Run the CLI from source:
 
 ```bash
-npm run agent-skills -- install java-performance --dry-run
+npm run agent-skills -- install java --dry-run
 node packages/cli/bin/agent-skills.mjs --help
 ```
 
@@ -162,7 +162,7 @@ one. **Do not "fix" this.** The skill roots are config-overridable per agent
 (`agents.<id>.globalRoot` / `projectRoot`); those keys name the skills root only.
 
 When adding an agent, verify against the real binary — see
-[docs/adding-an-agent.md](docs/adding-an-agent.md).
+[the adapter guide](CONTRIBUTING.md#adding-an-adapter).
 
 ## Generated files and their trap
 
@@ -193,7 +193,7 @@ ships, so a drifted frontmatter description is text no agent reads.
 ## Public contracts — changing these is a breaking change
 
 - **`ASK_*` error codes** (`core/src/domain/errors.ts`) appear in `--json` output and in
-  [docs/errors.md](docs/errors.md). They never change meaning; new ones may be added.
+  [the error reference](packages/cli/ERRORS.md). They never change meaning; new ones may be added.
 - **Exit codes** distinguish usage (2) / validation (3) / resolution (4) / security (5) /
   no-agent (6). Do not collapse them to 1.
 - **`schemaVersion`** on manifests, indexes and lockfiles. Additive fields ship as _optional

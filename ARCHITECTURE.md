@@ -1,365 +1,135 @@
 # Architecture
 
-> Status: accepted for v1 · Last reviewed: 2026-08-23
+## 1. What varies across agents
 
-`agent-skills` is a package manager for AI coding-agent skills. It is to skills what
-npm is to JavaScript libraries and Homebrew is to CLI tools: a versioned package
-format, a federated registry model, a resolver, and an installer — with the crucial
-difference that the _installation target_ is not one runtime but N heterogeneous
-coding agents, each with its own on-disk convention.
+A single package can become a directory with generated metadata, a Markdown file or a
+JavaScript file. Each agent has its own discovery rules and installation roots. Adapters
+describe those differences. The resolver and installer share the rules for versions,
+integrity, ownership and replacement across all targets.
 
-That single difference drives the whole architecture.
+See [Design](DESIGN.md) for the package, index and lockfile contracts.
 
----
+## 2. Dependency rule
 
-## 1. Forces
+The CLI assembles the application in [container.ts](packages/cli/src/container.ts).
+It supplies implementations of the [ports](packages/core/src/ports) that core services
+use. The registry, installer, Node infrastructure and adapters each depend on core.
+They have no workspace dependencies on each other.
 
-| Force                                                                                   | Consequence                                                                   |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Agents disagree on where skills live and what frontmatter they accept                   | Agent knowledge must be isolated behind an adapter port                       |
-| Agents will be added by third parties, out of tree                                      | Adapters must be plugins resolvable at runtime                                |
-| Skills come from GitHub today, an HTTP registry tomorrow, a corporate mirror after that | Registry must be a port with interchangeable implementations                  |
-| Downloaded skills are arbitrary attacker-controlled files                               | Extraction, path handling and integrity must be a hard boundary, not a helper |
-| A half-written skill directory silently poisons an agent                                | Installation must be atomic and reversible                                    |
-| The team is small; the CLI must ship                                                    | No microservices, no marketplace, no daemon in v1                             |
-
----
-
-## 2. Shape: hexagonal, with a thin waist
-
-```
-                            ┌────────────────────────────────┐
-                            │        @jvm-expert/agent-skills       │
-                            │ commander · rendering · wiring │
-                            │       (composition root)       │
-                            └───────────────┬────────────────┘
-                                            │ calls application services
-                            ┌───────────────▼────────────────┐
-                            │       @jvm-expert/core       │
-                            │                                │
-                            │ domain/      SkillRef, Version │
-                            │              Manifest, Lock,   │
-                            │              Resolution graph  │
-                            │ application/ InstallSkill      │
-                            │              UpdateSkill       │
-                            │              RemoveSkill       │
-                            │              SearchSkills      │
-                            │              ListInstalled     │
-                            │              ValidatePackage   │
-                            │              PublishSkill      │
-                            │              DiagnoseSystem    │
-                            │ ports/       (interfaces only) │
-                            └───────────────┬────────────────┘
-             ┌──────────────────────────────┼──────────────────────────────┐
-             │                              │                              │
-    ┌────────▼──────────┐        ┌──────────▼─────────┐        ┌───────────▼───────┐
-    │ SkillRegistry     │        │ InstallationEngine │        │ AgentAdapter      │
-    │ (port)            │        │ (port)             │        │ (port)            │
-    ├───────────────────┤        ├────────────────────┤        ├───────────────────┤
-    │ LocalRegistry     │        │ AtomicInstaller    │        │ ClaudeCodeAdapter │
-    │ GitRegistry       │        │  · SafeExtractor   │        │ CodexAdapter      │
-    │ HttpRegistry      │        │  · IntegrityCheck  │        │ …future adapters  │
-    │ RegistryFederation│        │  · staging+rename  │        │                   │
-    └────────┬──────────┘        └──────────┬─────────┘        └───────────┬───────┘
-             └──────────────────────────────┼──────────────────────────────┘
-                                            │ all reach the OS only through
-                            ┌───────────────▼────────────────┐
-                            │      @jvm-expert/node        │
-                            │ NodeFileSystem · NodeHttpClient│
-                            │ NodeCommandRunner · NodeHasher │
-                            │ NodeArchive · NodeEnvironment  │
-                            └────────────────────────────────┘
+```mermaid
+flowchart TD
+  cli --> core
+  cli --> registry
+  cli --> installer
+  cli --> nodeRuntime["node"]
+  cli --> claude["adapter-claude"]
+  cli --> codex["adapter-codex"]
+  registry --> core
+  installer --> core
+  nodeRuntime --> core
+  claude --> core
+  codex --> core
 ```
 
-The "thin waist" is the set of ports in `core/src/ports`. Nothing above the waist
-knows about `fs`, `https`, `git`, `tar`, `os.homedir()`, Claude, or Codex.
-
-### The Dependency Rule
-
-```
-cli ──────► core ◄────── registry
- │           ▲              ▲
- │           │              │
- │        installer      adapter-claude
- │                       adapter-codex
- └──────► node ─────────────┘  (implements core ports; imported only by cli)
-```
-
-- `core` depends on **nothing** — not even `node:path`. It carries a small POSIX-style
-  path utility for manifest-relative paths so the domain stays runtime-free.
-- `registry`, `installer`, `adapter-*` depend on `core` **only**, and touch the OS
-  exclusively through ports handed to their constructors.
-- `node` depends on `core` (to implement its port interfaces) and on Node built-ins.
-- `cli` depends on everything and is the **only** place where concrete classes are
-  constructed. It is wiring plus per-command presentation.
-
-This is enforced mechanically by `scripts/check-boundaries.mjs`, run in CI.
-
----
+The arrows indicate imports between workspace packages. The
+[boundary checker](scripts/check-boundaries.mjs) also restricts built-ins and
+third-party dependencies. Core can use `semver` and `yaml`, but no Node built-ins.
+Its [path helpers](packages/core/src/domain/posix-path.ts) keep package paths portable.
+Adapters can use `node:path` for native paths. The Codex adapter also uses `yaml`.
 
 ## 3. Packages
 
-| Package                   | Published as                 | Responsibility                                                | May import          |
-| ------------------------- | ---------------------------- | ------------------------------------------------------------- | ------------------- |
-| `packages/core`           | `@jvm-expert/core`           | Domain model, application services, ports                     | —                   |
-| `packages/registry`       | `@jvm-expert/registry`       | Local/Git/HTTP registries + federation                        | core                |
-| `packages/installer`      | `@jvm-expert/installer`      | Atomic install engine, validation, integrity, safe extraction | core                |
-| `packages/adapter-claude` | `@jvm-expert/adapter-claude` | Claude Code layout + detection                                | core                |
-| `packages/adapter-codex`  | `@jvm-expert/adapter-codex`  | Codex layout + detection                                      | core                |
-| `packages/node`           | `@jvm-expert/node`           | Node implementations of the infrastructure ports              | core, node builtins |
-| `packages/cli`            | `@jvm-expert/agent-skills`   | Commander CLI, rendering, composition root                    | all                 |
+| Workspace                                 | Responsibility                                                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------- |
+| [core](packages/core)                     | Package model, validation, resolution, application services and ports         |
+| [node](packages/node)                     | Filesystem, network, processes, archives, user configuration and terminal I/O |
+| [registry](packages/registry)             | Local, Git and HTTP drivers and ordered lookup across registries              |
+| [installer](packages/installer)           | Archive checks, staging, replacement, receipts and removal                    |
+| [adapter-claude](packages/adapter-claude) | Claude Code detection and layouts for all three kinds                         |
+| [adapter-codex](packages/adapter-codex)   | Codex detection, skill layout and generated presentation metadata             |
+| [cli](packages/cli)                       | Command parsing, rendering and composition for `@jvm-expert/agent-skills`     |
 
-**Why seven packages and not one?** Because the extensibility requirement is real: a
-third party publishing `@acme/agent-skills-adapter-cursor` must be able to depend on a
-small, stable `@jvm-expert/core` without pulling in `commander`, `tar`, and every
-registry driver. The package boundary is what makes "add an agent without touching
-core" a checkable claim rather than a promise.
-
-**Why not more?** Each additional package is a version to bump, a changelog to write,
-and a release to coordinate. Seven is the smallest set that keeps the architectural
-claims honest.
-
----
+This split lets an adapter depend on the core contract without bringing in Commander,
+archive handling or registry drivers. All seven packages share a release version.
 
 ## 4. Ports
 
-Every port is small on purpose. Full definitions live in `packages/core/src/ports/`;
-this is the contract summary.
+### 4.1 AgentAdapter
 
-### 4.1 `AgentAdapter` — the extension point
+[AgentAdapter](packages/core/src/ports/agent-adapter.ts) separates detection, location,
+projection and validation. Only detection needs access to the environment, filesystem
+and commands. `locationFor` returns a root, shape and extension, or `undefined` for
+an unsupported kind. `layoutFor` returns a plan of inline bytes and file copies.
+`validate` reports agent-specific issues and `overrideKeys` limits presentation overrides.
 
-```ts
-interface AgentAdapter {
-  readonly id: AgentId; // "claude-code", "codex"
-  readonly displayName: string; // "Claude Code"
-  readonly aliases: readonly string[]; // ["claude"], ["openai-codex"]
+Only `AtomicInstaller` writes the plan to an agent directory. An adapter can therefore
+be tested with in-memory packages and fake detection evidence. New adapters need
+[explicit registration](CONTRIBUTING.md#adding-an-adapter).
 
-  detect(env: Environment): Promise<AgentDetection>;
-  locationFor(kind, scope, ctx): AgentLocation | undefined; // root + entry shape, per kind
-  layoutFor(pkg: SkillPackage): AgentLayout;
-  validate(pkg: SkillPackage): readonly ValidationIssue[];
-}
-```
+### 4.2 Registries and infrastructure
 
-Deliberate decisions:
+The [registry ports](packages/core/src/ports/skill-registry.ts) separate a single
+source from a federation. The [resolution source](packages/core/src/application/resolution-source.ts)
+translates an unqualified name or explicit registry into version and manifest lookups.
 
-- **`install()` / `uninstall()` are NOT on the adapter.** The brief proposed them, but
-  putting file mutation on every adapter means every future agent re-implements
-  atomicity, rollback, ownership tracking and path-traversal defence — exactly the
-  places where mistakes are catastrophic. Instead the adapter _describes_ the target
-  (`locationFor`) and _transforms_ the payload (`layoutFor`), and the single hardened
-  `AtomicInstaller` performs every write. Adapters become declarative and nearly
-  impossible to get dangerously wrong.
-- **`layoutFor` returns a plan, not side effects**: a list of file writes plus frontmatter
-  projections. This is what lets Codex get its `agents/openai.yaml` while Claude does not,
-  without either agent leaking into core.
-- **`locationFor` answers per package kind**, and may answer `undefined`. A skill is a
-  directory; a Claude Code command is a single `<name>.md` file. Both entry shapes commit
-  through the same rename in `AtomicInstaller` — the shape is data on the target, not a
-  second install path per agent.
-- **`detect` receives an `Environment` port**, so detection is unit-testable with a
-  fake home directory and a fake `PATH`.
-
-### 4.2 `SkillRegistry`
-
-```ts
-interface SkillRegistry {
-  readonly name: string; // "official", "company"
-  readonly kind: RegistryKind; // "local" | "git" | "http"
-  readonly trusted: boolean;
-
-  refresh(opts?: RefreshOptions): Promise<void>;
-  search(query: SearchQuery): Promise<readonly SkillSummary[]>;
-  versions(name: string): Promise<readonly SemanticVersion[]>;
-  manifest(name: string, version: SemanticVersion): Promise<SkillManifest>;
-  fetch(name: string, version: SemanticVersion): Promise<FetchedPackage>;
-}
-```
-
-`RegistryFederation` implements the same interface over an ordered list of registries,
-which is how multi-registry precedence stays invisible to the application services (§6).
-
-### 4.3 Infrastructure ports
-
-`FileSystem`, `HttpClient`, `CommandRunner`, `Hasher`, `ArchiveReader`, `Environment`,
-`Clock`, `Logger`. All tiny, all faked in tests. `FileSystem` is the only one allowed to
-mutate the disk, which is why the security model can make categorical statements about
-writes (§7).
-
-Optional interactive update notices use `ToolUpdater`, `UpdateStateStore`, and
-`SelectionPrompt` ports. `CheckUpdates` owns version comparison, caching, reminders and
-destination identity; `ApplySkillUpdates` sends reviewed releases through the existing
-install pipeline. Node implements npm detection/execution, advisory state persistence and
-terminal input. The CLI owns activation and menu presentation. Importing a library never
-checks the network or prompts; only eligible interactive CLI actions invoke the service.
-
----
+Node implements the [infrastructure ports](packages/core/src/ports/infrastructure.ts)
+and [update ports](packages/core/src/ports/updates.ts). The CLI decides when to offer
+interactive notices. `CheckUpdates` selects releases and `ApplySkillUpdates` sends
+approved skill changes through the normal installation path.
 
 ## 5. Installation lifecycle
 
-A single pipeline, shared by `install` and `update`, executed per (skill × agent × scope):
+[InstallSkills](packages/core/src/application/install-skills.ts) coordinates the work.
+[UpdateSkills](packages/core/src/application/update-skills.ts) derives version ranges
+from managed installations and calls the same service.
 
-```
- resolve ──► fetch ──► verify ──► stage ──► validate ──► project ──► commit ──► record
-    │          │         │         │          │            │           │          │
- registry   registry   sha-256   temp dir   package     adapter     atomic    receipt
- federation  driver    integrity  beside     rules      layoutFor   rename   + lockfile
- + semver              + limits   target                                       update
- resolver
-                                       └──── any failure ────► discard staging,
-                                                               existing install untouched
-```
+1. Select agents and scope. Read `skills.lock` for project installs.
+2. Resolve requested names, any selected suggestions and dependencies. Process
+   dependencies before their dependents.
+3. For each package, fetch its contents and compare the digest with the index when
+   supplied and with any lock entry for the same version. Validate the package.
+4. Skip incompatible targets with a warning. For each supported target, project the
+   layout, check the destination and plan the files. Dry runs stop here for that target.
+5. [AtomicInstaller](packages/installer/src/atomic-installer.ts) stages files under
+   the target root. It moves an existing destination aside, renames the staged entry
+   into place and attempts to restore the old entry if that rename fails.
+6. Write `.agent-skills/receipts/<name>.json` under the target root. Directory installs
+   also include a copy at `<name>/.agent-skills/receipt.json`. After processing the
+   plan, a project install with results writes the updated lockfile.
 
-Key properties:
-
-- **Staging lives on the same filesystem as the target**
-  (`<target>/../.agent-skills-staging-<rand>`), so commit is a `rename()` — atomic on
-  POSIX and on NTFS.
-- **Commit is stage → swap-aside → rename-in → delete-aside**, never delete-then-write.
-  A crash at any point leaves either the old version or the new version, never neither.
-- **Every install writes a receipt** (`.agent-skills/receipts/<agent>/<skill>.json`)
-  listing exactly the relative paths the tool created, with their hashes. Uninstall
-  removes only what a receipt claims, and refuses to delete files whose hash changed
-  unless `--force`.
-- **Project scope additionally maintains `skills.lock`** at the project root.
-
-`--dry-run` executes the pipeline up to `project` and prints the plan, writing nothing
-outside the staging directory, which is then discarded.
-
----
+The commit boundary is one package at one target. An interruption between renames,
+a failed receipt or lockfile write, or a later package failure can require inspection.
+Earlier successful replacements remain in place. Use `agent-skills list` and
+`agent-skills doctor` to inspect the result before retrying.
 
 ## 6. Multi-registry precedence
 
-Registries form an **ordered list**; earlier wins. This is npm's `.npmrc` model, not
-Maven's "first repo that answers", and the difference matters:
-
-1. **Resolution is name-scoped, not version-scoped.** The first registry that contains
-   _any_ version of a name owns that name. A later registry cannot inject a higher
-   version of a name an earlier registry provides. This prevents the
-   dependency-confusion class of attack that has repeatedly hit npm and PyPI.
-2. **Explicit qualification always wins**: `agent-skills install company:java-perf`
-   bypasses precedence entirely.
-3. **Conflicts are reported, not silently merged.** `search` aggregates across all
-   registries and labels each result with its registry; a shadowed duplicate is shown
-   dimmed with a `shadowed by <registry>` note.
-4. **Lockfiles pin the registry name and the resolved URL**, so a reproducible install
-   cannot be redirected by reordering the user's registry list.
-
----
+The first registry that successfully reports a name supplies its candidate versions.
+A higher version elsewhere cannot win that lookup. A failed lookup can let a later
+registry answer. Use a qualified name or `--registry` when the source matters.
+The [registry protocol](registry/README.md) covers caching, outages and pins.
 
 ## 7. Security model
 
-Threat model: _a skill package is attacker-controlled data, and a registry may be
-hostile or compromised._ Defences are layered and each is unit-tested with a hostile
-fixture.
+The [shared path rules](packages/core/src/domain/path-safety.ts) apply across
+package validation and archive extraction. The archive reader and extractor limit
+untrusted data before staging. Receipts track the installed files separately from
+the neutral package hash. See [security controls and limits](SECURITY.md).
 
-| Threat                                        | Defence                                                                                                                | Where                           |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Path traversal (`../../.ssh/authorized_keys`) | Every entry path normalised and re-anchored; reject entries escaping root, absolute paths, drive letters, UNC prefixes | `installer/safe-path.ts`        |
-| Windows reserved / hostile filenames          | Reject `CON`, `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9`, trailing dot/space, NTFS ADS (`file:stream`), control chars     | `installer/safe-path.ts`        |
-| Symlink escape / symlink planting             | Symlinks and hardlinks in packages are **rejected outright** in v1                                                     | `installer/safe-extractor.ts`   |
-| Zip-slip / archive bombs                      | Per-entry size cap, total uncompressed cap, entry-count cap, compression-ratio cap                                     | `installer/safe-extractor.ts`   |
-| Tampered payload                              | sha-256 over a canonical digest tree, compared against manifest/lockfile integrity                                     | `installer/integrity.ts`        |
-| Hostile registry index                        | Manifests schema-validated _before_ any filesystem work; unknown fields rejected in strict mode                        | `core/domain/manifest.ts`       |
-| Downgrade / substitution                      | Lockfile pins name+version+registry+integrity; mismatch aborts with a diff                                             | `core/domain/lockfile.ts`       |
-| Plaintext transport                           | HTTP registries must be `https:` unless loopback and `--allow-insecure`                                                | `registry/http-registry.ts`     |
-| Executable content                            | `scripts/` is copied without the executable bit and is **never** run by the installer                                  | `installer/atomic-installer.ts` |
-| Partial install                               | Staging + atomic rename + rollback                                                                                     | §5                              |
+## 8. Format versioning
 
-Explicit non-goal for v1: **package signing**. Integrity proves the bytes match what the
-registry served; it does not prove who authored them. Sigstore-based signing is on the
-roadmap and the manifest schema already reserves a `signatures` field, so adding it is
-not a breaking change.
+Manifests and indexes use `schemaVersion`. Lockfiles use `lockfileVersion` and
+receipts use `receiptVersion`. Keep additive fields optional. A breaking format
+change requires a new version and a compatibility decision for existing readers.
 
----
+## 9. Verification
 
-## 8. Package format versioning
+Use [core test doubles](packages/core/src/testing) for domain logic, isolated real
+directories for installation tests and the [CLI helper](packages/cli/test/cli.test.ts)
+for end-to-end behavior. [Security fixtures](packages/installer/test/security.test.ts)
+exercise hostile input. See [contributor checks](CONTRIBUTING.md#tests).
 
-Every manifest carries `schemaVersion` (currently `1`). The parser:
-
-- **accepts** `schemaVersion: 1`,
-- **rejects with a clear upgrade message** anything greater than it understands,
-- **treats a missing field as `1`** for the transition period.
-
-This lets the format evolve without a flag day: v2 fields can be added as optional under
-`schemaVersion: 1`, and only genuinely breaking changes bump the number.
-
----
-
-## 9. Testing strategy
-
-- **Domain and application services** are tested with fakes for every port — no disk, no
-  network, no clock. They run in milliseconds and are the bulk of the suite.
-- **`InMemoryFileSystem`** implements the `FileSystem` port exactly, so path bugs surface
-  identically on every OS.
-- **Real-filesystem tests** use `fs.mkdtemp()` under the OS temp dir and always clean up,
-  covering atomic-rename and permission paths an in-memory fake cannot.
-- **Security tests are adversarial fixtures**, not happy paths: entries with `../`, with
-  absolute paths, with symlinks, with a 1000:1 compression ratio, named `CON.md`.
-- **CLI tests** run the built binary against a temp `HOME` / `CODEX_HOME`, asserting exit
-  codes and the exact tree produced.
-- CI matrix: Linux · macOS · Windows × Node 22, 24.
-
-Maintainer evaluation tooling lives in `scripts/evaluation/` with data contracts and
-fixtures in `evals/`, outside the seven runtime packages. It reuses core path safety and
-the configuration-free package validator. The CLI composition root also supplies the
-production `AtomicInstaller` for caller-owned temporary evaluation roots, without loading
-user configuration. Preparation and assessment execute no actor; a separate maintenance
-executor checks a pinned offline Linux container before running its configured command.
-Its supervisor, process capture and semantic-review records remain outside the published
-runtime packages. Required dependency snapshots reuse the production resolver through the
-same composition root, validate the complete frozen graph, and install only captured bytes.
-Native journal interpretation stays in the owning adapter package and is explicitly
-registered by the composition root; the installation adapter port is unchanged. The
-maintenance executor/assessor retains and rechecks the original journal, without treating
-parsing as evidence authentication. A self-contained pure protocol controller in the owning
-adapter is mounted read-only by the composition root's registration; the generic container
-supervisor owns its duplex transport and token-report cutoff. No new installation port or
-host actor fallback is introduced. The adapter-derived configuration parent uses actor-owned
-temporary storage while the skill catalog remains readonly. Synthetic process calibration
-and isolated Codex startup/discovery have passed their scoped checks. Before native task
-dispatch, the adapter's pure standalone-command controller checks the client's workspace
-sandbox through the same bounded transport, without a model or task prompt. Failure is
-retained separately as an unavailable environment; no actor starts. The daemon-default
-profile fails this native namespace probe. An explicit, versioned `nested-userns-v1`
-profile now qualifies the native command in the tested amd64 image. The maintenance
-executor pins its Moby baseline and checks the entire effective policy before start;
-it never changes daemon settings or retries with another profile. This permits additional
-kernel operations while preserving the outer mounts, capabilities and resource limits.
-Complete model qualification, strict spend/model-turn
-limits and semantic calibration remain unfinished. See
-[the evaluation workflow](evals/README.md).
-
-The maintenance `qualify` command reuses this boundary with a model-free runtime and stops
-after native preflight. Its versioned qualification report is distinct from task observations,
-binds retained evidence hashes and cannot establish skill effectiveness. Runtime purposes are
-checked before container access; no successful qualification is cached to bypass task preflight.
-
----
-
-## 10. What is deliberately not built in v1
-
-| Not built                                        | Why                                                                            | Reserved for                                                 |
-| ------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Package signing                                  | Needs key distribution and a trust root; integrity covers the immediate threat | `signatures` field in manifest                               |
-| A hosted registry service                        | GitHub is a sufficient v1 registry; a service is an operational commitment     | `HttpRegistry` already speaks the protocol                   |
-| A SAT-style version solver                       | Real skill graphs are shallow; backtracking is unwarranted                     | `Resolver` is an isolated, replaceable class                 |
-| Cursor / Copilot / Gemini / Aider adapters       | Each needs its own convention research                                         | An adapter package, no core change                           |
-| A dynamic plugin loader for out-of-tree adapters | Needs a security story of its own                                              | `AgentCatalog.register()` already accepts any `AgentAdapter` |
-
----
-
-## 11. Consequences
-
-**Good:** adding an agent is one package implementing four methods, with zero core
-changes and zero new security surface. Adding a registry backend is one class. The
-security-critical code is small, centralised, and adversarially tested.
-
-**Costly:** seven packages mean seven releases; port indirection turns a trivial
-`fs.readFile` into a two-file change; and `core` re-implements a POSIX path helper
-rather than importing `node:path`, a small duplication accepted to keep the domain
-runtime-free.
-
-**Reversible:** the package split is the only hard-to-undo decision. Merging packages
-later is mechanical; splitting a monolith later is not — which is why the split happens
-now.
+The [evaluation tools](scripts/evaluation/README.md) live outside the published packages.
+They reuse validation, resolution and installation with isolated roots. Native trace
+interpretation lives in the adapter. Runtime qualification and task results are
+separate evidence.

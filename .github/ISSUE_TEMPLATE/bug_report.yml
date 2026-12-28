@@ -22,7 +22,7 @@ body:
       label: How to reproduce
       description: The exact commands, starting from a clean state if possible.
       placeholder: |
-        1. agent-skills install java-performance --agent codex
+        1. agent-skills install java --agent codex
         2. ...
       render: shell
     validations:

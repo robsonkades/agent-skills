@@ -1,17 +1,10 @@
 # @jvm-expert/node
 
-Node.js implementations of the agent-skills infrastructure ports.
+Node.js implementations of [agent-skills infrastructure ports](https://github.com/robsonkades/agent-skills/blob/main/packages/core/src/ports/infrastructure.ts).
+The CLI uses this package for filesystem access, HTTP, archive reading, hashing,
+external commands, environment detection and interactive updates.
 
-Part of [agent-skills](https://github.com/robsonkades/agent-skills), a package manager for AI
-coding-agent skills. Most people want the CLI:
+`FileConfigStore` reads `config.json` from `AGENT_SKILLS_HOME` or `~/.agent-skills`.
+`defaultConfig()` supplies the official Git registry and a one-hour cache lifetime.
 
-```bash
-npx @jvm-expert/agent-skills install java-performance
-```
-
-The only package that imports `node:fs`, `node:child_process`, `fetch` or `tar`. Swapping it out
-is how the rest of the system would run on a different runtime.
-
-## Licence
-
-Apache-2.0
+[Configuration](https://github.com/robsonkades/agent-skills/blob/main/packages/cli/README.md#registries-and-configuration) · [Composition root](https://github.com/robsonkades/agent-skills/blob/main/packages/cli/src/container.ts)

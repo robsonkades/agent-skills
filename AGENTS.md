@@ -28,7 +28,7 @@ npm run registry:build     # regenerate registry/skills.yaml
 Run the CLI from source:
 
 ```bash
-npm run agent-skills -- install java-performance --dry-run
+npm run agent-skills -- install java --dry-run
 node packages/cli/bin/agent-skills.mjs --help
 ```
 
@@ -158,7 +158,7 @@ Codex's global path was extracted from the `codex` binary. Documentation that ci
 `projectRoot`; these settings name the skills root itself.
 
 When adding an agent, verify behavior against the real binary and follow
-[docs/adding-an-agent.md](docs/adding-an-agent.md).
+[the adapter guide](CONTRIBUTING.md#adding-an-adapter).
 
 ## Generated files and versions
 
@@ -189,7 +189,7 @@ Only the manifest description ships.
 Treat these as breaking-change boundaries:
 
 - `ASK_*` error codes in `core/src/domain/errors.ts` appear in JSON output and
-  [docs/errors.md](docs/errors.md). Never change an existing code's meaning; new codes may be
+  [the error reference](packages/cli/ERRORS.md). Never change an existing code's meaning; new codes may be
   added.
 - Exit codes distinguish usage (2), validation (3), resolution (4), security (5), and no-agent
   (6). Do not collapse them to 1.
@@ -212,19 +212,20 @@ Treat these as breaking-change boundaries:
 
 ### Parallel skill reviews
 
-When the user requests reviews of multiple skills, delegate one skill per agent using
-the `skill-reviewer` custom agent in `.codex/agents/skill-reviewer.toml` and follow
-[the parallel review workflow](docs/parallel-skill-reviews.md). Each reviewer must read
-and execute [the complete review prompt](docs/skill-review-prompt.md), including the
-ten-dimension assessment and evidence-to-change acceptance criteria. Establish research-only
-versus implementation mode from the current user request; do not revive a superseded ban on
-editing or request authorization already given. The coordinator owns shared research,
-catalog-wide coverage, cross-skill dependencies and consolidated modernization documents.
-The coordinator alone regenerates the index and runs the final `npm run verify` after
-all reviewers have stopped writing; this is the parallel-run exception to those steps
-in the individual prompt. Configuration requests alone do not start catalog reviews.
-If the user requests changes to this review method first, finish and validate them before
-dispatching reviewers; keep the method stable for the duration of the batch.
+When the user requests reviews of multiple skills, delegate one skill per agent.
+Give each reviewer exclusive ownership of its package and identify the requested mode
+from the latest instruction. Only implement changes when authorized. Each reviewer
+follows the [skill review procedure](skills/development/references/skill-engineering/review-and-modernization.md)
+and [evaluation contract](skills/development/references/skill-engineering/evaluation.md).
+Inspect the current sources, preserve pre-existing work, assess all ten dimensions
+with evidence and give an observable acceptance criterion for every material gap.
+Report local checks and unverified claims separately.
+
+The coordinator owns shared research, catalog coverage, cross-skill dependencies
+and integration. Only the coordinator regenerates the index when needed and runs
+the final `npm run verify` after all reviewers have stopped writing. Configuration
+requests alone do not start reviews. Finish requested changes to the review method
+before dispatching reviewers and keep it stable for the batch.
 
 ### General rules
 

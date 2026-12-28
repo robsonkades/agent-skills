@@ -43,7 +43,7 @@ async function writePackage(root, name, options = {}) {
 async function graph(t) {
   const root = await temporary(t);
   const catalog = join(root, 'catalog');
-  const target = await writePackage(catalog, 'java-performance', {
+  const target = await writePackage(catalog, 'java', {
     dependencies: { 'dep-left': '^1', 'dep-right': '^1' },
   });
   await writePackage(catalog, 'dep-left', { dependencies: { 'dep-shared': '^1' } });
@@ -98,7 +98,7 @@ test('freezes a deduplicated transitive closure in dependency order and excludes
   assert.equal(output.run.packageClosure.policy, 'required-only');
   assert.deepEqual(
     output.run.packageClosure.packages.map((item) => item.name),
-    ['dep-shared', 'dep-left', 'dep-right', 'java-performance'],
+    ['dep-shared', 'dep-left', 'dep-right', 'java'],
   );
   assert.equal(
     output.run.packageClosure.packages.filter((item) => item.name === 'dep-shared').length,
@@ -152,7 +152,7 @@ test('validation and installation use only frozen bytes after the live catalog i
   const evidence = JSON.parse(await readFile(join(outputRun.directory, 'execution.json'), 'utf8'));
   assert.deepEqual(
     evidence.installs.map((item) => item.name),
-    ['dep-shared', 'dep-left', 'dep-right', 'java-performance'],
+    ['dep-shared', 'dep-left', 'dep-right', 'java'],
   );
   assert.deepEqual(evidence.omittedRequiredDependencies, []);
   assert.equal(
@@ -186,14 +186,14 @@ test('freezing again records a changed dependency independently from the target 
 
 test('required-only policy does not visit optional dependencies or suggestions', async (t) => {
   const state = await graph(t);
-  await writePackage(state.catalog, 'java-performance', {
+  await writePackage(state.catalog, 'java', {
     optionalDependencies: { 'missing-optional': '^1' },
     manifestExtras: 'suggests:\n  - missing-suggestion',
   });
   const output = await freeze(t, state);
   assert.deepEqual(
     output.run.packageClosure.packages.map((item) => item.name),
-    ['java-performance'],
+    ['java'],
   );
   assert.equal(
     (await readPrepared(output.directory)).packages[0].pkg.manifest.optionalDependencies[0].name,
@@ -236,7 +236,7 @@ test('production resolver rejects a transitive conflict and a required cycle', a
   await assert.rejects(prepare(defaultRoot, casePath, state.options), {
     code: 'ASK_DEPENDENCY_CONFLICT',
   });
-  await writePackage(state.catalog, 'dep-right', { dependencies: { 'java-performance': '^1' } });
+  await writePackage(state.catalog, 'dep-right', { dependencies: { java: '^1' } });
   await assert.rejects(prepare(defaultRoot, casePath, state.options), {
     code: 'ASK_DEPENDENCY_CYCLE',
   });
@@ -245,7 +245,7 @@ test('production resolver rejects a transitive conflict and a required cycle', a
 test('a revised target overrides the catalog target and cannot be silently substituted', async (t) => {
   const state = await graph(t);
   const revisedRoot = join(state.root, 'revision');
-  const revised = await writePackage(revisedRoot, 'java-performance', {
+  const revised = await writePackage(revisedRoot, 'java', {
     version: '9.0.0',
     dependencies: { 'dep-shared': '^1' },
   });
@@ -254,9 +254,9 @@ test('a revised target overrides the catalog target and cannot be silently subst
   assert.equal(output.run.skill.version, '9.0.0');
   assert.deepEqual(
     output.run.packageClosure.packages.map((item) => item.name),
-    ['dep-shared', 'java-performance'],
+    ['dep-shared', 'java'],
   );
-  await writePackage(state.catalog, 'dep-shared', { dependencies: { 'java-performance': '^1' } });
+  await writePackage(state.catalog, 'dep-shared', { dependencies: { java: '^1' } });
   // The production resolver diagnoses this back-edge before reconsidering its conflicting range.
   await assert.rejects(prepare(defaultRoot, casePath, state.options), {
     code: 'ASK_DEPENDENCY_CYCLE',
@@ -321,7 +321,7 @@ test('every dependency must support the selected adapter before installation or 
 test('dependency collection is bounded across packages, including aggregate payload size', async (t) => {
   const root = await temporary(t);
   const catalog = join(root, 'catalog');
-  const target = await writePackage(catalog, 'java-performance', {
+  const target = await writePackage(catalog, 'java', {
     dependencies: { 'node-0': '^1' },
   });
   for (let i = 0; i < 64; i++)
@@ -330,7 +330,7 @@ test('dependency collection is bounded across packages, including aggregate payl
     });
   const options = { condition: 'revised', skillDirectory: target, dependencyDirectory: catalog };
   await assert.rejects(prepare(defaultRoot, casePath, options), /exceeds 64 packages/);
-  await writePackage(catalog, 'java-performance', {
+  await writePackage(catalog, 'java', {
     dependencies: Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`large-${i}`, '^1'])),
   });
   for (let i = 0; i < 8; i++)

@@ -6,11 +6,14 @@ import { test } from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 
 import { decodeText, validateDirectory } from '@jvm-expert/core';
+import { NodeFileSystem, NodeHasher } from '@jvm-expert/node';
+import { LocalRegistry } from '@jvm-expert/registry';
 import { createValidationContext } from '../packages/cli/dist/container.js';
+import { migrationFor } from './migration-map.mjs';
 
 const dddCompatibilityIndexes = new Set([
-  'references/domain/source-index.md',
-  'references/use-cases/action-contracts.md',
+  'references/ddd/domain/source-index.md',
+  'references/ddd/use-cases/action-contracts.md',
 ]);
 
 const testingAliases = new Map([
@@ -23,11 +26,11 @@ const testingAliases = new Map([
 ]);
 
 const testingBoundaries = [
-  'references/persistence-testcontainers.md',
-  'references/messaging-testcontainers.md',
-  'references/http-contracts.md',
-  'references/async-determinism.md',
-  'references/spring-context.md',
+  'references/testing/persistence-testcontainers.md',
+  'references/testing/messaging-testcontainers.md',
+  'references/testing/http-contracts.md',
+  'references/testing/async-determinism.md',
+  'references/testing/spring-context.md',
 ];
 
 // Pin the old names independently of the current manifest and migration document.
@@ -100,11 +103,11 @@ const gofGuides = {
   ],
 };
 const gofFixtures = {
-  'references/iterator/worked-example.md': [
+  'references/patterns/iterator/worked-example.md': [
     'scripts/check-contracts.mjs',
     'scripts/IteratorContractCheck.java.template',
   ],
-  'references/interpreter/worked-example.md': [
+  'references/patterns/interpreter/worked-example.md': [
     'scripts/extract-probe.mjs',
     'assets/InterpreterProbe.java.template',
   ],
@@ -282,220 +285,108 @@ const retiredPerformanceTopics = [
   'universal-scalability-law',
 ];
 
-for (const [name, doc, count] of [
-  ['java-language', 'java-language', 33],
-  ['java-ddd', 'java-ddd-skills', 9],
-  ['spring-boot', 'spring-boot', 10],
-  ['gof-design-patterns', 'gof-design-patterns', 28],
-  ['enterprise-application-architecture', 'enterprise-application-architecture', 21],
-  ['architecture-governance', 'architecture-governance', 11],
-  ['distributed-systems', 'distributed-systems', 45],
-  ['database-performance', 'database-performance', 12],
-  ['java-testing-strategy', 'java-testing-strategy', 6],
-  // The split delivery and authoring routes are tested in engineering-workflow.test.mjs.
-  ['java-concurrency', 'java-concurrency', 23],
-  ['jvm-memory-gc', 'jvm-memory-gc', 19],
-  ['jvm-execution', 'jvm-execution', 18],
-  ['java-performance', 'java-performance', 33],
-  ['jvm-platform', 'jvm-platform', 12],
-]) {
-  test(`each ${name} migration route is usable from one installed entrypoint`, async () => {
-    const context = createValidationContext();
-    const root = fileURLToPath(new URL(`../skills/${name}/`, import.meta.url));
-    const report = await validateDirectory(context, root, { strict: true });
-    assert.deepEqual(report.issues, []);
-    const { pkg } = report;
-    assert.deepEqual(pkg.manifest.dependencies, []);
-    const files = new Map(pkg.files.map(({ path, bytes }) => [path, bytes]));
-    const migration = await readFile(new URL(`../docs/${doc}.md`, import.meta.url), 'utf8');
-    const distributed = name === 'distributed-systems';
-    const testing = name === 'java-testing-strategy';
-    const memory = name === 'jvm-memory-gc';
-    const gof = name === 'gof-design-patterns';
-    const hasDecisionTable = gof || memory || name === 'jvm-platform' || name === 'jvm-execution';
-    const mergedGuides = {
-      'gof-design-patterns': gofGuides,
-      'distributed-systems': distributedGuides,
-      'enterprise-application-architecture': architectureGuides,
-      'java-performance': performanceGuides,
-      'jvm-memory-gc': memoryGuides,
-      'jvm-execution': executionGuides,
-      'jvm-platform': platformGuides,
-    }[name];
-    const directRoutes =
-      name === 'java-language' || name === 'database-performance' || testing || mergedGuides;
-    const routes = mergedGuides
-      ? /^\| `([\w-]+)` +\| +\[[^\]]+\]\(\.\.\/skills\/([\w-]+)\/(references\/[\w-]+\.md)\)/gm
-      : /^\| `([\w-]+)` +\| +\[[^\]]+\]\(\.\.\/skills\/([\w-]+)\/(references\/[\w-]+\/guide\.md)\)/gm;
-    const topics = new Set();
-    const names = new Set();
-    for (const [, old, owner, topic] of migration.matchAll(routes)) {
-      assert.equal(owner, name);
-      if (testing) {
-        assert.equal(topic, `references/${testingAliases.get(old)}/guide.md`, old);
-      }
-      assert.ok(
-        old === name || pkg.manifest.keywords.includes(old),
-        `Missing search keyword ${old}`,
-      );
-      if (mergedGuides) {
-        const guide = posix.basename(topic, '.md');
-        assert.ok(mergedGuides[guide]?.includes(old), `Unexpected route ${old} to ${topic}`);
-        assert.ok(!names.has(old), `Duplicate route for ${old}`);
-      }
-      topics.add(topic);
-      names.add(old);
-    }
-    if (mergedGuides) {
-      const guides = Object.keys(mergedGuides).map((guide) => `references/${guide}.md`);
-      const assets =
-        {
-          'distributed-systems': Object.values(distributedFixtures),
-          'jvm-memory-gc': memoryResources,
-          'gof-design-patterns': [
-            ...Object.keys(gofFixtures),
-            ...Object.values(gofFixtures).flat(),
-          ],
-        }[name] ?? [];
-      if (hasDecisionTable) {
-        // The decision table covers every file. Only the migration table declares aliases.
-        const decisions = [
-          ...migration.matchAll(
-            /^\| [^`|]+\| +\[[^\]]+\]\(\.\.\/skills\/([\w-]+)\/(references\/[\w-]+\.md)\)/gm,
-          ),
-        ].map(([, owner, path]) => {
-          assert.equal(owner, name);
-          return path;
-        });
-        assert.deepEqual(decisions.sort(), [...guides].sort());
-        for (const path of decisions) topics.add(path);
-      }
-      assert.deepEqual(topics, new Set(guides));
-      assert.deepEqual(names, new Set(Object.values(mergedGuides).flat()));
-      assert.deepEqual(
-        new Set(files.keys()),
-        new Set(['SKILL.md', 'skill.yaml', ...guides, ...assets]),
-      );
-    } else {
-      assert.equal(topics.size, count);
-    }
-    if (gof) {
-      // The five cross-category decisions now live directly in the installed entrypoint.
-      const roots = [
-        ...migration.matchAll(
-          /^\| `([\w-]+)` +\| +\[[^\]]+\]\(\.\.\/skills\/gof-design-patterns\/SKILL\.md\)/gm,
-        ),
-      ].map(([, old]) => old);
-      assert.deepEqual(roots.sort(), [...gofEntryTopics].sort());
-      for (const old of roots) {
-        assert.ok(pkg.manifest.keywords.includes(old), `Missing search keyword ${old}`);
-        names.add(old);
-      }
-    }
-    const retiredTopics = {
-      'java-performance': retiredPerformanceTopics,
-      'jvm-execution': retiredExecutionTopics,
-      'jvm-platform': retiredPlatformTopics,
-    }[name];
-    if (retiredTopics) {
-      const retired = [...migration.matchAll(/^\| `([\w-]+)` +\| +Retirado +\|/gm)].map(
-        ([, old]) => old,
-      );
-      assert.deepEqual(retired.sort(), [...retiredTopics].sort());
-      for (const old of retired) {
-        assert.ok(
-          !names.has(old) && !pkg.manifest.keywords.includes(old),
-          `Retired topic advertised: ${old}`,
-        );
-        names.add(old);
-      }
-    }
-    assert.equal(names.size, count);
+// Independent mapping of the old package, its new owner, topic and supported routes.
+const topics = [
+  ['java-language', 'java', 'language', 33],
+  ['java-ddd', 'architecture', 'ddd', 9],
+  ['spring-boot', 'spring-boot', '', 10],
+  ['gof-design-patterns', 'architecture', 'patterns', 28],
+  ['enterprise-application-architecture', 'architecture', 'application', 21],
+  ['architecture-governance', 'architecture', 'governance', 11],
+  ['distributed-systems', 'architecture', 'distributed', 45],
+  ['database-performance', 'database', '', 12],
+  ['java-testing-strategy', 'java', 'testing', 6],
+  ['java-concurrency', 'java', 'concurrency', 23],
+  ['jvm-memory-gc', 'java', 'memory-gc', 19],
+  ['jvm-execution', 'java', 'execution', 18],
+  ['java-performance', 'java', 'performance', 33],
+  ['jvm-platform', 'java', 'platform', 12],
+];
 
-    for (const adapter of context.agents.all()) {
-      const installed = new Map(
-        adapter
-          .layoutFor(pkg)
-          .entries.map((entry) => [entry.path, entry.content ?? files.get(entry.copyFrom)]),
-      );
-      const entries = [...installed.keys()].filter((path) => posix.basename(path) === 'SKILL.md');
-      assert.deepEqual(entries, ['SKILL.md']);
-      const start = decodeText(installed.get('SKILL.md'));
-      if (hasDecisionTable) {
-        const routes = [...start.matchAll(/^\| [^|]+\| +\[[^\]]+\]\((references\/[^)]+)\)/gm)].map(
-          ([, path]) => path,
-        );
-        assert.deepEqual(routes.sort(), [...topics].sort(), adapter.id);
-        for (const path of routes) assert.deepEqual(installed.get(path), files.get(path));
-      }
-      for (const topic of topics) {
-        assert.ok(start.includes(`](${topic})`), `${adapter.id} missing route to ${topic}`);
-      }
-      if (gof) {
-        for (const [fixture, resources] of Object.entries(gofFixtures)) {
-          assert.ok(start.includes(`](${fixture})`), `${adapter.id} missing route to ${fixture}`);
-          assert.deepEqual(installed.get(fixture), files.get(fixture));
-          const source = decodeText(installed.get(fixture));
-          for (const resource of resources) {
-            assert.ok(source.includes(`](../../${resource})`), `${fixture} must link ${resource}`);
-            assert.deepEqual(installed.get(resource), files.get(resource));
-          }
-        }
-      }
-      if (testing) {
-        const verifier = 'scripts/renewal-service/verify.sh';
-        for (const path of [...testingBoundaries, verifier]) {
-          assert.ok(start.includes(`](${path})`), `${adapter.id} missing direct route to ${path}`);
-          assert.ok(
-            migration.includes(`](../skills/${name}/${path})`),
-            `Missing map entry ${path}`,
-          );
-        }
-        for (const [path, bytes] of files) {
-          if (path.startsWith('references/') || path.startsWith('scripts/')) {
-            assert.deepEqual(installed.get(path), bytes, `${adapter.id} changed ${path}`);
-          }
-        }
-      }
-      if (memory) {
-        const source = decodeText(installed.get('references/gc-log-analysis.md'));
-        for (const path of memoryResources) {
-          assert.ok(source.includes(`](../${path})`), `${adapter.id} missing resource ${path}`);
-          assert.deepEqual(installed.get(path), files.get(path));
-        }
-      }
-      if (distributed) {
-        for (const [guide, asset] of Object.entries(distributedFixtures)) {
-          const source = decodeText(installed.get(`references/${guide}.md`));
-          assert.ok(
-            source.includes(`](../${asset})`),
-            `${adapter.id} ${guide} must route to ${asset}`,
-          );
-          assert.deepEqual(
-            installed.get(asset),
-            files.get(asset),
-            `${adapter.id} changed ${asset}`,
-          );
-        }
-      }
+test('searching each former package name returns its current owner first', async () => {
+  const registry = new LocalRegistry({
+    name: 'official',
+    root: fileURLToPath(new URL('../', import.meta.url)),
+    fs: new NodeFileSystem(),
+    hasher: new NodeHasher(),
+  });
+  for (const [name, owner] of topics) {
+    const results = await registry.search({ text: name, limit: 1 });
+    assert.equal(results[0]?.name, owner, name);
+    assert.equal(await registry.has(name), name === owner, name);
+  }
+});
 
-      // Relative Markdown links start at the referring file. Inline resource paths
-      // in commands and reading instructions start at the installed package root.
-      const reached = new Set(entries);
+async function projectedPackage(owner) {
+  const context = createValidationContext();
+  const root = fileURLToPath(new URL(`../skills/${owner}/`, import.meta.url));
+  const { issues, pkg } = await validateDirectory(context, root, { strict: true });
+  assert.deepEqual(issues, []);
+  assert.equal(pkg.manifest.name, owner);
+  assert.deepEqual(pkg.manifest.dependencies, []);
+  assert.ok(!pkg.manifest.suggests.includes(owner));
+  const files = new Map(pkg.files.map(({ path, bytes }) => [path, bytes]));
+  const adapters = [...context.agents.all()];
+  assert.deepEqual(adapters.map(({ id }) => id).sort(), ['claude-code', 'codex']);
+  const projections = adapters.map((adapter) => {
+    const installed = new Map(
+      adapter
+        .layoutFor(pkg)
+        .entries.map((entry) => [entry.path, entry.content ?? files.get(entry.copyFrom)]),
+    );
+    assert.deepEqual(
+      [...installed.keys()].filter((path) => posix.basename(path) === 'SKILL.md'),
+      ['SKILL.md'],
+    );
+    for (const [path, bytes] of files) {
+      if (path !== 'SKILL.md' && path !== 'skill.yaml') {
+        assert.deepEqual(installed.get(path), bytes, `${adapter.id} changed ${path}`);
+      }
+    }
+    return { installed, id: adapter.id };
+  });
+  return { files, projections, manifest: pkg.manifest };
+}
+
+function assertResourceLink(installed, source, target) {
+  const relative = posix.relative(posix.dirname(source), target);
+  assert.ok(
+    decodeText(installed.get(source)).includes(
+      relative.startsWith('../') ? `\`${target}\`` : `](${relative})`,
+    ),
+    `${source} must link ${target}`,
+  );
+  assert.ok(installed.has(target), target);
+}
+
+for (const owner of new Set(topics.map(([, name]) => name))) {
+  test(`${owner} exposes every packaged guide and supporting example through one entrypoint`, async () => {
+    const { files, projections } = await projectedPackage(owner);
+    const sections = topics
+      .filter(([, name, topic]) => name === owner && topic)
+      .map(([, , topic]) => `references/${topic}.md`);
+    for (const { installed, id } of projections) {
+      for (const path of sections) assertResourceLink(installed, 'SKILL.md', path);
+      const reached = new Set(['SKILL.md']);
       for (const file of reached) {
         if (!file.endsWith('.md')) continue;
-        const content = decodeText(installed.get(file));
         const links =
           /\]\((?!<?https?:|#)([^)]+)\)|`((?:references|assets|scripts|examples)\/[^`]+)`|^\[[^\]\n]+\]: +(?!<?https?:)(\S+)/gm;
-        for (const [, relative, absolute, definition] of content.matchAll(links)) {
+        for (const [, relative, absolute, definition] of decodeText(installed.get(file)).matchAll(
+          links,
+        )) {
           const target =
             absolute ?? posix.join(posix.dirname(file), (relative ?? definition).split('#')[0]);
-          if (name === 'java-ddd' && !dddCompatibilityIndexes.has(file)) {
-            const historicalAsset =
+          if (
+            owner === 'architecture' &&
+            file.startsWith('references/ddd') &&
+            !dddCompatibilityIndexes.has(file)
+          ) {
+            const historical =
               target.startsWith('assets/') && !target.startsWith('assets/examples/');
             assert.ok(
-              !historicalAsset && (file === 'SKILL.md' || !dddCompatibilityIndexes.has(target)),
-              `${adapter.id} ${file} routes ordinary DDD work into the snapshot at ${target}`,
+              !historical && (file === 'references/ddd.md' || !dddCompatibilityIndexes.has(target)),
+              `${id} ${file} routes ordinary DDD work into the snapshot at ${target}`,
             );
           }
           if (target.endsWith('/')) {
@@ -505,9 +396,17 @@ for (const [name, doc, count] of [
             );
             continue;
           }
-          assert.ok(installed.has(target), `${adapter.id} ${file} points to missing ${target}`);
-          if (directRoutes && target.endsWith('.md')) {
-            assert.equal(file, 'SKILL.md', `Nested guide route from ${file} to ${target}`);
+          assert.ok(installed.has(target), `${id} ${file} points to missing ${target}`);
+          // Only topic selectors may route into their detailed guides. A guide
+          // can hand off to a sibling selector when a separate decision arises.
+          if (target.endsWith('.md') && !sections.includes(target)) {
+            if (owner === 'database') assert.equal(file, 'SKILL.md');
+            const direct =
+              /^references\/(language|testing|patterns|distributed|application|performance|memory-gc|execution|platform)\//.exec(
+                target,
+              );
+            if (direct && sections.length)
+              assert.equal(file, `references/${direct[1]}.md`, `Nested route to ${target}`);
           }
           reached.add(target);
         }
@@ -515,10 +414,137 @@ for (const [name, doc, count] of [
       for (const path of files.keys()) {
         if (
           path.endsWith('.md') ||
-          ((name === 'java-ddd' || distributed || testing) && path.endsWith('.java')) ||
-          (name === 'java-language' && path !== 'skill.yaml')
-        )
-          assert.ok(reached.has(path), `${adapter.id} cannot reach ${path}`);
+          (owner === 'architecture' && path.endsWith('.java')) ||
+          (owner === 'java' && path !== 'skill.yaml')
+        ) {
+          assert.ok(reached.has(path), `${id} cannot reach ${path}`);
+        }
+      }
+    }
+  });
+}
+
+for (const [name, owner, topic, count] of topics) {
+  test(`each ${name} migration route is usable from one installed entrypoint`, async () => {
+    const { files, projections, manifest } = await projectedPackage(owner);
+    const migration = await migrationFor(name);
+    const start = topic ? `references/${topic}.md` : 'SKILL.md';
+    const prefix = topic ? `references/${topic}/` : 'references/';
+    if (name !== owner) assert.ok(manifest.keywords.includes(name), name);
+    assert.ok(migration.includes(`](../skills/${owner}/${start})`));
+    const mergedGuides = {
+      'gof-design-patterns': gofGuides,
+      'distributed-systems': distributedGuides,
+      'enterprise-application-architecture': architectureGuides,
+      'java-performance': performanceGuides,
+      'jvm-memory-gc': memoryGuides,
+      'jvm-execution': executionGuides,
+      'jvm-platform': platformGuides,
+    }[name];
+    const names = new Set();
+    const targets = new Set();
+    const pattern = /^\| `([\w-]+)` +\| +\[[^\]]+\]\(\.\.\/skills\/([\w-]+)\/([\w./-]+\.md)\)/gm;
+    const roots = [];
+    for (const [, old, packageName, path] of migration.matchAll(pattern)) {
+      assert.equal(packageName, owner);
+      assert.ok(!names.has(old), `Duplicate route for ${old}`);
+      assert.ok(old === owner || manifest.keywords.includes(old), `Missing search keyword ${old}`);
+      names.add(old);
+      if (topic === 'patterns' && path === start) {
+        roots.push(old);
+        continue;
+      }
+      assert.ok(path.startsWith(prefix), path);
+      if (topic === 'testing')
+        assert.equal(path, `${prefix}${testingAliases.get(old)}/guide.md`, old);
+      if (mergedGuides) {
+        const guide = posix.basename(path, '.md');
+        assert.equal(path, `${prefix}${guide}.md`);
+        assert.ok(mergedGuides[guide]?.includes(old), `Unexpected route ${old} to ${path}`);
+      } else {
+        assert.match(path.slice(prefix.length), /^[\w-]+\/guide\.md$/);
+      }
+      targets.add(path);
+    }
+    const decisionTable = ['patterns', 'memory-gc', 'platform', 'execution'].includes(topic);
+    if (mergedGuides) {
+      const guides = Object.keys(mergedGuides).map((guide) => `${prefix}${guide}.md`);
+      if (decisionTable) {
+        const decisions = [
+          ...migration.matchAll(
+            /^\| [^`|]+\| +\[[^\]]+\]\(\.\.\/skills\/([\w-]+)\/(references\/[\w/-]+\.md)\)/gm,
+          ),
+        ].map(([, packageName, path]) => {
+          assert.equal(packageName, owner);
+          return path;
+        });
+        assert.deepEqual(decisions.sort(), [...guides].sort());
+        for (const path of decisions) targets.add(path);
+      }
+      assert.deepEqual(targets, new Set(guides));
+      const extras = topic === 'patterns' ? Object.keys(gofFixtures) : [];
+      assert.deepEqual(
+        new Set([...files.keys()].filter((path) => path.startsWith(prefix))),
+        new Set([...guides, ...extras]),
+      );
+      assert.deepEqual(roots.sort(), topic === 'patterns' ? [...gofEntryTopics].sort() : []);
+      assert.deepEqual(names, new Set([...Object.values(mergedGuides).flat(), ...roots]));
+    } else {
+      assert.equal(targets.size, count);
+    }
+    const retiredTopics =
+      {
+        'java-performance': retiredPerformanceTopics,
+        'jvm-execution': retiredExecutionTopics,
+        'jvm-platform': retiredPlatformTopics,
+      }[name] ?? [];
+    const retired = [...migration.matchAll(/^\| `([\w-]+)` +\| +Retirado +\|/gm)].map(
+      ([, old]) => old,
+    );
+    assert.deepEqual(retired.sort(), [...retiredTopics].sort());
+    for (const old of retired) {
+      assert.ok(
+        !names.has(old) && !manifest.keywords.includes(old),
+        `Retired topic advertised: ${old}`,
+      );
+      names.add(old);
+    }
+    assert.equal(names.size, count);
+    for (const { installed } of projections) {
+      if (decisionTable) {
+        const routes = [
+          ...decodeText(installed.get(start)).matchAll(/^\| [^|]+\| +\[[^\]]+\]\(([^)]+\.md)\)/gm),
+        ].map(([, path]) => posix.join(posix.dirname(start), path));
+        // GoF hands off boundary decisions to three sibling guides in architecture.
+        const handoffs =
+          topic === 'patterns'
+            ? ['references/application.md', 'references/ddd.md', 'references/distributed.md']
+            : [];
+        assert.deepEqual(routes.sort(), [...targets, ...handoffs].sort());
+      }
+      for (const path of targets) assertResourceLink(installed, start, path);
+      if (topic === 'patterns') {
+        for (const [fixture, resources] of Object.entries(gofFixtures)) {
+          assertResourceLink(installed, start, fixture);
+          for (const resource of resources) assertResourceLink(installed, fixture, resource);
+        }
+      }
+      if (topic === 'testing') {
+        for (const path of [...testingBoundaries, 'scripts/renewal-service/verify.sh']) {
+          assertResourceLink(installed, start, path);
+          assert.ok(
+            migration.includes(`](../skills/${owner}/${path})`),
+            `Missing map entry ${path}`,
+          );
+        }
+      }
+      if (topic === 'memory-gc') {
+        for (const path of memoryResources)
+          assertResourceLink(installed, `${prefix}gc-log-analysis.md`, path);
+      }
+      if (topic === 'distributed') {
+        for (const [guide, asset] of Object.entries(distributedFixtures))
+          assertResourceLink(installed, `${prefix}${guide}.md`, asset);
       }
     }
   });
@@ -536,7 +562,7 @@ test('DDD preserves all four application base classes from enterprise architectu
   };
   for (const [type, hash] of Object.entries(baseline)) {
     const path = `${base}/${type.endsWith('Test') ? 'test' : 'main'}/${pkg}/${type}.java`;
-    const source = await readFile(new URL(`../skills/java-ddd/${path}`, import.meta.url));
+    const source = await readFile(new URL(`../skills/architecture/${path}`, import.meta.url));
     assert.equal(createHash('sha256').update(source).digest('hex'), hash, path);
   }
 });
