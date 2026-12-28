@@ -10,6 +10,8 @@ compatible set.
 
 ## [Unreleased]
 
+## [2.5.0] — 2026-12-27
+
 ### Changed
 
 - **Breaking catalog change** — The 16 previous skills are now five independent
@@ -18,16 +20,16 @@ compatible set.
   and governance. `database` 4.1.0 replaces `database-performance`. `spring-boot` 3.2.0
   keeps its name. Install each replacement explicitly. The five packages no longer
   suggest one another, even with `--with-suggests`.
-  [Find the replacement for an installed skill](https://github.com/robsonkades/agent-skills/blob/main/SKILLS.md#migrating-from-an-older-catalog).
+  [Find the replacement for an installed skill](https://github.com/robsonkades/agent-skills/blob/v2.5.0/SKILLS.md#migrating-from-an-older-catalog).
 - `development` 3.1.0 combines `engineering-workflow` and `skill-engineering`.
-  Install `development` once, update references and [review old installations](https://github.com/robsonkades/agent-skills/blob/main/registry/MIGRATIONS.md#development)
+  Install `development` once, update references and [review old installations](https://github.com/robsonkades/agent-skills/blob/v2.5.0/registry/MIGRATIONS.md#development)
   before removing them. Both former names remain search keywords.
-- Consolidated the [migration tables](https://github.com/robsonkades/agent-skills/blob/main/registry/MIGRATIONS.md)
+- Consolidated the [migration tables](https://github.com/robsonkades/agent-skills/blob/v2.5.0/registry/MIGRATIONS.md)
   and moved evaluation inputs and schemas alongside the runner in `scripts/evaluation/`.
   Audit reports now go to `reports/audit/`. Skill reviews use the shared procedure
   without a repository-specific Codex role.
-- Shortened the installation guide and added a [CLI reference](https://github.com/robsonkades/agent-skills/blob/main/packages/cli/README.md)
-  and [migration checklist](https://github.com/robsonkades/agent-skills/blob/main/SKILLS.md#migrating-from-an-older-catalog).
+- Shortened the installation guide and added a [CLI reference](https://github.com/robsonkades/agent-skills/blob/v2.5.0/packages/cli/README.md)
+  and [migration checklist](https://github.com/robsonkades/agent-skills/blob/v2.5.0/SKILLS.md#migrating-from-an-older-catalog).
   The [v2.4.0 documentation](https://github.com/robsonkades/agent-skills/tree/v2.4.0/docs)
   preserves the earlier catalog reviews and plans.
 
@@ -792,7 +794,8 @@ already carried every one of them.
   against the binary the way `$CODEX_HOME/skills` was, and installing a command there is
   reported as skipped rather than written to a guessed path.
 
-[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/robsonkades/agent-skills/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/robsonkades/agent-skills/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/robsonkades/agent-skills/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/robsonkades/agent-skills/compare/v2.1.0...v2.2.0

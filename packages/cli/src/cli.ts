@@ -17,7 +17,7 @@ import {
 } from './commands/system.ts';
 
 /** Kept equal to packages/cli/package.json by a test; the two ship as one artefact. */
-export const VERSION = '2.4.0';
+export const VERSION = '2.5.0';
 
 const DESCRIPTION = `Manage skills for Claude Code and Codex.
 
