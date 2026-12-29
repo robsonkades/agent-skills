@@ -28,8 +28,8 @@ Use Node.js **22.18.0 or newer**, npm and Git. The default registry is this Git
 repository. Run the examples inside the project where you want the skill.
 
 If you already have the CLI installed, `npx` can reuse that version. To run the
-CLI from the five-skill release without changing your global installation, use
-`npx @jvm-expert/agent-skills@2.5.0` in place of `npx @jvm-expert/agent-skills`.
+CLI from this release without changing your global installation, use
+`npx @jvm-expert/agent-skills@2.6.0` in place of `npx @jvm-expert/agent-skills`.
 Check the selected version with `--version`.
 
 Start with a preview. This example targets Codex and works even if automatic

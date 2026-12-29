@@ -57,12 +57,12 @@ search keyword for `java`. An existing installation under the old name needs
 an [explicit migration](https://github.com/robsonkades/agent-skills/blob/main/SKILLS.md#migrating-from-an-older-catalog).
 If you configured multiple sources, add `--registry <name>` to check one of them.
 
-CLI 2.5.0 gives an exact keyword priority over a match inside a package name.
+Since 2.5.0, the CLI gives an exact keyword priority over a match inside a package name.
 If `PR` returns `spring-boot` first, check `agent-skills --version`. You can try
 the new ranking without replacing an existing CLI.
 
 ```bash
-npx @jvm-expert/agent-skills@2.5.0 search PR --limit 1
+npx @jvm-expert/agent-skills@2.6.0 search PR --limit 1
 ```
 
 ## Targets and scope

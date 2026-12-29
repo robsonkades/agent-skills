@@ -10,13 +10,21 @@ compatible set.
 
 ## [Unreleased]
 
+## [2.6.0] — 2026-12-28
+
 ### Added
 
-- `java` 5.2.0 adds [Java Code Craft](skills/java/SKILL.md#java-code-craft)
+- `java` 5.2.0 adds [Java Code Craft](https://github.com/robsonkades/agent-skills/blob/v2.6.0/skills/java/SKILL.md#java-code-craft)
   conventions for Java source, API design, concurrency and tests. Examples show
   how to preserve nullable elements in a defensive copy and catch an unexpected
   write when an order is rejected. Search for `java-code-craft` or `JSpecify`
   and install `java`.
+
+### Changed
+
+- The [installation guide](https://github.com/robsonkades/agent-skills/blob/v2.6.0/README.md)
+  explains how to select a CLI version with `npx`. The [catalog](https://github.com/robsonkades/agent-skills/blob/v2.6.0/SKILLS.md)
+  covers independent installation, search and migration from older skill names.
 
 ## [2.5.0] — 2026-12-27
 
@@ -802,7 +810,8 @@ already carried every one of them.
   against the binary the way `$CODEX_HOME/skills` was, and installing a command there is
   reported as skipped rather than written to a guessed path.
 
-[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/robsonkades/agent-skills/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/robsonkades/agent-skills/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/robsonkades/agent-skills/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/robsonkades/agent-skills/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/robsonkades/agent-skills/compare/v2.2.0...v2.3.0
