@@ -2,7 +2,8 @@
 name: java
 description: >-
   Write, refactor, review and test Java code, JDK APIs, builds, serialization,
-  concurrency and virtual threads. Diagnose flaky tests with JUnit, Mockito or
+  concurrency and virtual threads. Apply Java Code Craft conventions to source,
+  API design and tests. Diagnose flaky tests with JUnit, Mockito or
   Testcontainers. Use JFR, JMH and JVM diagnostics for JVM performance, GC, OOM, JIT,
   JPMS, JNI, startup and container failures. Do NOT use for framework setup, SQL
   optimization, business models, distributed protocols or delivery policy.
@@ -42,6 +43,22 @@ file blocks its dependent decision. Give the next safe check and continue indepe
 | Heap, native memory, NMT, RSS, allocation, leaks, GC, OOM or collector selection                         | [Memory and GC](references/memory-gc.md)       | Interpreting a dump, sizing memory or tuning GC               |
 | Bytecode execution, compilation, inlining, deoptimization, warmup or safepoints                          | [JIT and execution](references/execution.md)   | Inferring what the compiler did or what code ran              |
 | Startup, upgrades, class loading, JPMS, JNI, packaging, cgroups, signals, exit 137, OOMKilled or crashes | [Runtime and platform](references/platform.md) | Changing launch settings or attributing a process failure     |
+
+### Java Code Craft
+
+For Java source and test decisions, MUST also read each matching guide below.
+Skip these guides for build or JVM diagnosis alone. Apply the conventions to new
+and changed code within the project's release, dependencies, enforced style and
+caller contracts. The topic guides above govern compatibility and safety exceptions.
+Never add a library, enable preview or rewrite unrelated code to satisfy a convention.
+In reviews, separate requested style checks from defects with observable consequences.
+
+| Decision                                                                       | Guide                                                                         | Read before                                      |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------ |
+| Declarations, imports, nullness, records, modern syntax, comments or logging   | [Core](references/java-code-craft/java-core.md)                               | Choosing an idiom or checking source conventions |
+| Construction, APIs, cohesion, control flow, collections, precision or failures | [Design](references/java-code-craft/java-design.md)                           | Designing or reviewing a class or method         |
+| Clocks, ID generation, context propagation, virtual threads or locking         | [Determinism and concurrency](references/java-code-craft/java-concurrency.md) | Choosing inputs, dispatch or synchronization     |
+| Naming or structuring tests, choosing fixtures or asserting behavior           | [Tests](references/java-code-craft/java-testing.md)                           | Writing or reviewing a test case                 |
 
 ## 3. Resolve overlapping symptoms
 

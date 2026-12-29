@@ -222,6 +222,9 @@ test('each discovery keyword and historical alias selects its owner first', asyn
       'PR',
     ],
     java: [
+      'java-code-craft',
+      'Java Code Craft',
+      'JSpecify',
       'JVM performance',
       'JVM diagnostics',
       'testcontainers',

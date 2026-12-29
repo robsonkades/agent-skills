@@ -52,11 +52,13 @@ cover creating, auditing, refactoring and evaluating coding-agent skills.
 
 ### D. Java and the JVM
 
-#### `java` — v5.1.0
+#### `java` — v5.2.0
 
 [Java](skills/java/SKILL.md) covers [language and JDK APIs](skills/java/references/language.md),
 [concurrency](skills/java/references/concurrency.md), [testing](skills/java/references/testing.md)
-and [performance](skills/java/references/performance.md). For runtime issues, choose
+and [performance](skills/java/references/performance.md).
+[Java Code Craft](skills/java/SKILL.md#java-code-craft) adds conventions for writing
+and reviewing source, APIs, concurrent code and tests. For runtime issues, choose
 [memory and GC](skills/java/references/memory-gc.md), [JIT and execution](skills/java/references/execution.md)
 or [platform diagnostics](skills/java/references/platform.md).
 

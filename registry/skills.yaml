@@ -453,11 +453,14 @@ skills:
         integrity: sha256-z17xAmlGcu8X63SzUur3h274qi9YAuQZDt+ZJYjrR8g=
   - name: java
     description: Write, refactor, review and test Java code, JDK APIs, builds, serialization, concurrency and virtual
-      threads. Diagnose flaky tests with JUnit, Mockito or Testcontainers. Use JFR, JMH and JVM diagnostics for JVM
-      performance, GC, OOM, JIT, JPMS, JNI, startup and container failures. Do NOT use for framework setup, SQL
-      optimization, business models, distributed protocols or delivery policy.
+      threads. Apply Java Code Craft conventions to source, API design and tests. Diagnose flaky tests with JUnit,
+      Mockito or Testcontainers. Use JFR, JMH and JVM diagnostics for JVM performance, GC, OOM, JIT, JPMS, JNI, startup
+      and container failures. Do NOT use for framework setup, SQL optimization, business models, distributed protocols
+      or delivery policy.
     keywords:
       - java-language
+      - java-code-craft
+      - jspecify
       - jdk
       - java-25
       - records
@@ -810,11 +813,11 @@ skills:
       - local timeout
       - reactive backpressure
       - thread sizing
-    latest: 5.1.0
+    latest: 5.2.0
     versions:
-      - version: 5.1.0
+      - version: 5.2.0
         path: skills/java
-        integrity: sha256-ysiaaOxPsisecyjvBYm2Y0eeaBr0mhAgeTirgSv6328=
+        integrity: sha256-NNA7bRMA9bjFPrsfyDDAldQyBNhMT4/+RoZTg96hS2k=
   - name: spring-boot
     description: Build, review, test or diagnose Spring Boot 4 services and framework wiring. Cover beans, profiles, MVC,
       JPA, transaction proxies, event listeners, API security, OAuth2/JWT, HTTP clients, Actuator, Micrometer, test

@@ -1,9 +1,10 @@
 schemaVersion: 1
 name: java
-version: 5.1.0
+version: 5.2.0
 description: >-
   Write, refactor, review and test Java code, JDK APIs, builds, serialization,
-  concurrency and virtual threads. Diagnose flaky tests with JUnit, Mockito or
+  concurrency and virtual threads. Apply Java Code Craft conventions to source,
+  API design and tests. Diagnose flaky tests with JUnit, Mockito or
   Testcontainers. Use JFR, JMH and JVM diagnostics for JVM performance, GC, OOM, JIT,
   JPMS, JNI, startup and container failures. Do NOT use for framework setup, SQL
   optimization, business models, distributed protocols or delivery policy.
@@ -19,6 +20,8 @@ repository:
 keywords:
   # language
   - java-language
+  - java-code-craft
+  - jspecify
   - jdk
   - java-25
   - records

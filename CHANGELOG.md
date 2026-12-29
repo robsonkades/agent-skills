@@ -10,6 +10,14 @@ compatible set.
 
 ## [Unreleased]
 
+### Added
+
+- `java` 5.2.0 adds [Java Code Craft](skills/java/SKILL.md#java-code-craft)
+  conventions for Java source, API design, concurrency and tests. Examples show
+  how to preserve nullable elements in a defensive copy and catch an unexpected
+  write when an order is rejected. Search for `java-code-craft` or `JSpecify`
+  and install `java`.
+
 ## [2.5.0] — 2026-12-27
 
 ### Changed
